@@ -1,0 +1,116 @@
+name: Build and release
+
+# Every push to main is built and tested. When Cargo.toml holds a version that has not been
+# released yet, the Windows package is published as the GitHub release v<version>.
+# To ship: bump `version` in Cargo.toml, add a section to CHANGELOG.md, push to main.
+# Docs-only pushes (markdown, docs/) do not trigger a run. Add [skip ci] to skip any push.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE"
+      - "mechanics.json"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      republish:
+        description: "Replace the release assets if this version is already released"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          VERSION=$(grep -m1 '^version' Cargo.toml | sed -E 's/version *= *"([^"]+)"/\1/')
+          [ -n "$VERSION" ] || { echo "No version in Cargo.toml"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Release build
+        run: cargo build --release --locked
+
+      - name: Package
+        id: pkg
+        shell: bash
+        run: |
+          NAME="Citadel-${{ steps.ver.outputs.version }}-win-x64"
+          mkdir -p "dist/$NAME/docs"
+          cp target/release/citadel.exe "dist/$NAME/"
+          cp README.md CHANGELOG.md SECURITY.md THIRD_PARTY_NOTICES.md LICENSE "dist/$NAME/"
+          cp -r docs/. "dist/$NAME/docs/"
+          (cd "dist/$NAME" && sha256sum citadel.exe > SHA256SUMS.txt)
+          powershell -NoProfile -Command "Compress-Archive -Path 'dist/$NAME' -DestinationPath 'dist/$NAME.zip' -Force"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "exe_sha=$(cut -d' ' -f1 "dist/$NAME/SHA256SUMS.txt")" >> "$GITHUB_OUTPUT"
+          ls -l dist
+
+      - name: Release notes
+        shell: bash
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          awk -v v="$V" '
+            $0 ~ "^## " v "([^0-9.]|$)" { on=1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Citadel $V" > notes.md
+          {
+            echo
+            echo "**Requirements:** Windows 10/11 64-bit. Run as administrator to change filters."
+            echo
+            echo "**SmartScreen:** Windows may warn because the program is not code-signed. Check the SHA-256 of \`citadel.exe\` in \`SHA256SUMS.txt\` (\`${{ steps.pkg.outputs.exe_sha }}\`)."
+          } >> notes.md
+          cat notes.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pkg.outputs.name }}
+          path: dist/${{ steps.pkg.outputs.name }}.zip
+
+      - name: Publish release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.ver.outputs.version }}"
+          ZIP="dist/${{ steps.pkg.outputs.name }}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "${{ inputs.republish }}" = "true" ]; then
+              gh release upload "$TAG" "$ZIP" --clobber
+              gh release edit "$TAG" --notes-file notes.md
+              echo "Replaced assets of $TAG"
+            else
+              echo "$TAG is already released - nothing to publish. Bump the version in Cargo.toml to ship."
+            fi
+          else
+            gh release create "$TAG" "$ZIP" --target "${{ github.sha }}" \
+              --title "Citadel ${{ steps.ver.outputs.version }}" --notes-file notes.md
+          fi

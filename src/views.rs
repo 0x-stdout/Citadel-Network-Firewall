@@ -1,0 +1,1027 @@
+// Citadel - Copyright (C) 2026 Mukhtar
+// Licensed under the GNU General Public License, version 3 only. See LICENSE.
+//! The eight tabs of Citadel's main window.
+
+use eframe::egui::{self, Color32, RichText, Ui, Vec2};
+use egui_extras::Column;
+
+use crate::app::{
+    app_badge, col, empty, fmt_left, fmt_time, header_cells, table, Act, CitadelApp, Confirm, ROW_H, TIMERS,
+};
+use crate::model::{self, AppKind, BlockGroup, Rule};
+use crate::sys;
+use crate::theme::{self, semibold, Pal};
+
+impl CitadelApp {
+    // ------------------------------------------------------------ Apps
+
+    pub(crate) fn apps_view(&mut self, ui: &mut Ui, p: &Pal) {
+        self.toolbar(ui, |me, ui| {
+            if ui.button("➕  Add app").clicked() {
+                me.add_app_dialog();
+            }
+            if ui
+                .button("Allow an open app…")
+                .on_hover_text("Pick the window of a running app to give it network access")
+                .clicked()
+            {
+                me.open_pick_window();
+            }
+            let sel: Vec<String> = me.selected.iter().cloned().collect();
+            let deletable = !sel.is_empty()
+                && sel
+                    .iter()
+                    .all(|s| me.profile.find_app(s).map(|i| !me.profile.apps[i].undeletable).unwrap_or(false));
+            if ui.add_enabled(deletable, egui::Button::new("🗑  Delete")).clicked() {
+                me.confirm = Some(Confirm::DeleteApps(sel.clone()));
+            }
+            if ui.add_enabled(!sel.is_empty(), egui::Button::new("Block selected")).clicked() {
+                for s in &sel {
+                    me.set_app(s, false);
+                }
+            }
+            if ui.add_enabled(!sel.is_empty(), egui::Button::new("Allow selected")).clicked() {
+                for s in &sel {
+                    me.set_app(s, true);
+                }
+            }
+        });
+
+        let now = model::now();
+        // Groups like the original: 0 with internet access, 1 with timer, 2 with user rules, 3 without.
+        let mut rows: Vec<(u8, usize)> = vec![];
+        for (i, a) in self.profile.apps.iter().enumerate() {
+            if !matches!(a.kind(), AppKind::File | AppKind::System) {
+                continue;
+            }
+            if !self.matches(&[&a.path, &a.notes]) {
+                continue;
+            }
+            let allowed = self.profile.app_allowed(a);
+            let user_rules = self
+                .profile
+                .user_rules
+                .iter()
+                .any(|r| r.enabled && r.apps.iter().any(|x| x.eq_ignore_ascii_case(&a.path)));
+            let group = if allowed && a.timer_end.is_some() {
+                1
+            } else if user_rules {
+                2
+            } else if allowed {
+                0
+            } else {
+                3
+            };
+            rows.push((group, i));
+        }
+        rows.sort_by(|x, y| {
+            x.0.cmp(&y.0).then_with(|| {
+                self.profile.apps[x.1]
+                    .file_name()
+                    .to_lowercase()
+                    .cmp(&self.profile.apps[y.1].file_name().to_lowercase())
+            })
+        });
+        let total = rows.len();
+        let counts: Vec<usize> = (0..4u8).map(|g| rows.iter().filter(|r| r.0 == g).count()).collect();
+        // Group headers (Err) followed by their rows.
+        let mut flat: Vec<Result<usize, u8>> = vec![];
+        for g in 0..4u8 {
+            if counts[g as usize] > 0 {
+                flat.push(Err(g));
+                flat.extend(rows.iter().filter(|r| r.0 == g).map(|r| Ok(r.1)));
+            }
+        }
+        let ctx = ui.ctx().clone();
+        let paths: Vec<String> = flat.iter().filter_map(|f| f.ok()).map(|i| self.profile.apps[i].path.clone()).collect();
+        self.refresh_patterns(paths.iter().map(|s| s.as_str()));
+        self.load_icons(&ctx, paths.iter().map(|s| s.as_str()));
+        let delete_key = ctx.input(|i| i.key_pressed(egui::Key::Delete));
+        let multi = ctx.input(|i| i.modifiers.ctrl);
+        if rows.is_empty() {
+            empty(ui, p, "No apps match. Use \"Add app\", or wait for Citadel to list apps it blocks.");
+            return;
+        }
+        let mut acts = vec![];
+        theme::card(ui, p, |ui| {
+            table(ui, "apps", true)
+                .column(Column::exact(30.0))
+                .column(col(240.0))
+                .column(col(380.0))
+                .column(col(130.0))
+                .column(col(90.0))
+                .column(Column::remainder().at_least(80.0).clip(true))
+                .header(28.0, |mut h| header_cells(&mut h, p, &["", "Name", "Path", "Added", "Time left", "Rules"]))
+                .body(|body| {
+                    body.rows(ROW_H, flat.len(), |mut row| {
+                        let i = match flat[row.index()] {
+                            Ok(i) => i,
+                            Err(g) => {
+                                let (label, c) = match g {
+                                    0 => ("Apps with internet access", p.ok),
+                                    1 => ("Apps with timer", p.warn),
+                                    2 => ("Apps with user rules", p.accent),
+                                    _ => ("Apps without internet access", p.bad),
+                                };
+                                let n = counts[g as usize];
+                                row.col(|_| {});
+                                row.col(|ui| {
+                                    ui.label(RichText::new(label).font(semibold(12.5)).color(c));
+                                    theme::tag(ui, &format!("{n}/{total}"), c);
+                                });
+                                for _ in 0..4 {
+                                    row.col(|_| {});
+                                }
+                                return;
+                            }
+                        };
+                        let a = &self.profile.apps[i];
+                        let path = a.path.clone();
+                        let allowed_now = self.profile.app_allowed(a);
+                        row.set_selected(self.selected.contains(&path));
+                        let missing = a.kind() == AppKind::File
+                            && if a.is_pattern() {
+                                self.pattern_matches(&a.path).is_empty()
+                            } else {
+                                !std::path::Path::new(&a.path).exists()
+                            };
+                        // Apps on a timer get a yellow highlight, like the original.
+                        let timed = allowed_now && a.timer_end.is_some();
+                        let tint = |ui: &mut Ui| {
+                            if timed {
+                                ui.painter().rect_filled(
+                                    ui.max_rect().expand2(Vec2::new(4.0, 1.0)),
+                                    0.0,
+                                    p.warn.gamma_multiply(0.18),
+                                );
+                            }
+                        };
+                        row.col(|ui| {
+                            tint(ui);
+                            let mut on = a.enabled;
+                            if ui.checkbox(&mut on, "").changed() {
+                                acts.push(Act::Toggle(path.clone(), on));
+                            }
+                        });
+                        row.col(|ui| {
+                            tint(ui);
+                            self.app_icon(ui, p, &a.path);
+                            let mut t = RichText::new(self.display_name(&a.path));
+                            if missing {
+                                t = t.color(p.bad);
+                            }
+                            let hover = if a.is_pattern() {
+                                let m = self.pattern_matches(&a.path);
+                                if m.is_empty() {
+                                    "This pattern matches no file right now".to_string()
+                                } else {
+                                    format!("Matches right now:\n{}", m.join("\n"))
+                                }
+                            } else if missing {
+                                "File not found".to_string()
+                            } else {
+                                a.path.clone()
+                            };
+                            ui.label(t).on_hover_text(hover);
+                            if a.undeletable {
+                                ui.label(RichText::new("🔒").small().color(p.muted))
+                                    .on_hover_text("Needed by Windows or Citadel; can't be deleted");
+                            }
+                            if a.no_notify {
+                                ui.label(RichText::new("🔕").small().color(p.muted))
+                                    .on_hover_text("Notifications are off for this app");
+                            }
+                            if a.is_pattern() {
+                                let n = self.pattern_matches(&a.path).len();
+                                let (txt, c) = if n == 0 {
+                                    ("any version · no match".to_string(), p.bad)
+                                } else {
+                                    (format!("any version · {n} match{}", if n == 1 { "" } else { "es" }), p.ok)
+                                };
+                                theme::tag(ui, &txt, c)
+                            }
+                            if a.lan_only {
+                                theme::tag(ui, "LAN only", p.warn);
+                            }
+                            if a.upload_kbps > 0 {
+                                theme::tag(ui, &format!("↑ {} KB/s", a.upload_kbps), p.muted);
+                            }
+                        });
+                        row.col(|ui| {
+                            tint(ui);
+                            ui.label(RichText::new(&a.path).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            tint(ui);
+                            ui.label(RichText::new(fmt_time(a.added)).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            tint(ui);
+                            match a.timer_end {
+                                Some(t) if allowed_now => {
+                                    ui.label(RichText::new(fmt_left(t - now)).font(semibold(13.0)).color(p.warn));
+                                }
+                                _ => {
+                                    ui.label(RichText::new("—").color(p.muted));
+                                }
+                            }
+                        });
+                        row.col(|ui| {
+                            tint(ui);
+                            let rules = self.profile.rules_for_app(&a.path);
+                            if rules.is_empty() {
+                                ui.label(RichText::new("—").color(p.muted));
+                            } else {
+                                let lines = self.profile.rule_lines_for_app(&a.path);
+                                ui.label(rules.join(", ")).on_hover_text(format!(
+                                    "{}\n\nThese rules work even while the app itself is blocked.",
+                                    lines.join("\n")
+                                ));
+                            }
+                        });
+                        let resp = row.response();
+                        if resp.clicked() {
+                            acts.push(Act::Select(path.clone(), multi));
+                        }
+                        if resp.double_clicked() {
+                            acts.push(Act::Toggle(path.clone(), !a.enabled));
+                        }
+                        let undeletable = a.undeletable;
+                        let no_notify = a.no_notify;
+                        let enabled = a.enabled;
+                        let has_timer = a.timer_end.is_some();
+                        let lan_only = a.lan_only;
+                        let is_file = a.kind() == AppKind::File;
+                        let is_pattern = a.is_pattern();
+                        resp.container_context_menu(|ui| {
+                            if ui.button(if enabled { "Block network access" } else { "Allow network access" }).clicked() {
+                                acts.push(Act::Toggle(path.clone(), !enabled));
+                                ui.close();
+                            }
+                            if ui.button("Check access…").on_hover_text("Why can or can't this app connect?").clicked() {
+                                acts.push(Act::CheckAccess(path.clone()));
+                                ui.close();
+                            }
+                            timer_menu(ui, &mut acts, &path, has_timer);
+                            let mut lan = lan_only;
+                            if ui
+                                .checkbox(&mut lan, "Local network only")
+                                .on_hover_text("Allowed to this PC and your local network (printer, NAS…), never the internet")
+                                .clicked()
+                            {
+                                acts.push(Act::LanOnly(path.clone(), lan));
+                                ui.close();
+                            }
+                            if ui.button("Create rule…").clicked() {
+                                acts.push(Act::NewRule(Some(path.clone()), String::new()));
+                                ui.close();
+                            }
+                            if is_file {
+                                ui.separator();
+                                if !is_pattern
+                                    && ui
+                                        .button("Match any version (survives updates)")
+                                        .on_hover_text("Replaces version numbers in the path with *")
+                                        .clicked()
+                                {
+                                    acts.push(Act::Generalize(path.clone()));
+                                    ui.close();
+                                }
+                                if ui.button("Edit path…").clicked() {
+                                    acts.push(Act::EditPath(path.clone()));
+                                    ui.close();
+                                }
+                                if ui.button("Upload speed limit…").clicked() {
+                                    acts.push(Act::UploadLimit(path.clone()));
+                                    ui.close();
+                                }
+                            }
+                            if ui.button(if no_notify { "Enable notifications" } else { "Disable notifications" }).clicked() {
+                                acts.push(Act::NoNotify(path.clone(), !no_notify));
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui.button("Open containing folder").clicked() {
+                                acts.push(Act::Open(path.clone()));
+                                ui.close();
+                            }
+                            if ui.button("Copy path").clicked() {
+                                acts.push(Act::Copy(path.clone()));
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui.add_enabled(!undeletable, egui::Button::new("Delete")).clicked() {
+                                acts.push(Act::Delete(vec![path.clone()]));
+                                ui.close();
+                            }
+                        });
+                    });
+                });
+        });
+        if delete_key && !self.selected.is_empty() && self.confirm.is_none() && self.editor.is_none() {
+            let sel: Vec<String> = self
+                .selected
+                .iter()
+                .filter(|s| self.profile.find_app(s).map(|i| !self.profile.apps[i].undeletable).unwrap_or(false))
+                .cloned()
+                .collect();
+            if !sel.is_empty() {
+                acts.push(Act::Delete(sel));
+            }
+        }
+        self.run_acts(acts, &ctx);
+    }
+
+    // ------------------------------------------------------------ Services / UWP
+
+    pub(crate) fn services_view(&mut self, ui: &mut Ui, p: &Pal) {
+        self.toolbar(ui, |me, ui| {
+            if ui.button("⟳  Refresh").clicked() {
+                me.services = sys::list_services();
+            }
+        });
+        let list: Vec<sys::ServiceInfo> = self
+            .services
+            .iter()
+            .filter(|s| self.matches(&[&s.name, &s.display]))
+            .cloned()
+            .collect();
+        if list.is_empty() {
+            empty(ui, p, "No services found.");
+            return;
+        }
+        let mut acts = vec![];
+        let ctx = ui.ctx().clone();
+        let multi = ctx.input(|i| i.modifiers.ctrl);
+        theme::card(ui, p, |ui| {
+            table(ui, "services", true)
+                .column(Column::exact(30.0))
+                .column(col(360.0))
+                .column(col(220.0))
+                .column(col(100.0))
+                .column(Column::remainder().clip(true))
+                .header(28.0, |mut h| header_cells(&mut h, p, &["", "Service", "Name", "State", "Rules"]))
+                .body(|body| {
+                    body.rows(ROW_H, list.len(), |mut row| {
+                        let s = &list[row.index()];
+                        let enabled = self
+                            .profile
+                            .find_app(&s.name)
+                            .map(|i| self.profile.apps[i].enabled)
+                            .unwrap_or(false);
+                        row.set_selected(self.selected.contains(&s.name));
+                        row.col(|ui| {
+                            let mut on = enabled;
+                            if ui.checkbox(&mut on, "").changed() {
+                                acts.push(Act::Toggle(s.name.clone(), on));
+                            }
+                        });
+                        row.col(|ui| {
+                            app_badge(ui, p, AppKind::Service);
+                            ui.label(&s.display);
+                        });
+                        row.col(|ui| {
+                            ui.label(RichText::new(&s.name).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            if s.running {
+                                theme::tag(ui, "Running", p.ok);
+                            } else {
+                                ui.label(RichText::new("Stopped").color(p.muted));
+                            }
+                        });
+                        row.col(|ui| {
+                            let r = self.profile.rules_for_app(&s.name);
+                            ui.label(if r.is_empty() { "—".to_string() } else { r.join(", ") });
+                        });
+                        let resp = row.response();
+                        if resp.clicked() {
+                            acts.push(Act::Select(s.name.clone(), multi));
+                        }
+                        resp.container_context_menu(|ui| {
+                            if ui.button(if enabled { "Block network access" } else { "Allow network access" }).clicked() {
+                                acts.push(Act::Toggle(s.name.clone(), !enabled));
+                                ui.close();
+                            }
+                            let has_timer = self
+                                .profile
+                                .find_app(&s.name)
+                                .map(|i| self.profile.apps[i].timer_end.is_some())
+                                .unwrap_or(false);
+                            timer_menu(ui, &mut acts, &s.name, has_timer);
+                            if ui.button("Create rule…").clicked() {
+                                acts.push(Act::NewRule(Some(s.name.clone()), String::new()));
+                                ui.close();
+                            }
+                            if ui.button("Copy name").clicked() {
+                                acts.push(Act::Copy(s.name.clone()));
+                                ui.close();
+                            }
+                        });
+                    });
+                });
+        });
+        self.run_acts(acts, &ctx);
+    }
+
+    pub(crate) fn uwp_view(&mut self, ui: &mut Ui, p: &Pal) {
+        self.toolbar(ui, |me, ui| {
+            if ui.button("⟳  Refresh").clicked() {
+                me.uwp = sys::list_uwp();
+            }
+        });
+        let list: Vec<sys::UwpInfo> = self
+            .uwp
+            .iter()
+            .filter(|u| self.matches(&[&u.name, &u.moniker]))
+            .cloned()
+            .collect();
+        if list.is_empty() {
+            empty(ui, p, "No Store (UWP) apps found for this user.");
+            return;
+        }
+        let mut acts = vec![];
+        let ctx = ui.ctx().clone();
+        let multi = ctx.input(|i| i.modifiers.ctrl);
+        theme::card(ui, p, |ui| {
+            table(ui, "uwp", true)
+                .column(Column::exact(30.0))
+                .column(col(300.0))
+                .column(col(380.0))
+                .column(Column::remainder().clip(true))
+                .header(28.0, |mut h| header_cells(&mut h, p, &["", "App", "Package", "Rules"]))
+                .body(|body| {
+                    body.rows(ROW_H, list.len(), |mut row| {
+                        let u = &list[row.index()];
+                        let enabled = self
+                            .profile
+                            .find_app(&u.sid)
+                            .map(|i| self.profile.apps[i].enabled)
+                            .unwrap_or(false);
+                        row.set_selected(self.selected.contains(&u.sid));
+                        row.col(|ui| {
+                            let mut on = enabled;
+                            if ui.checkbox(&mut on, "").changed() {
+                                acts.push(Act::Toggle(u.sid.clone(), on));
+                            }
+                        });
+                        row.col(|ui| {
+                            app_badge(ui, p, AppKind::Uwp);
+                            ui.label(&u.name).on_hover_text(&u.sid);
+                        });
+                        row.col(|ui| {
+                            ui.label(RichText::new(&u.moniker).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            let r = self.profile.rules_for_app(&u.sid);
+                            ui.label(if r.is_empty() { "—".to_string() } else { r.join(", ") });
+                        });
+                        let resp = row.response();
+                        if resp.clicked() {
+                            acts.push(Act::Select(u.sid.clone(), multi));
+                        }
+                        resp.container_context_menu(|ui| {
+                            if ui.button(if enabled { "Block network access" } else { "Allow network access" }).clicked() {
+                                acts.push(Act::Toggle(u.sid.clone(), !enabled));
+                                ui.close();
+                            }
+                            let has_timer = self
+                                .profile
+                                .find_app(&u.sid)
+                                .map(|i| self.profile.apps[i].timer_end.is_some())
+                                .unwrap_or(false);
+                            timer_menu(ui, &mut acts, &u.sid, has_timer);
+                            if ui.button("Create rule…").clicked() {
+                                acts.push(Act::NewRule(Some(u.sid.clone()), String::new()));
+                                ui.close();
+                            }
+                        });
+                    });
+                });
+        });
+        self.run_acts(acts, &ctx);
+    }
+
+    // ------------------------------------------------------------ Rules
+
+    pub(crate) fn rules_view(&mut self, ui: &mut Ui, p: &Pal, system: bool) {
+        let warn = p.warn;
+        self.toolbar(ui, |me, ui| {
+            if !system {
+                let sel: Vec<String> = me.selected.iter().cloned().collect();
+                if ui.add_enabled(!sel.is_empty(), egui::Button::new("🗑  Delete")).clicked() {
+                    me.confirm = Some(Confirm::DeleteRules(sel.clone()));
+                }
+                if ui.add_enabled(sel.len() == 1, egui::Button::new("✏  Edit")).clicked() {
+                    me.edit_rule(&sel[0], false);
+                }
+                if ui.button("➕  Add rule").clicked() {
+                    me.new_rule_for(None, "");
+                }
+            } else if me.profile.settings.internal_rules_disabled {
+                ui.label(RichText::new("System rules are turned off in Settings").color(warn));
+            }
+        });
+        let list: Vec<Rule> = if system {
+            self.profile.system_rules()
+        } else {
+            self.profile.user_rules.clone()
+        };
+        let list: Vec<Rule> = list
+            .into_iter()
+            .filter(|r| self.matches(&[&r.name, &r.remote, &r.local, &r.apps.join(" ")]))
+            .collect();
+        if list.is_empty() {
+            empty(
+                ui,
+                p,
+                if system {
+                    "No system rules match."
+                } else {
+                    "No user rules yet. Use \"Add rule\" to allow or block an address or port."
+                },
+            );
+            return;
+        }
+        let mut acts = vec![];
+        let ctx = ui.ctx().clone();
+        let multi = ctx.input(|i| i.modifiers.ctrl);
+        theme::card(ui, p, |ui| {
+            table(ui, if system { "sysrules" } else { "userrules" }, true)
+                .column(Column::exact(30.0))
+                .column(col(220.0))
+                .column(col(70.0))
+                .column(col(320.0))
+                .column(col(90.0))
+                .column(col(80.0))
+                .column(Column::remainder().clip(true))
+                .header(28.0, |mut h| {
+                    header_cells(&mut h, p, &["", "Name", "Action", "Rule", "Direction", "Protocol", "Apps"])
+                })
+                .body(|body| {
+                    body.rows(ROW_H, list.len(), |mut row| {
+                        let r = &list[row.index()];
+                        row.set_selected(self.selected.contains(&r.name));
+                        row.col(|ui| {
+                            let mut on = r.enabled;
+                            if ui.checkbox(&mut on, "").changed() {
+                                acts.push(Act::ToggleRule(r.name.clone(), system, on));
+                            }
+                        });
+                        row.col(|ui| {
+                            ui.label(&r.name);
+                            if r.allows_everything() {
+                                theme::tag(ui, "⚠ ignored: allows everything", p.bad);
+                            } else if r.allows_all_apps() && r.enabled && !system {
+                                theme::tag(ui, "all apps", p.warn);
+                            }
+                        })
+                        .1
+                        .on_hover_text(if r.allows_everything() {
+                            "An allow rule with no apps, addresses, ports or protocol would let every app connect anywhere, \
+                             so Citadel ignores it. Edit it and tick an app, or delete it."
+                        } else if r.allows_all_apps() {
+                            "No app is ticked, so this allow rule lets every app through for its addresses/ports."
+                        } else {
+                            ""
+                        });
+                        row.col(|ui| {
+                            if r.block {
+                                theme::tag(ui, "Block", p.bad);
+                            } else {
+                                theme::tag(ui, "Allow", p.ok);
+                            }
+                        });
+                        row.col(|ui| {
+                            ui.label(RichText::new(r.summary()).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            ui.label(r.dir.label());
+                        });
+                        row.col(|ui| {
+                            ui.label(model::protocol_label(r.protocol));
+                        });
+                        row.col(|ui| {
+                            let mut names: Vec<String> = r.apps.iter().map(|a| self.display_name(a)).collect();
+                            if r.services {
+                                names.push("Windows services".into());
+                            }
+                            ui.label(if names.is_empty() { "All apps".to_string() } else { names.join(", ") });
+                        });
+                        let resp = row.response();
+                        if resp.clicked() {
+                            acts.push(Act::Select(r.name.clone(), multi));
+                        }
+                        if resp.double_clicked() {
+                            acts.push(Act::EditRule(r.name.clone(), system));
+                        }
+                        resp.container_context_menu(|ui| {
+                            if ui.button(if r.enabled { "Disable rule" } else { "Enable rule" }).clicked() {
+                                acts.push(Act::ToggleRule(r.name.clone(), system, !r.enabled));
+                                ui.close();
+                            }
+                            if ui.button(if system { "View / add apps…" } else { "Edit…" }).clicked() {
+                                acts.push(Act::EditRule(r.name.clone(), system));
+                                ui.close();
+                            }
+                            if !system {
+                                ui.separator();
+                                if ui.button("Delete").clicked() {
+                                    acts.push(Act::DeleteRules(vec![r.name.clone()]));
+                                    ui.close();
+                                }
+                            }
+                        });
+                    });
+                });
+        });
+        self.run_acts(acts, &ctx);
+    }
+
+    // ------------------------------------------------------------ Blocklist
+
+    /// The Blocklist tab scrolls as a whole, so every panel stays reachable however small the window.
+    pub(crate) fn blocklist_view(&mut self, ui: &mut Ui, p: &Pal) {
+        egui::ScrollArea::vertical()
+            .id_salt("blocklist_page")
+            .auto_shrink([false, false])
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+            .show(ui, |ui| self.blocklist_page(ui, p));
+    }
+
+    fn blocklist_page(&mut self, ui: &mut Ui, p: &Pal) {
+        let mut changed = false;
+        ui.columns(3, |cols| {
+            for (i, g) in BlockGroup::ALL.into_iter().enumerate() {
+                let ui = &mut cols[i];
+                let count = self.blocklist.iter().filter(|e| e.group == g).count();
+                theme::card(ui, p, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    ui.label(RichText::new(g.label()).font(semibold(14.0)));
+                    ui.label(RichText::new(format!("{count} addresses")).small().color(p.muted));
+                    ui.add_space(6.0);
+                    let mut v = self.profile.settings.block_state(g);
+                    ui.horizontal(|ui| {
+                        for (st, color) in [(0u8, p.muted), (1, p.ok), (2, p.bad)] {
+                            let sel = v == st;
+                            let b = egui::Button::new(
+                                RichText::new(model::block_state_label(st))
+                                    .font(semibold(12.5))
+                                    .color(if sel { Color32::WHITE } else { p.text }),
+                            )
+                            .fill(if sel { color } else { p.surface2 })
+                            .min_size(Vec2::new(70.0, 26.0));
+                            if ui.add(b).clicked() && !sel {
+                                v = st;
+                                changed = true;
+                            }
+                        }
+                    });
+                    self.profile.settings.set_block_state(g, v);
+                });
+            }
+        });
+        if changed {
+            self.changed(true);
+        }
+        ui.add_space(10.0);
+        self.online_lists_card(ui, p);
+        ui.add_space(10.0);
+        self.toolbar(ui, |_, _| {});
+        let list: Vec<usize> = (0..self.blocklist.len())
+            .filter(|&i| self.matches(&[&self.blocklist[i].address, self.blocklist[i].group.label()]))
+            .collect();
+        theme::card(ui, p, |ui| {
+            // Inside the scrolling page, the long address table keeps its own scroll at a fixed height.
+            table(ui, "blocklist", false)
+                .max_scroll_height(360.0)
+                .column(col(260.0))
+                .column(col(280.0))
+                .column(Column::remainder())
+                .header(28.0, |mut h| header_cells(&mut h, p, &["Address", "List", "State"]))
+                .body(|body| {
+                    body.rows(ROW_H - 2.0, list.len(), |mut row| {
+                        let e = &self.blocklist[list[row.index()]];
+                        row.col(|ui| {
+                            ui.monospace(&e.address);
+                        });
+                        row.col(|ui| {
+                            ui.label(RichText::new(e.group.label()).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            let st = self.profile.settings.block_state(e.group);
+                            let c = match st {
+                                1 => p.ok,
+                                2 => p.bad,
+                                _ => p.muted,
+                            };
+                            theme::tag(ui, model::block_state_label(st), c);
+                        });
+                    });
+                });
+        });
+    }
+
+    // ------------------------------------------------------------ Connections
+
+    pub(crate) fn connections_view(&mut self, ui: &mut Ui, p: &Pal) {
+        let muted = p.muted;
+        self.toolbar(ui, |me, ui| {
+            if ui.button("⟳  Refresh").clicked() {
+                me.refresh_connections();
+            }
+            ui.label(RichText::new("Updates every 3 seconds").small().color(muted));
+            ui.checkbox(&mut me.fx.listen_only, "Open ports only")
+                .on_hover_text("Show only ports on this PC that are waiting for incoming connections");
+        });
+        // An open port: a TCP port listening, or a UDP port bound to this PC.
+        let listen_only = self.fx.listen_only;
+        let list: Vec<sys::Conn> = self
+            .conns
+            .iter()
+            .filter(|c| !listen_only || c.state == "Listening" || c.protocol.starts_with("UDP"))
+            .filter(|c| self.matches(&[&c.path, &c.local, &c.remote, c.protocol, c.state]))
+            .cloned()
+            .collect();
+        if list.is_empty() {
+            empty(ui, p, if self.conns_rx.is_some() { "Loading…" } else { "No connections." });
+            return;
+        }
+        let mut acts = vec![];
+        let ctx = ui.ctx().clone();
+        self.load_icons(&ctx, list.iter().map(|c| c.path.as_str()));
+        theme::card(ui, p, |ui| {
+            table(ui, "conns", true)
+                .column(col(220.0))
+                .column(col(64.0))
+                .column(col(200.0))
+                .column(col(220.0))
+                .column(col(100.0))
+                .column(col(80.0))
+                .column(Column::remainder().clip(true))
+                .header(28.0, |mut h| {
+                    header_cells(&mut h, p, &["App", "Protocol", "Local", "Remote", "State", "Access", "Path"])
+                })
+                .body(|body| {
+                    body.rows(ROW_H, list.len(), |mut row| {
+                        let c = &list[row.index()];
+                        let name = c.path.rsplit('\\').next().unwrap_or(&c.path).to_string();
+                        let entry = self.profile.find_app_for(&c.path);
+                        let allowed = entry.map(|i| self.profile.app_allowed(&self.profile.apps[i])).unwrap_or(false);
+                        row.col(|ui| {
+                            self.app_icon(ui, p, &c.path);
+                            ui.label(name);
+                        });
+                        row.col(|ui| {
+                            ui.label(c.protocol);
+                        });
+                        row.col(|ui| {
+                            ui.monospace(&c.local);
+                        });
+                        row.col(|ui| {
+                            ui.monospace(if c.remote.is_empty() { "—" } else { c.remote.as_str() });
+                        });
+                        row.col(|ui| {
+                            ui.label(RichText::new(c.state).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            if entry.is_none() {
+                                ui.label(RichText::new("—").color(p.muted));
+                            } else if allowed {
+                                // Say when the app is allowed through an "any version" pattern.
+                                let via = entry.map(|i| &self.profile.apps[i]).filter(|a| a.is_pattern());
+                                match via {
+                                    Some(a) => {
+                                        theme::tag(ui, "Allowed · any version", p.ok);
+                                        ui.label("").on_hover_text(format!("Matched by {}", a.path));
+                                    }
+                                    None => theme::tag(ui, "Allowed", p.ok),
+                                }
+                            } else {
+                                theme::tag(ui, "Blocked", p.bad);
+                            }
+                        });
+                        row.col(|ui| {
+                            ui.label(RichText::new(&c.path).color(p.muted));
+                        });
+                        let path = c.path.clone();
+                        let real = path.contains('\\');
+                        let summary = format!("{} {} {} {} {}", path, c.protocol, c.local, c.remote, c.state);
+                        row.response().container_context_menu(|ui| {
+                            if ui.add_enabled(real, egui::Button::new("Allow network access")).clicked() {
+                                acts.push(Act::Toggle(path.clone(), true));
+                                ui.close();
+                            }
+                            if ui.add_enabled(real, egui::Button::new("Block network access")).clicked() {
+                                acts.push(Act::Toggle(path.clone(), false));
+                                ui.close();
+                            }
+                            if real {
+                                if ui.button("Check access…").clicked() {
+                                    acts.push(Act::CheckAccess(path.clone()));
+                                    ui.close();
+                                }
+                                let has_timer = entry.map(|i| self.profile.apps[i].timer_end.is_some()).unwrap_or(false);
+                                timer_menu(ui, &mut acts, &path, has_timer);
+                            }
+                            if ui.add_enabled(real && entry.is_none(), egui::Button::new("Add to apps list")).clicked() {
+                                acts.push(Act::AddApp(path.clone()));
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui.add_enabled(real, egui::Button::new("Open containing folder")).clicked() {
+                                acts.push(Act::Open(path.clone()));
+                                ui.close();
+                            }
+                            if ui.button("Copy").clicked() {
+                                acts.push(Act::Copy(summary.clone()));
+                                ui.close();
+                            }
+                        });
+                    });
+                });
+        });
+        self.run_acts(acts, &ctx);
+    }
+
+    // ------------------------------------------------------------ Log
+
+    pub(crate) fn log_view(&mut self, ui: &mut Ui, p: &Pal) {
+        self.toolbar(ui, |me, ui| {
+            if ui.button("Clear").clicked() {
+                if me.profile.settings.confirm_log_clear {
+                    me.confirm = Some(Confirm::ClearLog);
+                } else {
+                    me.log.clear();
+                    let _ = std::fs::write(model::log_path(), b"");
+                }
+            }
+            let encrypted = me.profile.settings.encrypt_log;
+            if ui
+                .button(if encrypted { "Export log…" } else { "Open log file" })
+                .on_hover_text(if encrypted { "The log file is encrypted; this saves a readable copy" } else { "Open the log file" })
+                .clicked()
+            {
+                let path = model::log_path();
+                if path.exists() && encrypted {
+                    if let Some(dest) = sys::file_dialog(true, "Export log", "Log (*.csv)|*.csv", "csv") {
+                        let text = std::fs::read(&path).map(|b| sys::log_text(&b)).unwrap_or_default();
+                        match std::fs::write(&dest, text) {
+                            Ok(()) => me.say("Log exported (readable copy).", false),
+                            Err(e) => me.say(format!("Couldn't save: {e}"), true),
+                        }
+                    }
+                } else if path.exists() {
+                    sys::open_file(&path.to_string_lossy());
+                } else {
+                    me.say("There is no log file yet. Turn on \"Write to a file\" first.", false);
+                }
+            }
+            if ui.checkbox(&mut me.profile.settings.log_enabled, "Write to a file").changed() {
+                me.changed(false);
+            }
+            if ui
+                .checkbox(&mut me.profile.settings.log_allowed, "Show allowed connections")
+                .on_hover_text("Also list connections Windows let through (not this PC talking to itself)")
+                .changed()
+            {
+                me.changed(false);
+                me.apply_log_allowed();
+            }
+            ui.checkbox(&mut me.fx.only_citadel, "Only Citadel's blocks")
+                .on_hover_text("Hide packets blocked by Windows Firewall or other filters");
+        });
+        if self.monitor.is_none() {
+            let msg = format!(
+                "Blocked packets show up here while Citadel runs as administrator (packet watch: {}).",
+                self.monitor_error.clone().unwrap_or_default()
+            );
+            empty(ui, p, &msg);
+            return;
+        }
+        let only_citadel = self.fx.only_citadel;
+        let log_allowed = self.profile.settings.log_allowed;
+        let list: Vec<usize> = (0..self.log.len())
+            .filter(|&i| {
+                let r = &self.log[i];
+                let name = crate::app::log_app_name(&r.path).0;
+                (!r.allowed || log_allowed)
+                    && (!only_citadel || !r.filter.starts_with("Other filter"))
+                    && self.matches(&[&r.path, &name, &r.remote, &r.local, &r.filter])
+            })
+            .collect();
+        if list.is_empty() {
+            empty(ui, p, if log_allowed { "Nothing logged yet." } else { "Nothing blocked yet." });
+            return;
+        }
+        let mut acts = vec![];
+        let ctx = ui.ctx().clone();
+        let paths: Vec<String> = list.iter().map(|&i| self.log[i].path.clone()).collect();
+        self.load_icons(&ctx, paths.iter().map(|s| s.as_str()));
+        theme::card(ui, p, |ui| {
+            // Sized so every column (including Filter) fits even at larger text sizes.
+            table(ui, "log2", true)
+                .column(col(118.0))
+                .column(col(165.0))
+                .column(col(72.0))
+                .column(col(165.0))
+                .column(col(155.0))
+                .column(col(58.0))
+                .column(Column::remainder().at_least(110.0).clip(true))
+                .header(28.0, |mut h| {
+                    header_cells(&mut h, p, &["Date", "App", "Direction", "Remote", "Local", "Protocol", "Filter"])
+                })
+                .body(|body| {
+                    body.rows(ROW_H, list.len(), |mut row| {
+                        let r = &self.log[list[row.index()]];
+                        row.col(|ui| {
+                            ui.label(RichText::new(fmt_time(r.time)).color(p.muted));
+                        });
+                        row.col(|ui| {
+                            let (name, hover) = crate::app::log_app_name(&r.path);
+                            self.app_icon(ui, p, &r.path);
+                            ui.label(name).on_hover_text(hover);
+                        });
+                        row.col(|ui| {
+                            ui.label(if r.inbound { "Inbound" } else { "Outbound" });
+                        });
+                        row.col(|ui| {
+                            ui.monospace(&r.remote);
+                        });
+                        row.col(|ui| {
+                            ui.monospace(&r.local);
+                        });
+                        row.col(|ui| {
+                            ui.label(model::protocol_label(r.protocol));
+                        });
+                        row.col(|ui| {
+                            if r.allowed {
+                                theme::tag(ui, "Allowed", p.ok);
+                            }
+                            ui.label(RichText::new(&r.filter).color(p.muted));
+                        });
+                        let path = r.path.clone();
+                        let remote = r.remote.clone();
+                        let allowed_row = r.allowed;
+                        row.response().container_context_menu(|ui| {
+                            let real = path.contains('\\');
+                            let label = if allowed_row { "Block network access" } else { "Allow network access" };
+                            if ui.add_enabled(real, egui::Button::new(label)).clicked() {
+                                acts.push(Act::Toggle(path.clone(), !allowed_row));
+                                ui.close();
+                            }
+                            if real {
+                                if ui.button(RichText::new("Show in list").strong()).clicked() {
+                                    acts.push(Act::ShowInList(path.clone()));
+                                    ui.close();
+                                }
+                                if ui.button("Check access…").clicked() {
+                                    acts.push(Act::CheckAccess(path.clone()));
+                                    ui.close();
+                                }
+                                let has_timer = self
+                                    .profile
+                                    .find_app_for(&path)
+                                    .map(|i| self.profile.apps[i].timer_end.is_some())
+                                    .unwrap_or(false);
+                                timer_menu(ui, &mut acts, &path, has_timer);
+                                ui.separator();
+                            }
+                            if ui.button("Create rule for this address…").clicked() {
+                                let addr = remote
+                                    .rsplit_once(':')
+                                    .map(|x| x.0.trim_matches(['[', ']']).to_string())
+                                    .unwrap_or_default();
+                                acts.push(Act::NewRule(if real { Some(path.clone()) } else { None }, addr));
+                                ui.close();
+                            }
+                            if ui.button("Copy").clicked() {
+                                acts.push(Act::Copy(format!("{path} {remote}")));
+                                ui.close();
+                            }
+                        });
+                    });
+                });
+        });
+        self.run_acts(acts, &ctx);
+    }
+}
+
+/// The Timer submenu: allow an app for a while; when it runs out the app is blocked again.
+fn timer_menu(ui: &mut Ui, acts: &mut Vec<Act>, path: &str, has_timer: bool) {
+    ui.menu_button("Timer", |ui| {
+        if ui.radio(!has_timer, "Disable timer").clicked() {
+            if has_timer {
+                acts.push(Act::Timer(path.to_string(), 0));
+            }
+            ui.close();
+        }
+        ui.separator();
+        for (secs, label) in TIMERS {
+            if ui.button(label).on_hover_text(format!("Allow network access for {label}")).clicked() {
+                acts.push(Act::Timer(path.to_string(), secs));
+                ui.close();
+            }
+        }
+    });
+}

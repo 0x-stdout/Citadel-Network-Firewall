@@ -1,0 +1,10 @@
+# Build output (recreated by `cargo build`)
+/target/
+# Release packages (rebuilt from target/release)
+/dist/
+# Test screenshots
+/shots/
+# Your exported profiles never go into source control
+/exports/*
+!/exports/README.md
+*.citadel

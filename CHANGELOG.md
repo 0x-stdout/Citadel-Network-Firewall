@@ -1,0 +1,60 @@
+# Changelog
+
+## 1.1.1 — December 2026
+
+### Changed
+- **Built-in data replaced with independently sourced data.** The blocklist addresses now come from the MIT-licensed WindowsSpyBlocker project (1,505 addresses; its lists date from May 2022). The system rules (26) and ready-made rules (9) were rewritten from IETF RFCs and Microsoft's port documentation, with new names. The DNS rule now covers TCP as well as UDP; NetBIOS, KMS, file-sharing and management rules start off.
+- **Timer choices** are now 5 min, 15 min, 1 hr, 4 hr, 12 hr and 24 hr.
+- The notices and documentation say where the data comes from. The program is GPL-3.0.
+
+## 1.1.0 — December 2026
+
+### Added
+- **Allowed connections in the Packets log.** A new "Show allowed connections" switch (Packets log toolbar and Settings → Packets log) also lists connections that are open (so allowed), tagged **Allowed**, read from the live connection table; this PC talking to itself is left out. It shows connections as they are seen, about every 3 seconds, so very short ones can be missed. Off by default. Right-click an allowed row to block that app.
+- **Encrypted log file.** The log file is now encrypted with Windows data protection by default (Settings → Packets log); **Export log…** saves a readable copy. Plain-text logging stays available by turning the option off.
+
+### Fixed
+- Learning mode now also allows apps that use only UDP (for example QUIC), and checks for new connections every second.
+- Upload speed limits now match the program's full path, so another program with the same file name is no longer slowed down.
+  Limits are removed again when the app is deleted or purged from the list.
+
+## 1.0.0 — December 2026
+
+First release of **Citadel** (developed as "Bulwark" until the rename).
+
+### Firewall
+- Filters through the Windows Filtering Platform under Citadel's own provider; permanent or until-restart rules.
+- Allow-list protection: block outbound and inbound for all, allow loopback and local network, IPv6 on/off.
+- Quick modes: Normal, Block everything, Allow all outgoing, Learning (30 min).
+- System rules (DNS, DHCP, NTP, …), user rules with addresses, networks, ranges, ports, protocols and website names.
+- Built-in blocklists (telemetry, updates, apps).
+- Apps, Windows services and Microsoft Store apps; path patterns that survive app updates (also inside the
+  protected WindowsApps folder, found through Windows' installed-package list and running programs); local-network-only apps.
+- Timers from 2 minutes to 20 hours.
+
+### Threat lists
+- One-click recommended lists of bad IP addresses: Spamhaus DROP, abuse.ch Feodo Tracker, Emerging Threats
+  compromised, FireHOL Level 1, CINS Army, IPsum level 3 (private ranges always skipped).
+- Scam / phishing / malware website lists (malware-filter, Phishing Army) blocked through a managed hosts-file section.
+- Automatic daily updates and "Update now"; lists download inside Citadel (WinHTTP), so its own filters never block them.
+- "Before updating" pop-up with buttons to pause Citadel's filters and Windows Defender Firewall, and a reminder to switch both back on.
+
+### Seeing what happens
+- Live connections with open-ports filter, traffic graph and per-app traffic, packets log with app icons and log file.
+- Packets log labels Windows' own traffic ("Windows (no app)", "System (Windows)") and can hide other firewalls' blocks.
+- **Check access…**: why an app can or can't connect, including the filters Windows really has installed; re-applies
+  out-of-date filters. Failed filter updates stay visible in the status bar with a retry.
+- Blocked-connection notifications with Allow / Block / Later / 30 minutes / Create rule.
+- Upload speed limits per app (Windows QoS).
+
+### Protection
+- Password lock, tamper protection, start-up (boot-time) protection, port-scan protection, hosts-file watch.
+- Encrypted profile (Windows Data Protection); password-protected exports (AES-256-GCM).
+
+### Documentation
+- README, user guide and complete feature reference, each also as a web page; security notes; third-party notices; developer architecture.
+
+### Interface
+- Tray icon with quick modes; close-to-tray.
+- Light and dark themes in the Citadel colours, adjustable text size, "Allow an open app" picker, About page.
+- Scrolling Blocklist tab; single ~8 MB program file (Direct3D 12 renderer, size-optimised build).

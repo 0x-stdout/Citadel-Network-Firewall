@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citadel — user guide</title>
+<link rel="icon" href="images/citadel-mark.png">
+<style>
+  :root { --bg:#081020; --surface:#0f192e; --surface2:#15223c; --border:#223352; --text:#e6edf5;
+          --muted:#8b98a9; --accent:#2fa8e0; --deep:#1a5fb4; --ok:#22c55e; --warn:#f59e0b; --bad:#f05252; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f3f5f8; --surface:#fff; --surface2:#f7f9fc; --border:#e1e6ee; --text:#0f172a; --muted:#64748b; --accent:#1a5fb4; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  a { color:var(--accent); }
+  header.hero { background:linear-gradient(160deg,#050b1a,#14213d 60%,#1a5fb4); color:#fff; padding:56px 24px 40px; text-align:center; }
+  header.hero img.logo { width:96px; height:96px; }
+  header.hero h1 { font-size:44px; margin:8px 0 4px; letter-spacing:.5px; }
+  header.hero p { margin:0; color:#cfe8ff; font-size:19px; }
+  header.hero .shot { max-width:1000px; width:100%; margin:32px auto 0; display:block; border-radius:12px;
+                      border:1px solid #2a3d62; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  nav.toc { position:sticky; top:0; z-index:5; background:var(--surface); border-bottom:1px solid var(--border);
+            padding:10px 24px; display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; font-size:14px; }
+  nav.toc a { text-decoration:none; color:var(--muted); }
+  nav.toc a:hover { color:var(--accent); }
+  main { max-width:980px; margin:0 auto; padding:24px; }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px 26px; margin:22px 0; }
+  h2 { margin:0 0 10px; font-size:24px; }
+  h2 .n { color:var(--accent); margin-right:8px; }
+  h3 { margin:18px 0 6px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:15px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  tr:nth-child(even) td { background:var(--surface2); }
+  code, kbd { font-family:Consolas, monospace; background:var(--surface2); border:1px solid var(--border); border-radius:5px; padding:1px 6px; font-size:14px; }
+  pre { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow:auto; }
+  .note { border-left:4px solid var(--accent); background:var(--surface2); padding:10px 14px; border-radius:6px; margin:12px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px; }
+  .card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+  .card b { display:block; margin-bottom:4px; }
+  .tag { display:inline-block; font-size:13px; font-weight:600; padding:1px 8px; border-radius:6px; }
+  .ok { background:rgba(34,197,94,.15); color:var(--ok); } .warn { background:rgba(245,158,11,.15); color:var(--warn); }
+  .bad { background:rgba(240,82,82,.15); color:var(--bad); } .acc { background:rgba(47,168,224,.15); color:var(--accent); }
+  ol li, ul li { margin:4px 0; }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:30px 20px 50px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="logo" src="images/citadel-mark.png" alt="">
+  <h1>Citadel</h1>
+  <p>Your network, your rules. A modern firewall for Windows 10 and 11.</p>
+  <img class="shot" src="images/main-window.png" alt="Citadel main window">
+</header>
+
+<nav class="toc">
+  <a href="#start">First start</a><a href="#window">Window</a><a href="#modes">Quick modes</a>
+  <a href="#apps">Apps</a><a href="#timers">Timers</a><a href="#rules">Rules</a><a href="#blocklists">Blocklists</a>
+  <a href="#activity">Activity</a><a href="#notify">Notifications</a><a href="#protection">Protection</a>
+  <a href="#tray">Tray</a><a href="#data">Your data</a><a href="#help">Troubleshooting</a>
+  <a href="features.html"><b>Complete feature reference →</b></a>
+  <a href="comparison.html"><b>Compared with similar firewalls →</b></a>
+</nav>
+
+<main>
+<section>
+  <h2>What Citadel does</h2>
+  <p>Citadel decides which apps on your computer may use the network. It adds its own filters to the
+  <b>Windows Filtering Platform</b>, the filtering engine built into Windows, so blocking is enforced by Windows itself
+  and — with permanent rules — keeps working after Citadel is closed. It doesn't change Windows Firewall; both run side by side.</p>
+  <div class="grid">
+    <div class="card"><b>Allow-list protection</b>Only approved apps reach the internet.</div>
+    <div class="card"><b>Quick modes</b>Normal, Block everything, Allow all outgoing, Learning.</div>
+    <div class="card"><b>Survives updates</b>One entry keeps matching every new version of an app.</div>
+    <div class="card"><b>Rules with website names</b>Addresses, networks, ports, protocols, <code>example.com</code>.</div>
+    <div class="card"><b>Threat lists</b>Bad IP addresses and scam/phishing/malware websites, one click, updated daily.</div>
+    <div class="card"><b>Check access</b>See why any app can or can't connect — and fix it.</div>
+    <div class="card"><b>Traffic &amp; connections</b>Live graph, per-app traffic, open ports, upload limits.</div>
+    <div class="card"><b>Protection</b>Password lock, tamper, start-up, port-scan and hosts-file protection.</div>
+    <div class="card"><b>Private</b>Encrypted profile, password-protected exports, no telemetry.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2><span class="n">1</span>First start</h2>
+  <ol>
+    <li>Open <b>Citadel</b>. You can look around without special rights.</li>
+    <li>Click <b>Run as administrator</b> (top right) — changing filters needs it.</li>
+    <li>Choose which apps may use the internet: <b>Allow an open app…</b>, tick apps in <b>Apps</b>,
+        or switch on <b>Learning</b> mode for a while.</li>
+    <li>Click <b>Enable filters</b> and confirm.</li>
+  </ol>
+  <div class="note">With permanent rules (the default) the filters stay active after you close Citadel or restart.
+  <b>Disable filters</b> removes everything Citadel added.</div>
+</section>
+
+<section id="window">
+  <h2><span class="n">2</span>The main window</h2>
+  <table>
+    <tr><th>Area</th><th>What it shows</th></tr>
+    <tr><td>Header</td><td>Filter state, quick-mode picker, <b>Enable / Disable filters</b>.</td></tr>
+    <tr><td>Tabs</td><td>Apps · Services · UWP apps · System rules · User rules · Blocklist · Connections · Traffic · Packets log.</td></tr>
+    <tr><td>Search</td><td>Filters the current list.</td></tr>
+    <tr><td>Status bar</td><td>Filter state, blocking mode, packet watch, text size <kbd>A-</kbd> <kbd>A+</kbd>.</td></tr>
+  </table>
+  <p>Text size: <kbd>Ctrl</kbd>+<kbd>+</kbd>, <kbd>Ctrl</kbd>+<kbd>−</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd> or <b>View → Text size</b>. Theme: <b>View → Theme</b>.</p>
+</section>
+
+<section id="modes">
+  <h2><span class="n">3</span>Quick modes</h2>
+  <table>
+    <tr><th>Mode</th><th>What happens</th></tr>
+    <tr><td><b>Normal</b></td><td>Your allowed apps and rules decide.</td></tr>
+    <tr><td><b>Block everything</b></td><td>Nothing may use the network (the PC talking to itself still works).</td></tr>
+    <tr><td><b>Allow all outgoing</b></td><td>Every app may connect out; blocklists and the inbound block still apply.</td></tr>
+    <tr><td><b>Learning</b></td><td>For 30 minutes every app that connects (including UDP-only apps such as QUIC) is allowed and remembered, then back to Normal.</td></tr>
+  </table>
+</section>
+
+<section id="apps">
+  <h2><span class="n">4</span>Allowing and blocking apps</h2>
+  <p>Apps are grouped: <span class="tag ok">with internet access</span> <span class="tag warn">with timer</span>
+  <span class="tag acc">with user rules</span> <span class="tag bad">without internet access</span>. Tick an app or double-click it.
+  Right-click for more:</p>
+  <table>
+    <tr><th>Menu item</th><th>Use</th></tr>
+    <tr><td>Timer</td><td>Allow for 5 min … 24 hr.</td></tr>
+    <tr><td>Local network only</td><td>This PC and your local network (printer, NAS) — never the internet.</td></tr>
+    <tr><td>Create rule…</td><td>A rule for just this app.</td></tr>
+    <tr><td>Match any version</td><td>Version numbers in the path become <code>*</code>, so the entry survives updates.</td></tr>
+    <tr><td>Edit path…</td><td>Your own pattern: <code>*</code> any text, <code>?</code> one character.</td></tr>
+    <tr><td>Upload speed limit…</td><td>Slow down sending (Windows can't limit downloads).</td></tr>
+    <tr><td>Disable notifications</td><td>No more pop-ups for this app.</td></tr>
+  </table>
+  <h3>Checking an "any version" entry</h3>
+  <ol>
+    <li><b>Apps tab:</b> the tag reads <span class="tag ok">any version · 1 match</span>. Hover the name to see the exact file it matches now.
+        <span class="tag bad">no match</span> means the pattern finds nothing.</li>
+    <li><b>Edit path…</b> lists matching files as you type.</li>
+    <li><b>Connections tab:</b> while the app is online, Access says <span class="tag ok">Allowed · any version</span>, and the
+        <b>Packets log</b> stops listing it as blocked.</li>
+  </ol>
+  <div class="note">Store apps such as Claude live in a protected folder that can't be listed. Citadel finds their current version from
+  Windows' list of installed Store apps and from running programs, and re-checks every minute — after an update the filters follow by themselves.</div>
+</section>
+
+<section id="timers">
+  <h2><span class="n">5</span>Timers</h2>
+  <p>Right-click an app (Apps, Connections or Packets log) → <b>Timer</b> → 5, 15 min or 1, 4, 12, 24 hr.
+  The app moves to <span class="tag warn">Apps with timer</span> with the time left, and is blocked again when it runs out.
+  Timers count down while Citadel runs (window or tray).</p>
+</section>
+
+<section id="rules">
+  <h2><span class="n">6</span>Rules</h2>
+  <p><b>System rules</b> keep Windows working (DNS, DHCP, time sync…). <b>User rules</b> are yours:</p>
+  <table>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td>Action</td><td>Allow or Block (block wins).</td></tr>
+    <tr><td>Direction</td><td>Outbound, Inbound or Both.</td></tr>
+    <tr><td>Protocol</td><td>Any, TCP, UDP, ICMP…</td></tr>
+    <tr><td>Remote / Local</td><td><code>443</code> · <code>8000-8080</code> · <code>1.2.3.4</code> · <code>10.0.0.0/8</code> · <code>a-b</code> ·
+      <code>1.2.3.4:443</code> · <code>[ff02::fb]:5353</code> · <code>example.com:443</code>, separated by <code>;</code>. Empty = any.</td></tr>
+    <tr><td>Apps</td><td>None ticked = every app.</td></tr>
+  </table>
+  <p>Website names are looked up when filters are applied and re-checked every minute. <code>*.example.com</code> isn't supported.</p>
+</section>
+
+<section id="blocklists">
+  <h2><span class="n">7</span>Blocklists</h2>
+  <p>Built-in: Microsoft spying and telemetry (blocked by default), Microsoft update, Microsoft applications — each Disable / Allow / Block.
+  <b>Bad IP addresses:</b> open <b>➕ Recommended lists</b> and pick e.g. Spamhaus DROP or FireHOL Level 1 (or paste a list address).
+  <b>Bad websites:</b> pick Phishing sites or Malware sites to block scam and phishing pages through the hosts file (run as administrator).
+  Both update themselves daily; <b>Update now</b> updates at once.</p>
+</section>
+
+<section id="activity">
+  <h2><span class="n">8</span>Connections, traffic and the packets log</h2>
+  <ul>
+    <li><b>Connections</b> — open connections; tick <b>Open ports only</b> for listening ports.</li>
+    <li><b>Traffic</b> — live graph; per-app download, upload and totals (administrator, TCP IPv4); right-click for an upload limit.</li>
+    <li><b>Packets log</b> — every blocked connection; right-click → Show in list, Timer, Create rule. <b>Write to a file</b> keeps <code>citadel.log</code>, encrypted so only your Windows account on this PC can read it (<b>Export log…</b> saves a readable CSV). Tick <b>Show allowed connections</b> to also list open connections, tagged <b>Allowed</b>.</li>
+  </ul>
+</section>
+
+<section id="notify">
+  <h2><span class="n">9</span>Notifications</h2>
+  <p>When an unknown app tries to connect: <b>Allow</b>, <b>Block</b>, <b>Later</b>, <b>Allow for 30 minutes</b>, <b>Create rule…</b> or
+  <b>Don't notify for this app</b>. Settings → Notifications sets the sound, full-screen quiet mode and repeat interval (60 s).</p>
+</section>
+
+<section id="protection">
+  <h2><span class="n">10</span>Protection settings</h2>
+  <table>
+    <tr><th>Setting</th><th>What it does</th></tr>
+    <tr><td>Tamper protection</td><td>Removed filters are put back within 15 seconds.</td></tr>
+    <tr><td>Start-up protection</td><td>Blocks the network while Windows starts, until Citadel's filters load.</td></tr>
+    <tr><td>Port-scan protection</td><td>Closed ports stay silent.</td></tr>
+    <tr><td>Hosts-file protection</td><td>Warns when the hosts file changes; can restore it.</td></tr>
+    <tr><td>Password lock</td><td>Changes need a password; locks again when hidden or restarted. Can't be recovered if forgotten.</td></tr>
+  </table>
+</section>
+
+<section id="tray">
+  <h2><span class="n">11</span>The tray icon</h2>
+  <p>Click the Citadel shield in the notification area to open the window; right-click for quick modes, Enable/Disable filters and <b>Exit</b>.
+  The window's ✕ hides Citadel in the tray; <b>File → Exit</b> quits.</p>
+</section>
+
+<section id="data">
+  <h2><span class="n">12</span>Your data, export and import</h2>
+  <ul>
+    <li>Your profile is saved <b>encrypted</b> for your Windows account in <code>%APPDATA%\Citadel\profile.dat</code>.</li>
+    <li><b>File → Export profile…</b> — password-protected <code>.citadel</code> file (or readable <code>.json</code> if you choose).</li>
+    <li>Portable mode: an empty <code>citadel.ini</code> next to <code>citadel.exe</code>.</li>
+  </ul>
+  <pre>citadel.exe -install          turn filters on
+citadel.exe -install -temp    until the next restart
+citadel.exe -uninstall        remove all of Citadel's filters</pre>
+</section>
+
+<section id="help">
+  <h2><span class="n">13</span>Troubleshooting</h2>
+  <table>
+    <tr><th>Problem</th><th>Try</th></tr>
+    <tr><td>Allowed app still blocked</td><td>Right-click it → <b>Check access…</b>: how it's allowed, which Citadel filters Windows really has for it, what blocked it — and it re-applies out-of-date filters. If the app moved after an update: <b>Match any version</b>.</td></tr>
+    <tr><td>A threat-list update times out</td><td>The update pop-up can pause Citadel's filters and Windows Defender Firewall for a moment; switch them back on from the reminder afterwards.</td></tr>
+    <tr><td>No internet at all</td><td>Check the quick mode isn't <b>Block everything</b>, or <b>Disable filters</b>.</td></tr>
+    <tr><td>Packets log / per-app traffic empty</td><td>Run as administrator.</td></tr>
+    <tr><td>Forgot the lock password</td><td>As administrator run <code>citadel.exe -uninstall</code>, then delete <code>%APPDATA%\Citadel\profile.dat</code> (resets apps and rules).</td></tr>
+    <tr><td>Remove Citadel</td><td>Disable filters, then delete the program and <code>%APPDATA%\Citadel</code>.</td></tr>
+  </table>
+</section>
+</main>
+
+<footer>Citadel 1.1.1 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+</body>
+</html>

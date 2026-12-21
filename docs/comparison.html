@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citadel compared with similar open-source firewalls</title>
+<link rel="icon" href="images/citadel-mark.png">
+<style>
+  :root { --bg:#081020; --surface:#0f192e; --surface2:#15223c; --border:#223352; --text:#e6edf5;
+          --muted:#8b98a9; --accent:#2fa8e0; --ok:#22c55e; --warn:#f59e0b; --bad:#f05252; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f3f5f8; --surface:#fff; --surface2:#f7f9fc; --border:#e1e6ee; --text:#0f172a; --muted:#64748b; --accent:#1a5fb4; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  a { color:var(--accent); }
+  header { background:linear-gradient(160deg,#050b1a,#14213d 60%,#1a5fb4); color:#fff; padding:36px 24px 28px; text-align:center; }
+  header img { width:64px; } header h1 { margin:6px 0 2px; font-size:32px; } header p { margin:0; color:#cfe8ff; }
+  main { max-width:1150px; margin:0 auto; padding:24px; }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin:20px 0; overflow-x:auto; }
+  h2 { margin:0 0 10px; font-size:22px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; text-align:center; } th:first-child, td:first-child { text-align:left; }
+  td { text-align:center; } tr:nth-child(even) td { background:var(--surface2); }
+  tr.grp td { background:transparent; color:var(--accent); font-weight:600; padding-top:16px; text-align:left; }
+  .c { background:rgba(47,168,224,.10); font-weight:600; }
+  .y { color:var(--ok); font-weight:700; } .p { color:var(--warn); font-weight:700; } .n { color:var(--bad); } .u { color:var(--muted); }
+  small { color:var(--muted); display:block; font-size:12px; }
+  ul li { margin:5px 0; }
+  .legend { color:var(--muted); font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:24px 20px 46px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="images/citadel-mark.png" alt="">
+  <h1>Citadel compared</h1>
+  <p>How Citadel 1.1 stacks up against the best-known open-source Windows firewalls on GitHub (December 2026)</p>
+</header>
+<main>
+<section>
+<h2>The projects</h2>
+<table>
+<tr><th>Project</th><th>Stars</th><th>License</th><th>How it filters</th><th>Interface</th></tr>
+<tr><td><b>Citadel 1.1</b></td><td>—</td><td>GPL-3.0</td><td>Windows Filtering Platform, no driver</td><td>Rust / egui, ~8 MB single file</td></tr>
+<tr><td><a href="https://github.com/pylorak/TinyWall">TinyWall</a></td><td>~870</td><td>GPL-3.0</td><td>Windows Filtering Platform, no driver</td><td>.NET, tray-centred</td></tr>
+<tr><td><a href="https://github.com/tnodir/fort">Fort Firewall</a></td><td>~3 900</td><td>GPL-3.0</td><td>Own kernel driver</td><td>Qt</td></tr>
+<tr><td><a href="https://github.com/safing/portmaster">Portmaster</a></td><td>~14 500</td><td>GPL-3.0</td><td>Own kernel driver + service</td><td>Electron</td></tr>
+<tr><td><a href="https://github.com/wokhansoft/WFN">Windows Firewall Notifier</a></td><td>~640</td><td>GPL-3.0</td><td>Windows Firewall rules</td><td>WPF</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Feature matrix</h2>
+<p class="legend"><span class="y">✔</span> yes · <span class="p">◐</span> partly · <span class="n">✖</span> no · <span class="u">—</span> not stated. Other projects' features are taken from their own READMEs and websites.</p>
+<table>
+<tr><th>Feature</th><th class="c">Citadel</th><th>TinyWall</th><th>Fort</th><th>Portmaster</th><th>WFN</th></tr>
+<tr class="grp"><td colspan="6">Blocking</td></tr>
+<tr><td>Block unknown apps (allow-list)</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>No kernel driver needed</td><td class="c y">✔</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td><td class="y">✔</td></tr>
+<tr><td>Pop-up when an app is blocked</td><td class="c y">✔</td><td class="n">✖<small>by design</small></td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Learning / auto-learn mode</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td></tr>
+<tr><td>Quick modes</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔<small>groups, time periods</small></td><td class="p">◐</td><td class="p">◐</td></tr>
+<tr><td>Allow for a limited time</td><td class="c y">✔</td><td class="y">✔</td><td class="u">—</td><td class="n">✖</td><td class="y">✔</td></tr>
+<tr><td>Rules by address, port, protocol</td><td class="c y">✔</td><td class="p">◐</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Rules by website name</td><td class="c p">◐<small>exact names</small></td><td class="p">◐</td><td class="y">✔<small>wildcards</small></td><td class="y">✔<small>domains, countries</small></td><td class="n">✖</td></tr>
+<tr><td>App entries that survive updates</td><td class="c y">✔<small>incl. Store apps</small></td><td class="n">✖</td><td class="y">✔</td><td class="p">◐</td><td class="n">✖</td></tr>
+<tr><td>Local-network-only apps</td><td class="c y">✔</td><td class="y">✔</td><td class="p">◐</td><td class="y">✔</td><td class="n">✖</td></tr>
+<tr><td>Windows services &amp; Store apps</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="p">◐</td></tr>
+<tr><td>WSL support</td><td class="c u">—</td><td class="y">✔</td><td class="u">—</td><td class="u">—</td><td class="u">—</td></tr>
+<tr class="grp"><td colspan="6">Threat &amp; privacy lists</td></tr>
+<tr><td>Microsoft telemetry blocklist</td><td class="c y">✔</td><td class="y">✔</td><td class="p">◐</td><td class="y">✔</td><td class="n">✖</td></tr>
+<tr><td>Online bad-IP lists, auto-updated</td><td class="c y">✔</td><td class="p">◐</td><td class="y">✔</td><td class="y">✔</td><td class="n">✖</td></tr>
+<tr><td>Scam / phishing / malware website lists</td><td class="c y">✔<small>hosts file</small></td><td class="p">◐</td><td class="y">✔<small>DNS</small></td><td class="y">✔<small>DNS</small></td><td class="n">✖</td></tr>
+<tr><td>Own secure DNS resolver</td><td class="c n">✖</td><td class="n">✖</td><td class="y">✔</td><td class="y">✔</td><td class="n">✖</td></tr>
+<tr class="grp"><td colspan="6">Seeing what happens</td></tr>
+<tr><td>Live connections / open ports</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Blocked-packets log</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Allowed-packets log</td><td class="c n">✖</td><td class="u">—</td><td class="y">✔</td><td class="y">✔<small>paid</small></td><td class="u">—</td></tr>
+<tr><td>Traffic per app / bandwidth</td><td class="c y">✔<small>TCP IPv4</small></td><td class="n">✖</td><td class="y">✔</td><td class="y">✔<small>paid</small></td><td class="y">✔</td></tr>
+<tr><td>"Why is this app blocked?"</td><td class="c y">✔<small>Check access</small></td><td class="n">✖</td><td class="n">✖</td><td class="p">◐</td><td class="n">✖</td></tr>
+<tr><td>Speed limits per app</td><td class="c p">◐<small>upload only</small></td><td class="n">✖</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td></tr>
+<tr><td>Per-app proxy</td><td class="c n">✖</td><td class="n">✖</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td></tr>
+<tr class="grp"><td colspan="6">Protection</td></tr>
+<tr><td>Password lock</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td></tr>
+<tr><td>Tamper protection</td><td class="c y">✔</td><td class="y">✔</td><td class="p">◐</td><td class="p">◐</td><td class="n">✖</td></tr>
+<tr><td>Start-up (boot-time) protection</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="p">◐</td><td class="n">✖</td></tr>
+<tr><td>Port-scan protection</td><td class="c y">✔</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td><td class="n">✖</td></tr>
+<tr><td>Hosts-file protection</td><td class="c y">✔</td><td class="y">✔</td><td class="n">✖</td><td class="n">✖</td><td class="n">✖</td></tr>
+<tr><td>App digital-signature checks</td><td class="c n">✖</td><td class="y">✔</td><td class="u">—</td><td class="p">◐</td><td class="u">—</td></tr>
+<tr><td>Encrypted settings on disk</td><td class="c y">✔</td><td class="u">—</td><td class="u">—</td><td class="u">—</td><td class="n">✖</td></tr>
+<tr><td>Password-protected export</td><td class="c y">✔</td><td class="u">—</td><td class="u">—</td><td class="u">—</td><td class="n">✖</td></tr>
+<tr class="grp"><td colspan="6">Everyday use</td></tr>
+<tr><td>Tray icon</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Translations</td><td class="c n">✖<small>English</small></td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Installer and update check</td><td class="c n">✖<small>single file</small></td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Windows 7/8</td><td class="c n">✖</td><td class="u">—</td><td class="y">✔</td><td class="n">✖</td><td class="u">—</td></tr>
+<tr><td>ARM64 build</td><td class="c n">✖</td><td class="u">—</td><td class="y">✔</td><td class="u">—</td><td class="u">—</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Where Citadel leads</h2>
+<ul>
+<li><b>Check access</b> — the only one that shows, per app, what Windows really has installed and what blocked it, and repairs out-of-date filters.</li>
+<li><b>Store apps that survive updates</b> — path patterns that also work inside the protected WindowsApps folder.</li>
+<li><b>Threat lists without a driver</b> — one-click bad-IP and scam/phishing/malware lists, updated daily, with an update pop-up for Citadel's filters and Windows Defender Firewall.</li>
+<li><b>Privacy of your own setup</b> — encrypted profile and password-protected exports.</li>
+<li><b>Most complete protection set without a driver</b> — password lock, tamper, start-up, port-scan and hosts-file protection, plus learning and quick modes.</li>
+</ul>
+</section>
+
+<section>
+<h2>Where others lead — ideas for Citadel 1.1</h2>
+<table>
+<tr><th>Gap</th><th>Who has it</th><th>Effort</th></tr>
+<tr><td>App digital-signature checks</td><td>TinyWall</td><td>Medium</td></tr>
+<tr><td>Translations</td><td>all others</td><td>Medium</td></tr>
+<tr><td>WSL support</td><td>TinyWall</td><td>Small–medium</td></tr>
+<tr><td>Wildcard website rules and secure DNS</td><td>Fort, Portmaster</td><td>Large (local DNS resolver)</td></tr>
+<tr><td>Download speed limits, per-app proxy</td><td>Fort</td><td>Large (driver or proxy)</td></tr>
+<tr><td>Installer and update check</td><td>Fort, Portmaster</td><td>Small–medium</td></tr>
+<tr><td>ARM64 build</td><td>Fort</td><td>Small</td></tr>
+<tr><td>Rules by country</td><td>Portmaster</td><td>Medium (GeoIP list)</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Summary</h2>
+<p>Citadel is a driver-free Windows Filtering Platform firewall that offers
+most of what <b>TinyWall</b> and <b>Fort</b> are known for: learning mode, quick modes, password lock, hosts protection, wildcard app paths,
+traffic per app and auto-updating threat lists, in a modern interface. Portmaster and Fort go further on DNS-level filtering and speed control
+because they ship their own kernel drivers; Citadel deliberately avoids a driver, so it needs no driver signing, works with Memory Integrity
+(HVCI) switched on, and can't crash Windows.</p>
+</section>
+</main>
+<footer>Citadel 1.1.1 · <a href="index.html">User guide</a> · <a href="features.html">Feature reference</a> · <a href="COMPARISON.md">Markdown version</a></footer>
+</body>
+</html>

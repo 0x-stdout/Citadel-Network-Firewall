@@ -1,0 +1,67 @@
+[package]
+name = "citadel"
+version = "1.1.1"
+edition = "2021"
+description = "Citadel - a simple firewall for Windows built on the Windows Filtering Platform"
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "citadel"
+path = "src/main.rs"
+
+[build-dependencies]
+embed-resource = "3"
+
+[dependencies]
+# Renderer: wgpu with only the Direct3D 12 backend (the default pulls in Vulkan, OpenGL, Metal
+# and WebGL too). OpenGL alone would be smaller but needs a real GPU driver, which not every PC has.
+# No web or Linux extras.
+eframe = { version = "0.37", default-features = false, features = ["wgpu_no_default_features", "clipboard", "default_fonts", "accesskit"] }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }
+egui_extras = "0.37"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+dirs = "7"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tray-icon = "0.25"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Rpc",
+    "Win32_System_Threading",
+    "Win32_System_Services",
+    "Win32_System_Registry",
+    "Win32_System_Memory",
+    "Win32_Storage_FileSystem",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_WindowsFilteringPlatform",
+    "Win32_Networking_WinSock",
+    "Win32_UI_Shell",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_Graphics_Gdi",
+    "Win32_Security_Cryptography",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_System_ProcessStatus",
+    "Win32_Networking_WinHttp",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# The finished program: optimised for size, debugging information removed.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Test builds stay quick to compile but carry less debugging information.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

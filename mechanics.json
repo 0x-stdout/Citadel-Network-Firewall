@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "block outbound for all",
+      "group": "filtering",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "block inbound for all",
+      "group": "filtering",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "allow loopback for all",
+      "group": "filtering",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "allow IPv6",
+      "group": "filtering",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "loopback filter weight",
+      "group": "filtering",
+      "value": 14,
+      "source": "Citadel design"
+    },
+    {
+      "name": "blocklist filter weight",
+      "group": "filtering",
+      "value": 13,
+      "source": "Citadel design"
+    },
+    {
+      "name": "rule block weight",
+      "group": "filtering",
+      "value": 12,
+      "source": "Citadel design"
+    },
+    {
+      "name": "rule allow weight",
+      "group": "filtering",
+      "value": 11,
+      "source": "Citadel design"
+    },
+    {
+      "name": "app allow weight",
+      "group": "filtering",
+      "value": 9,
+      "source": "Citadel design"
+    },
+    {
+      "name": "catch-all block weight",
+      "group": "filtering",
+      "value": 8,
+      "source": "Citadel design"
+    },
+    {
+      "name": "blocklist telemetry state",
+      "group": "blocklist",
+      "value": "block",
+      "source": "Citadel design"
+    },
+    {
+      "name": "blocklist update state",
+      "group": "blocklist",
+      "value": "disable",
+      "source": "Citadel design"
+    },
+    {
+      "name": "blocklist apps state",
+      "group": "blocklist",
+      "value": "disable",
+      "source": "Citadel design"
+    },
+    {
+      "name": "blocklist telemetry addresses",
+      "group": "blocklist",
+      "value": 167,
+      "source": "WindowsSpyBlocker firewall lists (MIT)"
+    },
+    {
+      "name": "blocklist update addresses",
+      "group": "blocklist",
+      "value": 374,
+      "source": "WindowsSpyBlocker firewall lists (MIT)"
+    },
+    {
+      "name": "blocklist apps addresses",
+      "group": "blocklist",
+      "value": 964,
+      "source": "WindowsSpyBlocker firewall lists (MIT)"
+    },
+    {
+      "name": "notifications enabled",
+      "group": "notifications",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "notification sound",
+      "group": "notifications",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "silent in full screen",
+      "group": "notifications",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "notification timeout",
+      "group": "notifications",
+      "value": 60,
+      "unit": "s",
+      "source": "Citadel design"
+    },
+    {
+      "name": "notification timeout max",
+      "group": "notifications",
+      "value": 604800,
+      "unit": "s",
+      "source": "Citadel design"
+    },
+    {
+      "name": "packets log to file",
+      "group": "log",
+      "value": false,
+      "source": "Citadel design"
+    },
+    {
+      "name": "log size limit",
+      "group": "log",
+      "value": 1024,
+      "unit": "kB",
+      "source": "Citadel design"
+    },
+    {
+      "name": "log fields per line",
+      "group": "log",
+      "value": 13,
+      "source": "Citadel design"
+    },
+    {
+      "name": "keep unused apps",
+      "group": "apps",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "show filenames only",
+      "group": "interface",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "show search bar",
+      "group": "interface",
+      "value": true,
+      "source": "Citadel design"
+    },
+    {
+      "name": "always on top",
+      "group": "interface",
+      "value": false,
+      "source": "Citadel design"
+    },
+    {
+      "name": "resolve network addresses",
+      "group": "interface",
+      "value": false,
+      "source": "Citadel design"
+    },
+    {
+      "name": "timer choices",
+      "group": "apps",
+      "value": "5m,15m,1h,4h,12h,24h",
+      "source": "Citadel design"
+    },
+    {
+      "name": "services rules also cover",
+      "group": "filtering",
+      "value": "svchost.exe, System",
+      "estimated": true
+    },
+    {
+      "name": "system rule weight",
+      "group": "filtering",
+      "value": 10,
+      "source": "Citadel design"
+    },
+    {
+      "name": "sublayer weight",
+      "group": "filtering",
+      "value": 65535,
+      "source": "Citadel design"
+    },
+    {
+      "name": "app allow direction",
+      "group": "filtering",
+      "value": "outbound",
+      "source": "Citadel design"
+    },
+    {
+      "name": "app list groups",
+      "group": "interface",
+      "value": "internet access, timer, user rules, without internet access",
+      "source": "Citadel design"
+    },
+    {"name": "quick modes", "group": "modes", "value": "Normal, Block everything, Allow all outgoing, Learning", "source": "TinyWall / Fort Firewall feature lists (GitHub research)"},
+    {"name": "block everything weight", "group": "modes", "value": 14, "source": "Citadel design"},
+    {"name": "learning mode length", "group": "modes", "value": 1800, "unit": "s", "estimated": true},
+    {"name": "tamper check interval", "group": "protection", "value": 15, "unit": "s", "estimated": true},
+    {"name": "tamper protection default", "group": "protection", "value": true, "estimated": true},
+    {"name": "start-up (boot-time) filters default", "group": "protection", "value": false, "source": "Citadel design"},
+    {"name": "port-scan protection ICMP type v4", "group": "protection", "value": 3, "source": "Microsoft 'Preventing port scanning'"},
+    {"name": "port-scan protection ICMP type v6", "group": "protection", "value": 1, "source": "ICMPv6 destination unreachable (RFC 4443)"},
+    {"name": "hosts file check interval", "group": "protection", "value": 10, "unit": "s", "estimated": true},
+    {"name": "app pattern / website name refresh", "group": "filtering", "value": 60, "unit": "s", "estimated": true},
+    {"name": "online blocklist refresh", "group": "blocklist", "value": 86400, "unit": "s", "estimated": true},
+    {"name": "lock password key derivation", "group": "security", "value": "PBKDF2-SHA256, 600000 rounds", "source": "OWASP 2023 recommendation"},
+    {"name": "upload limit method", "group": "traffic", "value": "Windows QoS policy (uploads only)", "source": "New-NetQosPolicy -ThrottleRateActionBitsPerSecond"},
+    {"name": "close button", "group": "interface", "value": "hide to tray", "estimated": true}
+  ]
+}

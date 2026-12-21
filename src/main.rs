@@ -1,0 +1,75 @@
+// Citadel - Copyright (C) 2026 Mukhtar
+// Licensed under the GNU General Public License, version 3 only. See LICENSE.
+// Citadel: a simple firewall for Windows built on the Windows Filtering Platform.
+#![windows_subsystem = "windows"]
+
+mod app;
+mod dialogs;
+mod extras;
+mod features;
+mod model;
+mod tray;
+mod plan;
+mod sys;
+mod theme;
+mod views;
+mod wfp;
+
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+
+use eframe::egui;
+
+fn main() -> eframe::Result<()> {
+    let args: Vec<String> = std::env::args().collect();
+    let shot_path = args
+        .iter()
+        .position(|a| a == "--screenshot")
+        .and_then(|i| args.get(i + 1).cloned());
+
+    // Command line like the original: -install / -uninstall (needs administrator rights).
+    if shot_path.is_none() {
+        if args.iter().any(|a| a.eq_ignore_ascii_case("-uninstall")) {
+            let _ = wfp::uninstall();
+            return Ok(());
+        }
+        if args.iter().any(|a| a.eq_ignore_ascii_case("-install")) {
+            let mut profile = model::Profile::load();
+            if args.iter().any(|a| a.eq_ignore_ascii_case("-temp")) {
+                profile.settings.permanent = false;
+            }
+            if wfp::install(&profile).is_ok() {
+                profile.filters_on = true;
+                let _ = profile.save();
+            }
+            return Ok(());
+        }
+    }
+
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("Citadel")
+        .with_inner_size([1240.0, 780.0])
+        .with_min_inner_size([860.0, 520.0])
+        .with_icon(Arc::new(theme::icon()));
+    if shot_path.is_some() {
+        // Checks run in the background: don't take focus, stay behind other windows.
+        viewport = viewport
+            .with_active(false)
+            .with_window_level(egui::WindowLevel::AlwaysOnBottom);
+    }
+    let options = eframe::NativeOptions {
+        viewport,
+        ..Default::default()
+    };
+    let shot = shot_path.map(|path| app::Screenshot {
+        path,
+        frames: 0,
+        requested: false,
+        done: Arc::new(AtomicBool::new(false)),
+    });
+    eframe::run_native(
+        "Citadel",
+        options,
+        Box::new(move |cc| Ok(Box::new(app::CitadelApp::new(cc, shot)))),
+    )
+}

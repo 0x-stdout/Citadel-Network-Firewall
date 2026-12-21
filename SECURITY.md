@@ -1,0 +1,52 @@
+# Security and privacy
+
+## What Citadel stores
+
+| File (in `%APPDATA%\Citadel`) | Contents | Protection |
+|---|---|---|
+| `profile.dat` | Apps, rules, settings | Encrypted with Windows Data Protection (DPAPI) for your Windows account on this PC, plus an app-specific secret. Another account or PC can't read it. |
+| `citadel.log` | Blocked packets, and allowed connections if you tick "Show allowed connections" (only if you turn on "Write to a file") | Each line encrypted with Windows Data Protection (DPAPI) for your Windows account on this PC (setting "Encrypt the log file", on by default); a line that can't be encrypted is skipped, never written as plain text. **Export log…** saves a readable CSV. With encryption off it is plain text CSV. Size-limited (default 1024 KB). Lines written before encryption was turned on stay plain until the log is cleared. |
+| `lists\*.txt` | Downloaded threat lists (bad addresses and bad websites) | Plain text (public lists). |
+
+If `profile.dat` can't be decrypted (for example after copying it to another PC), Citadel keeps it
+aside as `profile.dat.unreadable-<time>` and never overwrites it.
+
+## What Citadel changes on the system
+
+| Where | When | Undo |
+|---|---|---|
+| Windows Filtering Platform | Enable filters, quick modes, protections | **Disable filters** or `citadel.exe -uninstall` removes every Citadel filter (own provider and sublayer). |
+| Windows' hosts file | Only when you add a *Bad websites* list | Citadel writes one marked section (`# >>> Citadel website blocklist …`) and nothing else; removing the last list removes the section. Hosts-file protection treats Citadel's own changes as approved. |
+| Windows Defender Firewall | Only when you click *Turn off Defender Firewall* in the update pop-up | The pop-up after the update offers *Turn Defender Firewall back on* (only if it was on before). |
+| QoS policies | Only when you set an upload limit | Set the limit back to *No limit*. |
+
+## Exports
+
+**File → Export profile…** protects the file with your password:
+PBKDF2-SHA256 (600 000 rounds) derives a 256-bit key, and AES-256-GCM encrypts and
+authenticates the data (Windows CNG). A wrong password or a changed file is rejected.
+Readable `.json` exports are only made when you choose them.
+
+## Password lock
+
+The lock password is never stored — only a salted PBKDF2-SHA256 hash (600 000 rounds),
+compared in constant time. While locked, Citadel can be viewed but not changed. The
+command line (`-install`, `-uninstall`) is not covered by the lock, so an administrator can
+always recover.
+
+## Network access by Citadel itself
+
+Citadel goes online only to download the threat lists you add (over HTTPS, with Windows' own
+WinHTTP inside `citadel.exe`) and to look up website names you put in rules. There is no
+telemetry, no account and no update check.
+
+## Filters
+
+All filters are added under Citadel's own WFP provider and sublayer. Tamper protection re-checks
+them every 15 seconds while Citadel runs. **Check access…** shows which filters Windows has
+installed for any app.
+
+## Reporting a problem
+
+Describe the issue and the steps to reproduce it; please don't include your exported profile
+or log, as they list the apps on your PC.
