@@ -52,7 +52,15 @@ jobs:
           echo "Version: $VERSION"
 
       - name: Tests
-        run: cargo test --locked
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked --message-format short 2>&1 | tee test.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" != "0" ]; then
+            grep -E "error|panicked|FAILED|failed|assert" test.log | head -40 | while IFS= read -r l; do echo "::error::${l:0:300}"; done
+          fi
+          exit $code
 
       - name: Release build
         run: cargo build --release --locked
