@@ -5,7 +5,7 @@
 
 | Project | GitHub | Stars | License | How it filters | Interface |
 |---|---|---|---|---|---|
-| **Citadel 1.1.7** | (this project) | — | GPL-3.0 | Windows Filtering Platform, no driver | Rust / egui, Windows installer |
+| **Citadel 1.4.1** | (this project) | — | GPL-3.0 | Windows Filtering Platform, no driver | Rust / egui, Windows installer |
 | **TinyWall** | [pylorak/TinyWall](https://github.com/pylorak/TinyWall) | ~840 | GPL-3.0 | Windows Filtering Platform, no driver | .NET, tray-centred |
 | **Fort Firewall** | [tnodir/fort](https://github.com/tnodir/fort) | ~3 800 | GPL-3.0 | Own kernel driver | Qt |
 | **Portmaster** | [safing/portmaster](https://github.com/safing/portmaster) | ~14 300 | GPL-3.0 | Own kernel driver (WFP) + system service | Electron |
@@ -31,6 +31,7 @@
 | **Threat & privacy lists** | | | | | |
 | Built-in Microsoft telemetry blocklist | ✔ | ✔ | ◐ | ✔ | ✖ |
 | Online lists of bad IP addresses, auto-updated | ✔ | ◐ | ✔ *(zones)* | ✔ | ✖ |
+| Block whole countries | ✔ *(IPv4 lists, 40 countries)* | — | — | ✔ | — |
 | Scam / phishing / malware website lists | ✔ *(hosts file)* | ◐ | ✔ *(DNS)* | ✔ *(DNS)* | ✖ |
 | Own secure DNS (DoH/DoT) resolver | ✖ | ✖ | ✔ | ✔ | ✖ |
 | **Seeing what happens** | | | | | |
@@ -53,7 +54,7 @@
 | **Everyday use** | | | | | |
 | Tray icon | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Dark theme / text size | ✔ / ✔ | — | ✔ / — | ✔ / — | — |
-| Translations | ✖ *(English)* | ✔ | ✔ | ✔ | ✔ |
+| Translations | ◐ *(11 languages, AI-assisted)* | ✔ | ✔ | ✔ | ✔ |
 | Installer and update check | ✔ *(GitHub releases)* | ✔ | ✔ | ✔ *(automatic, signed)* | ◐ *(last release 2018)* |
 | Windows 7/8 | ✖ | — | ✔ | ✖ | — |
 | 32-bit / ARM64 builds | ✖ / ✖ | — | ✔ / — | — | — |
@@ -70,7 +71,7 @@
 
 | Gap | Who has it | Effort |
 |---|---|---|
-| Translations | all others | Medium — move texts to language files |
+| More languages | all others | Medium — Arabic, Urdu, Hindi and Chinese/Japanese/Korean need text shaping, right-to-left layout and fonts |
 | WSL support | TinyWall | Small–medium — rules for the WSL virtual network |
 | Wildcard website rules (`*.example.com`) and secure DNS | Fort, Portmaster | Large — needs a local DNS resolver |
 | Download speed limits, per-app proxy | Fort | Large — needs a driver or proxy |

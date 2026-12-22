@@ -36,14 +36,14 @@
 <header>
   <img src="images/citadel-mark.png" alt="">
   <h1>Citadel compared</h1>
-  <p>How Citadel 1.1.7 stacks up against the best-known open-source Windows firewalls on GitHub (December 2026)</p>
+  <p>How Citadel 1.4.1 stacks up against the best-known open-source Windows firewalls on GitHub (December 2026)</p>
 </header>
 <main>
 <section>
 <h2>The projects</h2>
 <table>
 <tr><th>Project</th><th>Stars</th><th>License</th><th>How it filters</th><th>Interface</th></tr>
-<tr><td><b>Citadel 1.1.7</b></td><td>—</td><td>GPL-3.0</td><td>Windows Filtering Platform, no driver</td><td>Rust / egui, Windows installer</td></tr>
+<tr><td><b>Citadel 1.4.1</b></td><td>—</td><td>GPL-3.0</td><td>Windows Filtering Platform, no driver</td><td>Rust / egui, Windows installer</td></tr>
 <tr><td><a href="https://github.com/pylorak/TinyWall">TinyWall</a></td><td>~840</td><td>GPL-3.0</td><td>Windows Filtering Platform, no driver</td><td>.NET, tray-centred</td></tr>
 <tr><td><a href="https://github.com/tnodir/fort">Fort Firewall</a></td><td>~3 800</td><td>GPL-3.0</td><td>Own kernel driver</td><td>Qt</td></tr>
 <tr><td><a href="https://github.com/safing/portmaster">Portmaster</a></td><td>~14 300</td><td>GPL-3.0</td><td>Own kernel driver + service</td><td>Electron</td></tr>
@@ -72,6 +72,7 @@
 <tr class="grp"><td colspan="6">Threat &amp; privacy lists</td></tr>
 <tr><td>Microsoft telemetry blocklist</td><td class="c y">✔</td><td class="y">✔</td><td class="p">◐</td><td class="y">✔</td><td class="n">✖</td></tr>
 <tr><td>Online bad-IP lists, auto-updated</td><td class="c y">✔</td><td class="p">◐</td><td class="y">✔</td><td class="y">✔</td><td class="n">✖</td></tr>
+<tr><td>Block whole countries</td><td class="c y">✔<small>IPv4, 40 countries</small></td><td class="u">—</td><td class="u">—</td><td class="y">✔</td><td class="u">—</td></tr>
 <tr><td>Scam / phishing / malware website lists</td><td class="c y">✔<small>hosts file</small></td><td class="p">◐</td><td class="y">✔<small>DNS</small></td><td class="y">✔<small>DNS</small></td><td class="n">✖</td></tr>
 <tr><td>Own secure DNS resolver</td><td class="c n">✖</td><td class="n">✖</td><td class="y">✔</td><td class="y">✔</td><td class="n">✖</td></tr>
 <tr class="grp"><td colspan="6">Seeing what happens</td></tr>
@@ -93,7 +94,7 @@
 <tr><td>Password-protected export</td><td class="c y">✔</td><td class="u">—</td><td class="u">—</td><td class="u">—</td><td class="n">✖</td></tr>
 <tr class="grp"><td colspan="6">Everyday use</td></tr>
 <tr><td>Tray icon</td><td class="c y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
-<tr><td>Translations</td><td class="c n">✖<small>English</small></td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
+<tr><td>Translations</td><td class="c p">◐<small>11 languages, AI-assisted</small></td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td></tr>
 <tr><td>Installer and update check</td><td class="c y">✔<small>GitHub releases</small></td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="p">◐<small>last release 2018</small></td></tr>
 <tr><td>Windows 7/8</td><td class="c n">✖</td><td class="u">—</td><td class="y">✔</td><td class="n">✖</td><td class="u">—</td></tr>
 <tr><td>ARM64 build</td><td class="c n">✖</td><td class="u">—</td><td class="u">—</td><td class="u">—</td><td class="u">—</td></tr>
@@ -115,7 +116,7 @@
 <h2>Where others lead — ideas for Citadel</h2>
 <table>
 <tr><th>Gap</th><th>Who has it</th><th>Effort</th></tr>
-<tr><td>Translations</td><td>all others</td><td>Medium</td></tr>
+<tr><td>More languages (Arabic, Urdu, Hindi, CJK)</td><td>all others</td><td>Medium (text shaping, right-to-left, fonts)</td></tr>
 <tr><td>WSL support</td><td>TinyWall</td><td>Small–medium</td></tr>
 <tr><td>Wildcard website rules and secure DNS</td><td>Fort, Portmaster</td><td>Large (local DNS resolver)</td></tr>
 <tr><td>Download speed limits, per-app proxy</td><td>Fort</td><td>Large (driver or proxy)</td></tr>
@@ -132,6 +133,6 @@ because they ship their own kernel drivers; Citadel deliberately avoids a driver
 (HVCI) switched on, and can't crash Windows.</p>
 </section>
 </main>
-<footer>Citadel 1.1.7 · <a href="index.html">User guide</a> · <a href="features.html">Feature reference</a> · <a href="COMPARISON.md">Markdown version</a></footer>
+<footer>Citadel 1.4.1 · <a href="index.html">User guide</a> · <a href="features.html">Feature reference</a> · <a href="COMPARISON.md">Markdown version</a></footer>
 </body>
 </html>
