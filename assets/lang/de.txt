@@ -102,7 +102,7 @@ Open Windows Defender Firewall	Windows Defender Firewall öffnen
 Open containing folder	Ordner öffnen
 Open data folder	Datenordner öffnen
 Open ports only	Nur offene Ports
-Packets log	Paketprotokoll
+Packets log	Paketlog
 Password	Passwort
 Password lock	Passwortsperre
 Pick the window of the app that should get network access.	Wählen Sie das Fenster der App, die Netzwerkzugriff erhalten soll.
@@ -178,7 +178,7 @@ Your network, your rules.	Ihr Netzwerk, Ihre Regeln.
 🗑  Delete	🗑  Löschen
 Path	Pfad
 Added	Hinzugefügt
-Time left	Verbleibende Zeit
+Time left	Restzeit
 Rules	Regeln
 Package	Paket
 State	Status

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 — December 2026
+
+### Changed
+- **Dark theme is now the default** for new installs. Existing settings are kept; change it any time in Settings → General → Theme.
+- Shorter German column and tab names ("Restzeit", "Paketlog") so they fit.
+
 ## 1.3.0 — December 2026
 
 ### Added

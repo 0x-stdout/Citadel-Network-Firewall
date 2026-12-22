@@ -879,7 +879,7 @@ impl Default for Settings {
             show_filenames: true,
             show_search_bar: true,
             always_on_top: false,
-            dark_theme: None,
+            dark_theme: Some(true),
             confirm_exit: true,
             confirm_exit_timer: true,
             confirm_log_clear: true,
