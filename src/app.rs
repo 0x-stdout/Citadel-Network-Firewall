@@ -1237,7 +1237,7 @@ impl CitadelApp {
                             ("Enable filters", p.ok)
                         };
                         let b = ui
-                            .add_enabled_ui(!self.busy && !locked, |ui| theme::primary_button(ui, label, color))
+                            .add_enabled_ui(!self.busy && !locked, |ui| theme::primary_button(ui, &crate::i18n::t(label), color))
                             .inner;
                         if b.clicked() {
                             self.confirm = Some(if !self.elevated {

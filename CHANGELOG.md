@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 — December 2026
+
+- The Enable/Disable filters button is translated.
+
 ## 1.3.2 — December 2026
 
 - Translated more of the window: the status bar, the Filters enabled/disabled pill, the quick-mode names, the app group headings, the Search boxes and the Administrator tag.

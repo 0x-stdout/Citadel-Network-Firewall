@@ -217,3 +217,4 @@ Normal	Normal
 Block everything	Alles blockieren
 Allow all outgoing	Alles Ausgehende erlauben
 Learning	Lernen
+Enable filters	Filter aktivieren
