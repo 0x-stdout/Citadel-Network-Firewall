@@ -347,7 +347,7 @@ impl CitadelApp {
                     self.fx.restore_prompt = true;
                 }
                 let msg = match res {
-                    Ok(n) => format!("{n} addresses, updated {}", crate::app::fmt_time(model::now())),
+                    Ok(n) => format!("{n} {}, updated {}", if n == 1 { "address" } else { "addresses" }, crate::app::fmt_time(model::now())),
                     Err(e) => format!("Couldn't update: {e}"),
                 };
                 self.fx.list_status.insert(url, msg);
@@ -1674,7 +1674,7 @@ impl CitadelApp {
                         let text = std::fs::read_to_string(model::online_list_path(u)).unwrap_or_default();
                         let n = if websites { model::parse_domain_list(&text).len() } else { model::parse_online_list(&text).len() };
                         if n > 0 {
-                            format!("{n} {}", if websites { "sites" } else { "addresses" })
+                            format!("{n} {}", match (websites, n == 1) { (true, true) => "site", (true, false) => "sites", (false, true) => "address", (false, false) => "addresses" })
                         } else {
                             "Not downloaded yet".into()
                         }
@@ -1707,10 +1707,14 @@ impl CitadelApp {
                         .selected_text("🌍 Block a country")
                         .width(170.0)
                         .show_ui(ui, |ui| {
-                            ui.label(
-                                RichText::new("Blocks every address of the country for all apps (a list from ipdeny.com is downloaded). Don't pick the country you live in.")
-                                    .small()
-                                    .color(p.muted),
+                            ui.set_max_width(260.0);
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new("Blocks every address of the country for all apps (a list from ipdeny.com is downloaded). Don't pick the country you live in.")
+                                        .small()
+                                        .color(p.muted),
+                                )
+                                .wrap(),
                             );
                             ui.separator();
                             let mut list: Vec<_> = model::COUNTRIES.iter().collect();

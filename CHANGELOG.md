@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 — December 2026
+
+- The country picker no longer runs off the edge of the window, and "1 address" is no longer "1 addresses".
+
 ## 1.4.0 — December 2026
 
 - Block whole countries: Settings → Blocklists → Bad IP addresses → "🌍 Block a country". Each country adds a list of its IPv4 address ranges (from ipdeny.com), downloaded and refreshed daily like the other lists, and blocked for all apps while filters are enabled. Remove a country with ✕.
