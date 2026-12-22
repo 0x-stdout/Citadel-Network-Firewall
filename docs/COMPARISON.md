@@ -5,10 +5,10 @@
 
 | Project | GitHub | Stars | License | How it filters | Interface |
 |---|---|---|---|---|---|
-| **Citadel 1.1** | (this project) | — | GPL-3.0 | Windows Filtering Platform, no driver | Rust / egui, ~8 MB single file |
-| **TinyWall** | [pylorak/TinyWall](https://github.com/pylorak/TinyWall) | ~870 | GPL-3.0 | Windows Filtering Platform, no driver | .NET, tray-centred |
-| **Fort Firewall** | [tnodir/fort](https://github.com/tnodir/fort) | ~3 900 | GPL-3.0 | Own kernel driver | Qt |
-| **Portmaster** | [safing/portmaster](https://github.com/safing/portmaster) | ~14 500 | GPL-3.0 | Own kernel driver (WFP) + system service | Electron |
+| **Citadel 1.1.7** | (this project) | — | GPL-3.0 | Windows Filtering Platform, no driver | Rust / egui, Windows installer |
+| **TinyWall** | [pylorak/TinyWall](https://github.com/pylorak/TinyWall) | ~840 | GPL-3.0 | Windows Filtering Platform, no driver | .NET, tray-centred |
+| **Fort Firewall** | [tnodir/fort](https://github.com/tnodir/fort) | ~3 800 | GPL-3.0 | Own kernel driver | Qt |
+| **Portmaster** | [safing/portmaster](https://github.com/safing/portmaster) | ~14 300 | GPL-3.0 | Own kernel driver (WFP) + system service | Electron |
 | **Windows Firewall Notifier** | [wokhansoft/WFN](https://github.com/wokhansoft/WFN) | ~640 | GPL-3.0 | Windows Firewall rules | WPF |
 
 ## Feature matrix
@@ -54,9 +54,9 @@
 | Tray icon | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Dark theme / text size | ✔ / ✔ | — | ✔ / — | ✔ / — | — |
 | Translations | ✖ *(English)* | ✔ | ✔ | ✔ | ✔ |
-| Installer and update check | ✖ *(single file)* | ✔ | ✔ | ✔ *(automatic, signed)* | ✔ |
+| Installer and update check | ✔ *(GitHub releases)* | ✔ | ✔ | ✔ *(automatic, signed)* | ◐ *(last release 2018)* |
 | Windows 7/8 | ✖ | — | ✔ | ✖ | — |
-| 32-bit / ARM64 builds | ✖ / ✖ | — | ✔ / ✔ | — | — |
+| 32-bit / ARM64 builds | ✖ / ✖ | — | ✔ / — | — | — |
 
 ## Where Citadel leads
 
@@ -66,7 +66,7 @@
 - **Privacy of your own setup** — encrypted profile (Windows Data Protection) and password-protected exports (AES-256-GCM).
 - **Most complete protection set without a driver** — password lock, tamper, start-up, port-scan and hosts-file protection together, plus learning mode, quick modes and a tray icon.
 
-## Where others lead — ideas for Citadel 1.1
+## Where others lead — ideas for Citadel
 
 | Gap | Who has it | Effort |
 |---|---|---|
@@ -75,7 +75,6 @@
 | WSL support | TinyWall | Small–medium — rules for the WSL virtual network |
 | Wildcard website rules (`*.example.com`) and secure DNS | Fort, Portmaster | Large — needs a local DNS resolver |
 | Download speed limits, per-app proxy | Fort | Large — needs a driver or proxy |
-| Installer and update check | Fort, Portmaster | Small–medium |
 | ARM64 build | Fort | Small — Rust supports `aarch64-pc-windows-msvc` |
 | Rules by country | Portmaster | Medium — needs a GeoIP list |
 
