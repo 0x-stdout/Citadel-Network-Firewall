@@ -107,6 +107,8 @@ pub struct Features {
     /// Set by "Check now": ask GitHub right away and report the outcome.
     pub update_now: bool,
     pub update_manual: bool,
+    /// Show the one-time "update available" window.
+    pub update_popup: bool,
     last_update: Option<Instant>,
     update_rx: Option<mpsc::Receiver<Result<Option<crate::update::Release>, String>>>,
 }
@@ -259,6 +261,9 @@ impl CitadelApp {
                         let is_new = self.fx.update_found.as_ref().map(|r| r.version != rel.version).unwrap_or(true);
                         if is_new {
                             self.say(format!("Citadel {} is available.", rel.version), false);
+                        }
+                        if manual || self.profile.settings.update_notified != rel.version {
+                            self.fx.update_popup = true;
                         }
                         self.fx.update_found = Some(rel);
                     }
@@ -1143,6 +1148,57 @@ impl CitadelApp {
         self.pick_window(ctx, p);
         self.limit_window(ctx, p);
         self.path_window(ctx, p);
+        self.update_popup_window(ctx, p);
+    }
+
+    /// Pops up once for each new version (and when "Check now" finds one).
+    fn update_popup_window(&mut self, ctx: &egui::Context, p: &Pal) {
+        if !self.fx.update_popup {
+            return;
+        }
+        let Some(rel) = self.fx.update_found.clone() else {
+            self.fx.update_popup = false;
+            return;
+        };
+        // Remember that this version has been announced, so it isn't shown again.
+        if self.profile.settings.update_notified != rel.version {
+            self.profile.settings.update_notified = rel.version.clone();
+            self.changed(false);
+        }
+        let mut open = true;
+        let mut download = false;
+        let mut later = false;
+        egui::Window::new(RichText::new("Update available").font(semibold(15.0)))
+            .id(egui::Id::new("update_popup"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
+            .fixed_size(Vec2::new(420.0, 0.0))
+            .show(ctx, |ui| {
+                ui.label(RichText::new(format!("Citadel {} is available", rel.version)).font(semibold(16.0)));
+                ui.label(RichText::new(format!("You have {}.", env!("CARGO_PKG_VERSION"))).color(p.muted));
+                ui.add_space(6.0);
+                ui.label("Download the installer and run it to upgrade. Your settings and filters are kept.");
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    if theme::primary_button(ui, "Download", p.accent).clicked() {
+                        download = true;
+                    }
+                    if ui.button("What's new").clicked() {
+                        crate::sys::open_file(&rel.page);
+                    }
+                    if ui.button("Later").clicked() {
+                        later = true;
+                    }
+                });
+            });
+        if download {
+            crate::sys::open_file(rel.installer.as_deref().unwrap_or(&rel.page));
+            self.fx.update_popup = false;
+        } else if later || !open {
+            self.fx.update_popup = false;
+        }
     }
 
     fn unlock_window(&mut self, ctx: &egui::Context, p: &Pal) {

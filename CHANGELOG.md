@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7 — December 2026
+
+### Added
+- **Update popup.** When a new version is found, a window appears once for that version with **Download**, **What's new** and **Later**. The bar under the menu stays until dismissed. **Check now** always shows the window when a newer version exists.
+
 ## 1.1.6 — December 2026
 
 ### Changed

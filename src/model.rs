@@ -845,6 +845,8 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// Ask GitHub for a newer Citadel version at start-up and every few hours.
     pub check_updates: bool,
+    /// Newest version the "update available" popup has already been shown for.
+    pub update_notified: String,
 }
 
 pub const MODE_NAMES: [&str; 4] = ["Normal", "Block everything", "Allow all outgoing", "Learning"];
@@ -891,6 +893,7 @@ impl Default for Settings {
             domain_list_urls: vec![],
             close_to_tray: true,
             check_updates: true,
+            update_notified: String::new(),
         }
     }
 }
