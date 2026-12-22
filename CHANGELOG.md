@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — December 2026
+
+### Fixed
+- Citadel no longer shows the unsigned-program ⚠ for its own program file.
+
 ## 1.2.0 — December 2026
 
 ### Added

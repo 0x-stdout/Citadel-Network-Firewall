@@ -79,8 +79,18 @@ pub fn check_now(path: &str) -> Trust {
     t
 }
 
+/// Is this file Citadel itself?
+pub fn is_self(path: &str) -> bool {
+    std::env::current_exe()
+        .map(|e| e.to_string_lossy().eq_ignore_ascii_case(path))
+        .unwrap_or(false)
+}
+
 /// Why this program deserves a warning, if it does.
 pub fn warning(path: &str, trust: &Trust) -> Option<String> {
+    if is_self(path) {
+        return None;
+    }
     if let Some(w) = impostor(path, trust) {
         return Some(w);
     }

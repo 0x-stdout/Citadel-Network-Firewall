@@ -839,6 +839,7 @@ impl CitadelApp {
         if s.check_signatures && model::app_kind(path) == model::AppKind::File && std::path::Path::new(path).is_file() {
             let t = crate::sig::check_now(path);
             match (&t, crate::sig::impostor(path, &t)) {
+                _ if crate::sig::is_self(path) => lines.push((true, "This is Citadel itself (not code-signed yet).".into())),
                 (_, Some(w)) => lines.push((false, w)),
                 (crate::sig::Trust::Signed(who), None) => lines.push((true, format!("Digitally signed by {who}."))),
                 (crate::sig::Trust::Unsigned, None) => lines.push((false, "Not digitally signed — Windows can't tell who made it.".into())),
