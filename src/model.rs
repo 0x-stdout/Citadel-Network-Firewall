@@ -336,7 +336,7 @@ pub fn blocklist() -> Vec<BlockEntry> {
         .collect()
 }
 
-/// 0 = disabled, 1 = allow, 2 = block (0x14006e140).
+/// 0 = disabled, 1 = allow, 2 = block.
 pub fn block_state_label(s: u8) -> &'static str {
     match s {
         1 => "Allow",
@@ -843,13 +843,15 @@ pub struct Settings {
     pub domain_list_urls: Vec<String>,
     /// Closing the window keeps Citadel running in the tray.
     pub close_to_tray: bool,
+    /// Ask GitHub for a newer Citadel version at start-up and every few hours.
+    pub check_updates: bool,
 }
 
 pub const MODE_NAMES: [&str; 4] = ["Normal", "Block everything", "Allow all outgoing", "Learning"];
 
 impl Default for Settings {
     fn default() -> Self {
-        // Defaults read from function 0x14006e140 / 0x14004aeac / 0x1400448d7.
+        // Citadel's default settings.
         Settings {
             block_outbound: true,
             block_inbound: true,
@@ -888,6 +890,7 @@ impl Default for Settings {
             blocklist_urls: vec![],
             domain_list_urls: vec![],
             close_to_tray: true,
+            check_updates: true,
         }
     }
 }
@@ -1041,7 +1044,7 @@ impl Profile {
             me.undeletable = true;
             self.apps.push(me);
         }
-        // Apps the system rules need are listed and protected (like the original profile).
+        // Apps the system rules need are listed and protected.
         let mut seen: Vec<String> = self.apps.iter().map(|a| a.path.to_lowercase()).collect();
         let sysroot = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into());
         let mut extras: Vec<String> = system.iter().flat_map(|r| r.apps.clone()).collect();

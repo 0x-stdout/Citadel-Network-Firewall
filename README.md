@@ -43,6 +43,19 @@ It does not change or replace Windows Firewall; both run side by side.
    **Learning** mode for a while and let Citadel learn them.
 4. Click **Enable filters**.
 
+## Install
+
+Download **Citadel-Setup.exe** from the [latest release](https://github.com/BigsmokeLondon/Citadel-Network-Firewall/releases/latest)
+and run it. Installing a newer one over an older one upgrades it. Windows may show a SmartScreen
+warning because the installer is not code-signed. Citadel checks GitHub for new versions and tells
+you when one is out (Settings → General → Updates).
+
+## Releasing (for the maintainer)
+
+Push to `main`. The GitHub workflow runs the tests, builds `citadel.exe`, wraps it in
+`Citadel-Setup.exe` with Inno Setup and publishes release `v<version>` — but only when `version` in
+`Cargo.toml` is new. Bump it and add a `CHANGELOG.md` section to ship.
+
 Documentation:
 
 | | Markdown | Web page |
@@ -91,7 +104,8 @@ Developer notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MECHANIC
 
 ```
 assets/      built-in rules, blocklist, icons
-dist/        ready-to-share release: Citadel-1.1.1-win-x64 (folder + zip: citadel.exe, docs, SHA256SUMS.txt)
+installer/   Inno Setup script for Citadel-Setup.exe
+.github/     build-and-release workflow
 docs/        user guide, feature reference, comparison (Markdown + HTML), architecture, mechanics, images
 exports/     your exported profiles (kept out of the source)
 src/         source code

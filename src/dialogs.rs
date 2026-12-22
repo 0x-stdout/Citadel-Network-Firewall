@@ -427,6 +427,21 @@ impl CitadelApp {
                                         });
                                 });
                                 ui.add_space(8.0);
+                                ui.label(RichText::new("Updates").font(semibold(13.5)));
+                                changed |= ui.checkbox(&mut s.check_updates, "Check for a new version of Citadel").changed();
+                                hint(
+                                    ui,
+                                    p,
+                                    "Asks github.com for the newest release when Citadel starts and every few hours. Nothing is installed unless you run the installer yourself.",
+                                );
+                                ui.horizontal(|ui| {
+                                    if ui.button("Check now").clicked() {
+                                        self.fx.update_now = true;
+                                        self.fx.update_manual = true;
+                                    }
+                                    ui.label(RichText::new(format!("Installed: {}", env!("CARGO_PKG_VERSION"))).color(p.muted));
+                                });
+                                ui.add_space(8.0);
                                 ui.label(RichText::new("Confirmations").font(semibold(13.5)));
                                 changed |= ui.checkbox(&mut s.confirm_exit, "Show confirmation dialog on exit").changed();
                                 changed |= ui
@@ -663,7 +678,7 @@ impl CitadelApp {
             ("Quick modes", "Normal, Block everything, Allow all outgoing, and a 30-minute Learning mode."),
             ("Tray icon", "Citadel keeps running in the notification area; switch modes from there."),
             ("Blocked-connection alerts", "See which app tried to connect and allow it, block it, or decide later."),
-            ("Timers", "Allow an app for 2 minutes up to 20 hours; it's blocked again when time runs out."),
+            ("Timers", "Allow an app for 5 minutes up to 24 hours; it's blocked again when time runs out."),
             ("Survives app updates", "One \"any version\" entry keeps matching new versions, Store apps included."),
             ("Local network only", "Let an app reach your printer or NAS but never the internet."),
             ("Rules editor", "Allow or block addresses, ports, protocols and website names, for one app or all."),
@@ -700,6 +715,25 @@ impl CitadelApp {
                         );
                     });
                 });
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    let repo = format!("https://github.com/{}", crate::update::REPO);
+                    for (label, url) in [
+                        ("Project on GitHub", repo.clone()),
+                        ("User guide", format!("{repo}/blob/main/docs/USER_GUIDE.md")),
+                        ("What's new", format!("{repo}/blob/main/CHANGELOG.md")),
+                        ("All releases", format!("{repo}/releases")),
+                        ("Report a problem", format!("{repo}/issues")),
+                    ] {
+                        if ui.link(RichText::new(label).color(p.accent)).clicked() {
+                            sys::open_file(&url);
+                        }
+                    }
+                    if ui.link(RichText::new("Check for updates").color(p.accent)).clicked() {
+                        self.fx.update_now = true;
+                        self.fx.update_manual = true;
+                    }
+                });
                 egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     section(ui, "What it does");
                     ui.label(
@@ -710,7 +744,7 @@ impl CitadelApp {
                     ui.add_space(4.0);
                     ui.label(
                         "It is a single program file, needs nothing else installed, and goes online only to download the \
-                         threat lists you choose. Changing filters needs administrator rights; browsing your apps, rules \
+                         threat lists you choose and to check for a new version (you can turn that off in Settings). Changing filters needs administrator rights; browsing your apps, rules \
                          and connections does not.",
                     );
 

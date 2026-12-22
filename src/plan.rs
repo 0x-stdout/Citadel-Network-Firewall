@@ -5,16 +5,16 @@
 
 use crate::model::{self, Addr, AppKind, Endpoint, Profile, Rule};
 
-pub const W_LOOPBACK: u8 = 14; // observed, 0x14006a390
-pub const W_IPV6_BLOCK: u8 = 14; // FWW_HIGHEST in the project's wfp.h
-pub const W_BLOCKLIST: u8 = 13; // FWW_RULE_BLOCKLIST (wfp.h)
-pub const W_RULE_BLOCK: u8 = 12; // FWW_RULE_USER_BLOCK (wfp.h)
-pub const W_RULE_ALLOW: u8 = 11; // FWW_RULE_USER (wfp.h)
-pub const W_RULE_SYSTEM: u8 = 10; // FWW_RULE_SYSTEM (wfp.h)
-pub const W_APP: u8 = 9; // FWW_APP (wfp.h)
-pub const W_CATCH_ALL: u8 = 8; // FWW_LOWEST (wfp.h, wfp.c BlockConnection)
+pub const W_LOOPBACK: u8 = 14;
+pub const W_IPV6_BLOCK: u8 = 14;
+pub const W_BLOCKLIST: u8 = 13;
+pub const W_RULE_BLOCK: u8 = 12;
+pub const W_RULE_ALLOW: u8 = 11;
+pub const W_RULE_SYSTEM: u8 = 10;
+pub const W_APP: u8 = 9;
+pub const W_CATCH_ALL: u8 = 8;
 
-/// Special and private ranges allowed by "Allow loopback connections" (0x14006a390 strings).
+/// Special and private ranges allowed by "Allow loopback connections".
 pub const LOOPBACK_V4: [&str; 15] = [
     "0.0.0.0/8",
     "10.0.0.0/8",
@@ -35,7 +35,7 @@ pub const LOOPBACK_V4: [&str; 15] = [
 /// Private / local network ranges for apps restricted to the local network.
 pub const LAN_V4: [&str; 6] = ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "224.0.0.0/4"];
 pub const LAN_V6: [&str; 4] = ["::1/128", "fc00::/7", "fe80::/10", "ff00::/8"];
-pub const W_IMPORTANT: u8 = 15; // FWW_IMPORTANT (wfp.h)
+pub const W_IMPORTANT: u8 = 15;
 
 /// Filters that need special handling in the filtering engine.
 #[derive(Clone, Copy, Debug, PartialEq)]

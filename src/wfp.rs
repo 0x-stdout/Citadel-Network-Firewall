@@ -136,7 +136,7 @@ impl Engine {
             s.displayData.description = desc.as_mut_ptr();
             s.flags = FWPM_SUBLAYER_FLAG_PERSISTENT;
             s.providerKey = &mut pk;
-            s.weight = 0xFFFF; // FWW_SUBLAYER (wfp.h)
+            s.weight = 0xFFFF; // highest weight: Citadel's sublayer is evaluated first
             let r = FwpmSubLayerAdd0(self.0, &s, null_mut());
             if r != 0 && r != FWP_E_ALREADY_EXISTS {
                 return Err(describe(r));
@@ -680,7 +680,7 @@ unsafe extern "system" fn on_event(_ctx: *mut c_void, ev: *const FWPM_NET_EVENT2
         remote_port: h.remotePort,
         protocol: h.ipProtocol,
         filter_id,
-        // Drop events report 0x3900 for inbound (FWP_DIRECTION_IN in the project's global.h).
+        // Drop events report 0x3900 for inbound (FWP_DIRECTION_IN).
         inbound: matches!(direction, 0x3900 | 1),
         allowed,
     };

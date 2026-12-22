@@ -36,9 +36,12 @@ always recover.
 
 ## Network access by Citadel itself
 
-Citadel goes online only to download the threat lists you add (over HTTPS, with Windows' own
-WinHTTP inside `citadel.exe`) and to look up website names you put in rules. There is no
-telemetry, no account and no update check.
+Citadel goes online only to download the threat lists you add, to look up website names you put
+in rules, and to ask `api.github.com` whether a newer release exists (start-up and every few
+hours; Settings → General → Updates turns it off). All of it uses HTTPS through Windows' own
+WinHTTP inside `citadel.exe`. The update check sends no information about you beyond what any web
+request carries, and Citadel never downloads or runs an update itself: it opens the download page
+and you run the installer. There is no telemetry and no account.
 
 ## Filters
 

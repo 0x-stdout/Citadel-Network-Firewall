@@ -48,7 +48,7 @@ impl CitadelApp {
         });
 
         let now = model::now();
-        // Groups like the original: 0 with internet access, 1 with timer, 2 with user rules, 3 without.
+        // Groups: 0 with internet access, 1 with timer, 2 with user rules, 3 without.
         let mut rows: Vec<(u8, usize)> = vec![];
         for (i, a) in self.profile.apps.iter().enumerate() {
             if !matches!(a.kind(), AppKind::File | AppKind::System) {
@@ -145,7 +145,7 @@ impl CitadelApp {
                             } else {
                                 !std::path::Path::new(&a.path).exists()
                             };
-                        // Apps on a timer get a yellow highlight, like the original.
+                        // Apps on a timer get a yellow highlight.
                         let timed = allowed_now && a.timer_end.is_some();
                         let tint = |ui: &mut Ui| {
                             if timed {
