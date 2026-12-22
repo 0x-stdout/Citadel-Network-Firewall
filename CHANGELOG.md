@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.2
+## 1.3.2 — December 2026
 
 - Translated more of the window: the status bar, the Filters enabled/disabled pill, the quick-mode names, the app group headings, the Search boxes and the Administrator tag.
 - Texts that include a changing value (for example the learning countdown) are still shown in English.
