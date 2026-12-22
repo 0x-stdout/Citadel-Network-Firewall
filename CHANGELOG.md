@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 — December 2026
+
+### Fixed
+- **Traffic tab:** in a short window the app table ran off the bottom edge and the last apps could not be reached. The graph now shrinks to make room and the table scrolls.
+
 ## 1.1.2 — December 2026
 
 ### Added

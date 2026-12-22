@@ -1420,7 +1420,9 @@ impl CitadelApp {
                     ui.label(RichText::new("All network adapters · last 2 minutes").small().color(p.muted));
                 });
             });
-            let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 130.0), egui::Sense::hover());
+            // The graph shrinks in a short window so the app table below keeps room to scroll.
+            let graph_h = (ui.available_height() * 0.3).clamp(70.0, 130.0);
+            let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), graph_h), egui::Sense::hover());
             let painter = ui.painter_at(rect);
             painter.rect_filled(rect, CornerRadius::same(6), p.surface2);
             let hist: Vec<(f64, f64)> = self.fx.traffic.hist.iter().copied().collect();
@@ -1470,6 +1472,7 @@ impl CitadelApp {
         let mut limit: Option<String> = None;
         theme::card(ui, p, |ui| {
             table(ui, "traffic", true)
+                .min_scrolled_height(80.0)
                 .column(col(240.0))
                 .column(col(110.0))
                 .column(col(110.0))
