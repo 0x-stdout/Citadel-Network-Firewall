@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 — December 2026
+
+### Fixed
+- **Update check / list downloads timing out** on some PCs: downloads now ask for TLS 1.2/1.3 explicitly and, if the first try times out, try once more without proxy auto-detection. Error messages say which step failed.
+
 ## 1.1.3 — December 2026
 
 ### Fixed

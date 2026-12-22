@@ -197,6 +197,15 @@ pub fn restore_hosts(text: &str) -> std::io::Result<()> {
 /// Downloads a text file with Windows' own HTTP stack (WinHTTP), inside Citadel itself —
 /// Citadel is always allowed, so its own filters never block its list updates.
 pub(crate) fn download_text(url: &str) -> Result<String, String> {
+    // First with Windows' automatic proxy settings; if that times out, once more connecting
+    // directly (proxy auto-detection can stall on some networks).
+    match fetch(url, false) {
+        Err(e) if e.contains("timed out") => fetch(url, true).map_err(|e2| format!("{e2} (retried without a proxy)")),
+        r => r,
+    }
+}
+
+fn fetch(url: &str, direct: bool) -> Result<String, String> {
     use windows_sys::Win32::Networking::WinHttp::*;
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err("the address must start with https://".into());
@@ -219,12 +228,16 @@ pub(crate) fn download_text(url: &str) -> Result<String, String> {
         let secure = url.starts_with("https://");
 
         let agent = sys::wide("Citadel firewall list updater");
-        let session = WinHttpOpen(agent.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, std::ptr::null(), std::ptr::null(), 0);
+        let access = if direct { WINHTTP_ACCESS_TYPE_NO_PROXY } else { WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY };
+        let session = WinHttpOpen(agent.as_ptr(), access, std::ptr::null(), std::ptr::null(), 0);
         if session.is_null() {
             return Err("Windows couldn't start a download".into());
         }
         // 30 s to resolve/connect/send; up to 5 minutes between pieces of a big list.
         WinHttpSetTimeouts(session, 30_000, 30_000, 30_000, 300_000);
+        // Ask for TLS 1.2 / 1.3 (what sites like GitHub require); ignored where Windows can't.
+        let protocols: u32 = 0x0800 | 0x2000;
+        WinHttpSetOption(session, WINHTTP_OPTION_SECURE_PROTOCOLS, &protocols as *const u32 as *const c_void, 4);
         let close = |h: *mut c_void| {
             if !h.is_null() {
                 WinHttpCloseHandle(h);
@@ -261,9 +274,9 @@ pub(crate) fn download_text(url: &str) -> Result<String, String> {
         {
             let code = windows_sys::Win32::Foundation::GetLastError();
             return fail(match code {
-                12002 => "the download timed out".into(),
+                12002 => "the download timed out while sending the request".into(),
                 12007 => format!("{host} could not be found (no internet, or name lookups are blocked)"),
-                12029 | 12030 => format!("couldn't connect to {host} (blocked or offline)"),
+                12029 | 12030 => format!("couldn't connect to {host} (blocked or offline, error {code})"),
                 12175 | 12045 | 12044 => "the site's security certificate was rejected (an antivirus may be inspecting traffic)".into(),
                 c => format!("download failed (WinHTTP error {c})"),
             });
