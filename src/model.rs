@@ -849,6 +849,8 @@ pub struct Settings {
     pub update_notified: String,
     /// Check programs' digital signatures and warn about unsigned or disguised ones.
     pub check_signatures: bool,
+    /// Interface language code ("" = English).
+    pub language: String,
 }
 
 pub const MODE_NAMES: [&str; 4] = ["Normal", "Block everything", "Allow all outgoing", "Learning"];
@@ -897,6 +899,7 @@ impl Default for Settings {
             check_updates: true,
             update_notified: String::new(),
             check_signatures: true,
+            language: String::new(),
         }
     }
 }

@@ -6,6 +6,7 @@
 mod app;
 mod dialogs;
 mod extras;
+mod i18n;
 mod features;
 mod model;
 mod tray;

@@ -1,0 +1,194 @@
+# Citadel translation: English text<TAB>translation. Lines starting with # are ignored.
+(last known)	(laatst bekend)
+1. Citadel's filters	1. Filters van Citadel
+2. Windows Defender Firewall	2. Windows Defender Firewall
+About Citadel	Over Citadel
+Action	Actie
+Add	Toevoegen
+Add app…	App toevoegen…
+Add to apps list	Aan app-lijst toevoegen
+Address	Adres
+After Citadel closes	Nadat Citadel is gesloten
+All network adapters · last 2 minutes	Alle netwerkadapters · laatste 2 minuten
+All settings…	Alle instellingen…
+Allow	Toestaan
+Allow IPv6 for all	IPv6 toestaan voor iedereen
+Allow an open app	Geopende app toestaan
+Allow an open app…	Geopende app toestaan…
+Allow loopback connections for all	Loopback-verbindingen toestaan voor iedereen
+Allow network access	Netwerktoegang toestaan
+Allow selected	Geselecteerde toestaan
+Also applies to Windows services.	Geldt ook voor Windows-services.
+Also list allowed connections (not this PC talking to itself)	Ook toegestane verbindingen tonen (niet deze pc met zichzelf)
+Always on top	Altijd bovenaan
+Any	Elke
+App path	App-pad
+Apps	Apps
+At least 8 characters. Citadel can't recover a forgotten password.	Minimaal 8 tekens. Citadel kan een vergeten wachtwoord niet herstellen.
+Bad IP addresses — attackers, botnets, criminal networks	Schadelijke IP-adressen — aanvallers, botnets, criminele netwerken
+Bad websites — scam, phishing, malware	Schadelijke websites — oplichting, phishing, malware
+Before updating the lists	Voordat de lijsten worden bijgewerkt
+Block	Blokkeren
+Block inbound connections for all	Inkomende verbindingen blokkeren voor iedereen
+Block network access	Netwerktoegang blokkeren
+Block outbound connections for all	Uitgaande verbindingen blokkeren voor iedereen
+Block selected	Geselecteerde blokkeren
+Blocklist	Blokkeerlijst
+Both are optional. Citadel reminds you to switch them back on when the update finishes.	Beide zijn optioneel. Citadel herinnert je eraan ze weer in te schakelen als de update klaar is.
+Cancel	Annuleren
+Check access	Toegang controleren
+Check access…	Toegang controleren…
+Check again	Opnieuw controleren
+Check for a new version of Citadel	Controleren op een nieuwe versie van Citadel
+Check for updates	Controleren op updates
+Check now	Nu controleren
+Clear	Wissen
+Close	Sluiten
+Closing the window keeps Citadel in the tray	Bij sluiten van het venster blijft Citadel in het systeemvak
+Confirm	Bevestigen
+Confirm when allowing an app	Bevestigen bij toestaan van een app
+Confirm when clearing the log	Bevestigen bij wissen van het logboek
+Confirmations	Bevestigingen
+Connections	Verbindingen
+Copy	Kopiëren
+Copy name	Naam kopiëren
+Copy path	Pad kopiëren
+Create rule for this address…	Regel maken voor dit adres…
+Create rule…	Regel maken…
+Current password	Huidig wachtwoord
+Custom:	Aangepast:
+Dark	Donker
+Date	Datum
+Delete	Verwijderen
+Direction	Richting
+Disable filters	Filters uitschakelen
+Download	Downloaden
+Download the installer and run it to upgrade. Your settings and filters are kept.	Download het installatieprogramma en voer het uit om te upgraden. Je instellingen en filters blijven behouden.
+Edit path…	Pad bewerken…
+Enable notifications	Meldingen inschakelen
+Enable notifications sound	Meldingsgeluid inschakelen
+Enable rule	Regel inschakelen
+Enabled	Ingeschakeld
+Encrypt the log file (recommended)	Logbestand versleutelen (aanbevolen)
+Encrypt the saved profile (recommended)	Opgeslagen profiel versleutelen (aanbevolen)
+Enter the password to change filters, rules and settings.	Voer het wachtwoord in om filters, regels en instellingen te wijzigen.
+Exit	Afsluiten
+Export profile…	Profiel exporteren…
+Family (ports only)	Familie (alleen poorten)
+Filters on ✔	Filters aan ✔
+Follow Windows	Windows volgen
+Hosts-file protection	Bescherming van het hosts-bestand
+IPv4	IPv4
+IPv6	IPv6
+If you leave fields blank, the rule applies to any address and port.	Als je velden leeg laat, geldt de regel voor elk adres en elke poort.
+Import profile…	Profiel importeren…
+Keep the change	Wijziging behouden
+Larger	Groter
+Later	Later
+Light	Licht
+Local	Lokaal
+Local network only	Alleen lokaal netwerk
+Log blocked packets to a file	Geblokkeerde pakketten in een bestand loggen
+Match any version (survives updates)	Elke versie (blijft werken na updates)
+Maximum log size (kB):	Maximale logbestandsgrootte (kB):
+Name	Naam
+Network connection was blocked	Een netwerkverbinding is geblokkeerd
+Network firewall	Netwerkfirewall
+New lines:	Nieuwe regels:
+Off ✔	Uit ✔
+On — blocking apps you haven't allowed.	Aan — apps die je niet hebt toegestaan worden geblokkeerd.
+Only Citadel's blocks	Alleen blokkades van Citadel
+Open Windows Defender Firewall	Windows Defender Firewall openen
+Open containing folder	Map openen
+Open data folder	Gegevensmap openen
+Open ports only	Alleen open poorten
+Packets log	Pakketlogboek
+Password	Wachtwoord
+Password lock	Wachtwoordvergrendeling
+Pick the window of the app that should get network access.	Kies het venster van de app die netwerktoegang moet krijgen.
+Port	Poort
+Port-scan protection	Bescherming tegen poortscans
+Portable mode: put an empty file named citadel.ini next to citadel.exe to keep everything beside it.	Draagbare modus: plaats een leeg bestand met de naam citadel.ini naast citadel.exe om alles ernaast te bewaren.
+Program signatures	Programmahandtekeningen
+Protect with a password (recommended)	Beveiligen met wachtwoord (aanbevolen)
+Protocol	Protocol
+Purge timers	Timers opschonen
+Purge unused apps	Ongebruikte apps opschonen
+Refresh	Vernieuwen
+Remote	Extern
+Remove password	Wachtwoord verwijderen
+Reset	Herstellen
+Run as administrator	Als administrator uitvoeren
+Saves your apps, rules and settings to a file, for example to move them to another PC.	Slaat je apps, regels en instellingen op in een bestand, bijvoorbeeld om ze naar een andere pc te verplaatsen.
+Services	Services
+Settings	Instellingen
+Settings…	Instellingen…
+Show allowed connections	Toegestane verbindingen tonen
+Show confirmation dialog on exit	Bevestiging tonen bij afsluiten
+Show confirmation dialog on exit when timers are active	Bevestiging tonen bij afsluiten als timers actief zijn
+Show filenames only	Alleen bestandsnamen tonen
+Show in list	In lijst tonen
+Show password	Wachtwoord tonen
+Show search bar	Zoekbalk tonen
+Smaller	Kleiner
+Start-up protection	Opstartbeveiliging
+Stay quiet when a full screen app is in front	Stil blijven als een app op volledig scherm staat
+Stopped	Gestopt
+System rules	Systeemregels
+System rules are turned off in Settings	Systeemregels zijn uitgeschakeld in Instellingen
+Tamper protection	Bescherming tegen manipulatie
+Text size	Tekstgrootte
+The hosts file was changed	Het hosts-bestand is gewijzigd
+The lists are updated. Switch back on what you turned off:	De lijsten zijn bijgewerkt. Schakel weer in wat je had uitgezet:
+Theme	Thema
+This profile is protected. Enter the password it was exported with.	Dit profiel is beveiligd. Voer het wachtwoord in waarmee het is geëxporteerd.
+Time between similar notifications (sec.):	Tijd tussen vergelijkbare meldingen (sec.):
+Traffic	Verkeer
+Turn off Defender Firewall	Defender Firewall uitschakelen
+Turn off system rules	Systeemregels uitschakelen
+UWP apps	UWP-apps
+Unlock Citadel	Citadel ontgrendelen
+Unlock…	Ontgrendelen…
+Update available	Update beschikbaar
+Update finished — turn protection back on	Update voltooid — schakel de bescherming weer in
+Update now	Nu bijwerken
+Updates	Updates
+Updates every 3 seconds	Wordt elke 3 seconden bijgewerkt
+Upload speed limit	Uploadsnelheidslimiet
+Upload speed limit…	Uploadsnelheidslimiet…
+Use * for any text and ? for one character, so the entry keeps working after the app updates.	Gebruik * voor willekeurige tekst en ? voor één teken, zodat de invoer blijft werken na app-updates.
+User rules	Gebruikersregels
+Warn about unsigned or disguised programs	Waarschuwen voor niet-ondertekende of vermomde programma's
+What's new	Wat is er nieuw
+Windows can only slow down uploads (sending), not downloads. Needs administrator rights.	Windows kan alleen uploads (verzenden) vertragen, geen downloads. Vereist beheerdersrechten.
+Windows' own firewall, running alongside Citadel.	De eigen firewall van Windows, die naast Citadel draait.
+With no apps selected, the rule applies to all apps.	Zonder geselecteerde apps geldt de regel voor alle apps.
+Write blocked packets to a log file	Geblokkeerde pakketten naar een logbestand schrijven
+Write to a file	Naar een bestand schrijven
+Your network, your rules.	Jouw netwerk, jouw regels.
+⚠ Filters not updated — click to retry	⚠ Filters niet bijgewerkt — klik om opnieuw te proberen
+✏  Edit	✏  Bewerken
+➕  Add app	➕  App toevoegen
+➕  Add rule	➕  Regel toevoegen
+⟳  Refresh	⟳  Vernieuwen
+⬆ Upload	⬆ Upload
+⬇ Download	⬇ Download
+🔒  Citadel is locked — you can look, but changes need the password.	🔒  Citadel is vergrendeld — je kunt kijken, maar wijzigingen vereisen het wachtwoord.
+🔓  Unlocked	🔓  Ontgrendeld
+🗑  Delete	🗑  Verwijderen
+Path	Pad
+Added	Toegevoegd
+Time left	Resterende tijd
+Rules	Regels
+Package	Pakket
+State	Status
+List	Lijst
+Service	Service
+App	App
+Received	Ontvangen
+Sent	Verzonden
+Conns	Verb.
+Upload	Upload
+Filter	Filter
+Access	Toegang
+Language	Taal

@@ -1,0 +1,194 @@
+# Citadel translation: English text<TAB>translation. Lines starting with # are ignored.
+(last known)	(último conhecido)
+1. Citadel's filters	1. Filtros do Citadel
+2. Windows Defender Firewall	2. Firewall do Windows Defender
+About Citadel	Sobre o Citadel
+Action	Ação
+Add	Adicionar
+Add app…	Adicionar app…
+Add to apps list	Adicionar à lista de apps
+Address	Endereço
+After Citadel closes	Depois de fechar o Citadel
+All network adapters · last 2 minutes	Todos os adaptadores de rede · últimos 2 minutos
+All settings…	Todas as configurações…
+Allow	Permitir
+Allow IPv6 for all	Permitir IPv6 para todos
+Allow an open app	Permitir um app aberto
+Allow an open app…	Permitir um app aberto…
+Allow loopback connections for all	Permitir conexões de loopback para todos
+Allow network access	Permitir acesso à rede
+Allow selected	Permitir selecionados
+Also applies to Windows services.	Também se aplica aos serviços do Windows.
+Also list allowed connections (not this PC talking to itself)	Listar também as conexões permitidas (não este PC consigo mesmo)
+Always on top	Sempre visível
+Any	Qualquer
+App path	Caminho do app
+Apps	Apps
+At least 8 characters. Citadel can't recover a forgotten password.	Pelo menos 8 caracteres. O Citadel não consegue recuperar uma senha esquecida.
+Bad IP addresses — attackers, botnets, criminal networks	Endereços IP maliciosos: atacantes, botnets, redes criminosas
+Bad websites — scam, phishing, malware	Sites perigosos: golpes, phishing, malware
+Before updating the lists	Antes de atualizar as listas
+Block	Bloquear
+Block inbound connections for all	Bloquear conexões de entrada para todos
+Block network access	Bloquear acesso à rede
+Block outbound connections for all	Bloquear conexões de saída para todos
+Block selected	Bloquear selecionados
+Blocklist	Lista de bloqueio
+Both are optional. Citadel reminds you to switch them back on when the update finishes.	Ambas são opcionais. O Citadel lembra você de reativá-las quando a atualização terminar.
+Cancel	Cancelar
+Check access	Verificar acesso
+Check access…	Verificar acesso…
+Check again	Verificar novamente
+Check for a new version of Citadel	Procurar uma nova versão do Citadel
+Check for updates	Procurar atualizações
+Check now	Verificar agora
+Clear	Limpar
+Close	Fechar
+Closing the window keeps Citadel in the tray	Ao fechar a janela, o Citadel continua na bandeja
+Confirm	Confirmar
+Confirm when allowing an app	Confirmar ao permitir um app
+Confirm when clearing the log	Confirmar ao limpar o registro
+Confirmations	Confirmações
+Connections	Conexões
+Copy	Copiar
+Copy name	Copiar nome
+Copy path	Copiar caminho
+Create rule for this address…	Criar regra para este endereço…
+Create rule…	Criar regra…
+Current password	Senha atual
+Custom:	Personalizado:
+Dark	Escuro
+Date	Data
+Delete	Excluir
+Direction	Direção
+Disable filters	Desativar filtros
+Download	Baixar
+Download the installer and run it to upgrade. Your settings and filters are kept.	Baixe o instalador e execute-o para atualizar. Suas configurações e filtros são mantidos.
+Edit path…	Editar caminho…
+Enable notifications	Ativar notificações
+Enable notifications sound	Ativar som das notificações
+Enable rule	Ativar regra
+Enabled	Ativado
+Encrypt the log file (recommended)	Criptografar o arquivo de registro (recomendado)
+Encrypt the saved profile (recommended)	Criptografar o perfil salvo (recomendado)
+Enter the password to change filters, rules and settings.	Digite a senha para alterar filtros, regras e configurações.
+Exit	Sair
+Export profile…	Exportar perfil…
+Family (ports only)	Família (somente portas)
+Filters on ✔	Filtros ativados ✔
+Follow Windows	Seguir o Windows
+Hosts-file protection	Proteção do arquivo hosts
+IPv4	IPv4
+IPv6	IPv6
+If you leave fields blank, the rule applies to any address and port.	Se você deixar campos em branco, a regra vale para qualquer endereço e porta.
+Import profile…	Importar perfil…
+Keep the change	Manter a alteração
+Larger	Maior
+Later	Mais tarde
+Light	Claro
+Local	Local
+Local network only	Somente rede local
+Log blocked packets to a file	Registrar pacotes bloqueados em um arquivo
+Match any version (survives updates)	Qualquer versão (sobrevive a atualizações)
+Maximum log size (kB):	Tamanho máximo do registro (kB):
+Name	Nome
+Network connection was blocked	Uma conexão de rede foi bloqueada
+Network firewall	Firewall de rede
+New lines:	Novas linhas:
+Off ✔	Desativado ✔
+On — blocking apps you haven't allowed.	Ativado: apps que você não permitiu estão bloqueados.
+Only Citadel's blocks	Somente bloqueios do Citadel
+Open Windows Defender Firewall	Abrir o Firewall do Windows Defender
+Open containing folder	Abrir pasta do arquivo
+Open data folder	Abrir pasta de dados
+Open ports only	Somente portas abertas
+Packets log	Registro de pacotes
+Password	Senha
+Password lock	Bloqueio por senha
+Pick the window of the app that should get network access.	Escolha a janela do app que deve ter acesso à rede.
+Port	Porta
+Port-scan protection	Proteção contra varredura de portas
+Portable mode: put an empty file named citadel.ini next to citadel.exe to keep everything beside it.	Modo portátil: coloque um arquivo vazio chamado citadel.ini ao lado de citadel.exe para manter tudo junto.
+Program signatures	Assinaturas de programas
+Protect with a password (recommended)	Proteger com senha (recomendado)
+Protocol	Protocolo
+Purge timers	Limpar temporizadores
+Purge unused apps	Limpar apps não usados
+Refresh	Atualizar
+Remote	Remoto
+Remove password	Remover senha
+Reset	Redefinir
+Run as administrator	Executar como administrador
+Saves your apps, rules and settings to a file, for example to move them to another PC.	Salva seus apps, regras e configurações em um arquivo, por exemplo para levá-los a outro PC.
+Services	Serviços
+Settings	Configurações
+Settings…	Configurações…
+Show allowed connections	Mostrar conexões permitidas
+Show confirmation dialog on exit	Mostrar confirmação ao sair
+Show confirmation dialog on exit when timers are active	Mostrar confirmação ao sair se houver temporizadores ativos
+Show filenames only	Mostrar somente nomes de arquivo
+Show in list	Mostrar na lista
+Show password	Mostrar senha
+Show search bar	Mostrar barra de pesquisa
+Smaller	Menor
+Start-up protection	Proteção na inicialização
+Stay quiet when a full screen app is in front	Ficar em silêncio quando um app estiver em tela cheia
+Stopped	Parado
+System rules	Regras do sistema
+System rules are turned off in Settings	As regras do sistema estão desativadas nas Configurações
+Tamper protection	Proteção contra adulteração
+Text size	Tamanho do texto
+The hosts file was changed	O arquivo hosts foi alterado
+The lists are updated. Switch back on what you turned off:	As listas foram atualizadas. Reative o que você desativou:
+Theme	Tema
+This profile is protected. Enter the password it was exported with.	Este perfil está protegido. Digite a senha usada na exportação.
+Time between similar notifications (sec.):	Tempo entre notificações semelhantes (s):
+Traffic	Tráfego
+Turn off Defender Firewall	Desativar o Firewall do Defender
+Turn off system rules	Desativar regras do sistema
+UWP apps	Apps UWP
+Unlock Citadel	Desbloquear o Citadel
+Unlock…	Desbloquear…
+Update available	Atualização disponível
+Update finished — turn protection back on	Atualização concluída: reative a proteção
+Update now	Atualizar agora
+Updates	Atualizações
+Updates every 3 seconds	Atualiza a cada 3 segundos
+Upload speed limit	Limite de velocidade de envio
+Upload speed limit…	Limite de velocidade de envio…
+Use * for any text and ? for one character, so the entry keeps working after the app updates.	Use * para qualquer texto e ? para um caractere, assim a entrada continua funcionando após atualizações do app.
+User rules	Regras do usuário
+Warn about unsigned or disguised programs	Avisar sobre programas sem assinatura ou disfarçados
+What's new	Novidades
+Windows can only slow down uploads (sending), not downloads. Needs administrator rights.	O Windows só pode reduzir envios (upload), não downloads. Requer direitos de administrador.
+Windows' own firewall, running alongside Citadel.	O firewall do próprio Windows, funcionando junto com o Citadel.
+With no apps selected, the rule applies to all apps.	Sem apps selecionados, a regra vale para todos os apps.
+Write blocked packets to a log file	Gravar pacotes bloqueados em um arquivo de registro
+Write to a file	Gravar em um arquivo
+Your network, your rules.	Sua rede, suas regras.
+⚠ Filters not updated — click to retry	⚠ Filtros não atualizados: clique para tentar de novo
+✏  Edit	✏  Editar
+➕  Add app	➕  Adicionar app
+➕  Add rule	➕  Adicionar regra
+⟳  Refresh	⟳  Atualizar
+⬆ Upload	⬆ Envio
+⬇ Download	⬇ Download
+🔒  Citadel is locked — you can look, but changes need the password.	🔒  O Citadel está bloqueado: você pode olhar, mas alterações exigem a senha.
+🔓  Unlocked	🔓  Desbloqueado
+🗑  Delete	🗑  Excluir
+Path	Caminho
+Added	Adicionado
+Time left	Tempo restante
+Rules	Regras
+Package	Pacote
+State	Estado
+List	Lista
+Service	Serviço
+App	App
+Received	Recebido
+Sent	Enviado
+Conns	Conex.
+Upload	Envio
+Filter	Filtro
+Access	Acesso
+Language	Idioma

@@ -1,0 +1,194 @@
+# Citadel translation: English text<TAB>translation. Lines starting with # are ignored.
+(last known)	(terakhir diketahui)
+1. Citadel's filters	1. Filter Citadel
+2. Windows Defender Firewall	2. Windows Defender Firewall
+About Citadel	Tentang Citadel
+Action	Tindakan
+Add	Tambah
+Add app…	Tambah aplikasi…
+Add to apps list	Tambah ke daftar aplikasi
+Address	Alamat
+After Citadel closes	Setelah Citadel ditutup
+All network adapters · last 2 minutes	Semua adaptor jaringan · 2 menit terakhir
+All settings…	Semua pengaturan…
+Allow	Izinkan
+Allow IPv6 for all	Izinkan IPv6 untuk semua
+Allow an open app	Izinkan aplikasi yang terbuka
+Allow an open app…	Izinkan aplikasi yang terbuka…
+Allow loopback connections for all	Izinkan koneksi loopback untuk semua
+Allow network access	Izinkan akses jaringan
+Allow selected	Izinkan yang dipilih
+Also applies to Windows services.	Berlaku juga untuk layanan Windows.
+Also list allowed connections (not this PC talking to itself)	Tampilkan juga koneksi yang diizinkan (bukan PC ini dengan dirinya sendiri)
+Always on top	Selalu di atas
+Any	Apa saja
+App path	Jalur aplikasi
+Apps	Aplikasi
+At least 8 characters. Citadel can't recover a forgotten password.	Minimal 8 karakter. Citadel tidak dapat memulihkan kata sandi yang terlupa.
+Bad IP addresses — attackers, botnets, criminal networks	Alamat IP berbahaya — penyerang, botnet, jaringan kriminal
+Bad websites — scam, phishing, malware	Situs berbahaya — penipuan, phishing, malware
+Before updating the lists	Sebelum memperbarui daftar
+Block	Blokir
+Block inbound connections for all	Blokir koneksi masuk untuk semua
+Block network access	Blokir akses jaringan
+Block outbound connections for all	Blokir koneksi keluar untuk semua
+Block selected	Blokir yang dipilih
+Blocklist	Daftar blokir
+Both are optional. Citadel reminds you to switch them back on when the update finishes.	Keduanya opsional. Citadel akan mengingatkan Anda untuk menyalakannya kembali setelah pembaruan selesai.
+Cancel	Batal
+Check access	Periksa akses
+Check access…	Periksa akses…
+Check again	Periksa lagi
+Check for a new version of Citadel	Periksa versi baru Citadel
+Check for updates	Periksa pembaruan
+Check now	Periksa sekarang
+Clear	Hapus
+Close	Tutup
+Closing the window keeps Citadel in the tray	Menutup jendela membuat Citadel tetap di baki sistem
+Confirm	Konfirmasi
+Confirm when allowing an app	Konfirmasi saat mengizinkan aplikasi
+Confirm when clearing the log	Konfirmasi saat menghapus log
+Confirmations	Konfirmasi
+Connections	Koneksi
+Copy	Salin
+Copy name	Salin nama
+Copy path	Salin jalur
+Create rule for this address…	Buat aturan untuk alamat ini…
+Create rule…	Buat aturan…
+Current password	Kata sandi saat ini
+Custom:	Kustom:
+Dark	Gelap
+Date	Tanggal
+Delete	Hapus
+Direction	Arah
+Disable filters	Nonaktifkan filter
+Download	Unduh
+Download the installer and run it to upgrade. Your settings and filters are kept.	Unduh penginstal dan jalankan untuk memperbarui. Pengaturan dan filter Anda tetap tersimpan.
+Edit path…	Ubah jalur…
+Enable notifications	Aktifkan notifikasi
+Enable notifications sound	Aktifkan suara notifikasi
+Enable rule	Aktifkan aturan
+Enabled	Aktif
+Encrypt the log file (recommended)	Enkripsi berkas log (disarankan)
+Encrypt the saved profile (recommended)	Enkripsi profil tersimpan (disarankan)
+Enter the password to change filters, rules and settings.	Masukkan kata sandi untuk mengubah filter, aturan, dan pengaturan.
+Exit	Keluar
+Export profile…	Ekspor profil…
+Family (ports only)	Keluarga (hanya port)
+Filters on ✔	Filter aktif ✔
+Follow Windows	Ikuti Windows
+Hosts-file protection	Perlindungan berkas hosts
+IPv4	IPv4
+IPv6	IPv6
+If you leave fields blank, the rule applies to any address and port.	Jika kolom dikosongkan, aturan berlaku untuk alamat dan port apa pun.
+Import profile…	Impor profil…
+Keep the change	Pertahankan perubahan
+Larger	Lebih besar
+Later	Nanti
+Light	Terang
+Local	Lokal
+Local network only	Hanya jaringan lokal
+Log blocked packets to a file	Catat paket yang diblokir ke berkas
+Match any version (survives updates)	Versi apa pun (tetap berlaku setelah pembaruan)
+Maximum log size (kB):	Ukuran log maksimum (kB):
+Name	Nama
+Network connection was blocked	Koneksi jaringan diblokir
+Network firewall	Firewall jaringan
+New lines:	Baris baru:
+Off ✔	Nonaktif ✔
+On — blocking apps you haven't allowed.	Aktif — aplikasi yang belum Anda izinkan diblokir.
+Only Citadel's blocks	Hanya blokir dari Citadel
+Open Windows Defender Firewall	Buka Windows Defender Firewall
+Open containing folder	Buka folder berisi
+Open data folder	Buka folder data
+Open ports only	Hanya port terbuka
+Packets log	Log paket
+Password	Kata sandi
+Password lock	Kunci kata sandi
+Pick the window of the app that should get network access.	Pilih jendela aplikasi yang akan diberi akses jaringan.
+Port	Port
+Port-scan protection	Perlindungan pemindaian port
+Portable mode: put an empty file named citadel.ini next to citadel.exe to keep everything beside it.	Mode portabel: letakkan berkas kosong bernama citadel.ini di samping citadel.exe agar semuanya disimpan di sebelahnya.
+Program signatures	Tanda tangan program
+Protect with a password (recommended)	Lindungi dengan kata sandi (disarankan)
+Protocol	Protokol
+Purge timers	Hapus pewaktu
+Purge unused apps	Hapus aplikasi tak terpakai
+Refresh	Segarkan
+Remote	Jarak jauh
+Remove password	Hapus kata sandi
+Reset	Atur ulang
+Run as administrator	Jalankan sebagai administrator
+Saves your apps, rules and settings to a file, for example to move them to another PC.	Menyimpan aplikasi, aturan, dan pengaturan Anda ke berkas, misalnya untuk dipindahkan ke PC lain.
+Services	Layanan
+Settings	Pengaturan
+Settings…	Pengaturan…
+Show allowed connections	Tampilkan koneksi yang diizinkan
+Show confirmation dialog on exit	Tampilkan dialog konfirmasi saat keluar
+Show confirmation dialog on exit when timers are active	Tampilkan konfirmasi saat keluar jika pewaktu aktif
+Show filenames only	Tampilkan nama berkas saja
+Show in list	Tampilkan di daftar
+Show password	Tampilkan kata sandi
+Show search bar	Tampilkan bilah pencarian
+Smaller	Lebih kecil
+Start-up protection	Perlindungan saat startup
+Stay quiet when a full screen app is in front	Diam saat aplikasi layar penuh di depan
+Stopped	Dihentikan
+System rules	Aturan sistem
+System rules are turned off in Settings	Aturan sistem dimatikan di Pengaturan
+Tamper protection	Perlindungan dari gangguan
+Text size	Ukuran teks
+The hosts file was changed	Berkas hosts diubah
+The lists are updated. Switch back on what you turned off:	Daftar telah diperbarui. Nyalakan kembali yang Anda matikan:
+Theme	Tema
+This profile is protected. Enter the password it was exported with.	Profil ini dilindungi. Masukkan kata sandi yang digunakan saat ekspor.
+Time between similar notifications (sec.):	Jeda antar notifikasi serupa (dtk):
+Traffic	Lalu lintas
+Turn off Defender Firewall	Matikan Defender Firewall
+Turn off system rules	Matikan aturan sistem
+UWP apps	Aplikasi UWP
+Unlock Citadel	Buka kunci Citadel
+Unlock…	Buka kunci…
+Update available	Pembaruan tersedia
+Update finished — turn protection back on	Pembaruan selesai — nyalakan kembali perlindungan
+Update now	Perbarui sekarang
+Updates	Pembaruan
+Updates every 3 seconds	Diperbarui setiap 3 detik
+Upload speed limit	Batas kecepatan unggah
+Upload speed limit…	Batas kecepatan unggah…
+Use * for any text and ? for one character, so the entry keeps working after the app updates.	Gunakan * untuk teks apa pun dan ? untuk satu karakter agar entri tetap berfungsi setelah aplikasi diperbarui.
+User rules	Aturan pengguna
+Warn about unsigned or disguised programs	Peringatkan tentang program tanpa tanda tangan atau menyamar
+What's new	Yang baru
+Windows can only slow down uploads (sending), not downloads. Needs administrator rights.	Windows hanya bisa memperlambat unggahan (pengiriman), bukan unduhan. Memerlukan hak administrator.
+Windows' own firewall, running alongside Citadel.	Firewall bawaan Windows yang berjalan berdampingan dengan Citadel.
+With no apps selected, the rule applies to all apps.	Jika tidak ada aplikasi yang dipilih, aturan berlaku untuk semua aplikasi.
+Write blocked packets to a log file	Tulis paket yang diblokir ke berkas log
+Write to a file	Tulis ke berkas
+Your network, your rules.	Jaringan Anda, aturan Anda.
+⚠ Filters not updated — click to retry	⚠ Filter belum diperbarui — klik untuk mencoba lagi
+✏  Edit	✏  Ubah
+➕  Add app	➕  Tambah aplikasi
+➕  Add rule	➕  Tambah aturan
+⟳  Refresh	⟳  Segarkan
+⬆ Upload	⬆ Unggah
+⬇ Download	⬇ Unduhan
+🔒  Citadel is locked — you can look, but changes need the password.	🔒  Citadel terkunci — Anda bisa melihat, tetapi perubahan memerlukan kata sandi.
+🔓  Unlocked	🔓  Terbuka
+🗑  Delete	🗑  Hapus
+Path	Jalur
+Added	Ditambahkan
+Time left	Sisa waktu
+Rules	Aturan
+Package	Paket
+State	Status
+List	Daftar
+Service	Layanan
+App	Aplikasi
+Received	Diterima
+Sent	Terkirim
+Conns	Koneksi
+Upload	Unggah
+Filter	Filter
+Access	Akses
+Language	Bahasa

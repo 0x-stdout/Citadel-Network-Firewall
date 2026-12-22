@@ -35,7 +35,7 @@ impl CitadelApp {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     theme::draw_logo(ui, 22.0, p.bad);
-                    ui.label(RichText::new("Network connection was blocked").font(semibold(14.0)));
+                    ui.label(RichText::new(crate::i18n::t("Network connection was blocked")).font(semibold(14.0)));
                     if more > 0 {
                         theme::tag(ui, &format!("+{more}"), p.muted);
                     }
@@ -45,16 +45,16 @@ impl CitadelApp {
                 ui.label(RichText::new(&n.path).small().color(p.muted));
                 ui.add_space(4.0);
                 egui::Grid::new("notice_grid").num_columns(2).spacing([12.0, 2.0]).show(ui, |ui| {
-                    ui.label(RichText::new("Address").color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t("Address")).color(p.muted));
                     ui.monospace(&n.remote);
                     ui.end_row();
-                    ui.label(RichText::new("Port").color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t("Port")).color(p.muted));
                     ui.label(format!("{} ({})", n.port, model::protocol_label(n.protocol)));
                     ui.end_row();
-                    ui.label(RichText::new("Direction").color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t("Direction")).color(p.muted));
                     ui.label(if n.inbound { "Inbound" } else { "Outbound" });
                     ui.end_row();
-                    ui.label(RichText::new("Date").color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t("Date")).color(p.muted));
                     ui.label(fmt_time(n.time));
                     ui.end_row();
                 });
@@ -64,14 +64,14 @@ impl CitadelApp {
                         action = Some(1);
                     }
                     if ui
-                        .add(egui::Button::new(RichText::new("Block").color(p.bad)).min_size(Vec2::new(80.0, 32.0)))
+                        .add(egui::Button::new(RichText::new(crate::i18n::t("Block")).color(p.bad)).min_size(Vec2::new(80.0, 32.0)))
                         .on_hover_text("Block network access forever")
                         .clicked()
                     {
                         action = Some(2);
                     }
                     if ui
-                        .add(egui::Button::new("Later").min_size(Vec2::new(70.0, 32.0)))
+                        .add(egui::Button::new(crate::i18n::t("Later")).min_size(Vec2::new(70.0, 32.0)))
                         .on_hover_text("Ignore and ask me later")
                         .clicked()
                     {
@@ -150,10 +150,10 @@ impl CitadelApp {
             .show(ctx, |ui| {
                 let ro = ed.system;
                 egui::Grid::new("rule_grid").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-                    ui.label("Name");
+                    ui.label(crate::i18n::t("Name"));
                     ui.add_enabled(!ro, egui::TextEdit::singleline(&mut ed.rule.name).desired_width(f32::INFINITY));
                     ui.end_row();
-                    ui.label("Action");
+                    ui.label(crate::i18n::t("Action"));
                     ui.add_enabled_ui(!ro, |ui| {
                         ui.horizontal(|ui| {
                             ui.radio_value(&mut ed.rule.block, false, "Allow");
@@ -161,7 +161,7 @@ impl CitadelApp {
                         });
                     });
                     ui.end_row();
-                    ui.label("Direction");
+                    ui.label(crate::i18n::t("Direction"));
                     ui.add_enabled_ui(!ro, |ui| {
                         egui::ComboBox::from_id_salt("dir")
                             .selected_text(ed.rule.dir.label())
@@ -172,7 +172,7 @@ impl CitadelApp {
                             });
                     });
                     ui.end_row();
-                    ui.label("Protocol");
+                    ui.label(crate::i18n::t("Protocol"));
                     ui.add_enabled_ui(!ro, |ui| {
                         egui::ComboBox::from_id_salt("proto")
                             .selected_text(model::protocol_label(ed.rule.protocol))
@@ -183,7 +183,7 @@ impl CitadelApp {
                             });
                     });
                     ui.end_row();
-                    ui.label("Family (ports only)");
+                    ui.label(crate::i18n::t("Family (ports only)"));
                     ui.add_enabled_ui(!ro, |ui| {
                         egui::ComboBox::from_id_salt("fam")
                             .selected_text(match ed.rule.family {
@@ -192,13 +192,13 @@ impl CitadelApp {
                                 _ => "Any",
                             })
                             .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut ed.rule.family, 0, "Any");
-                                ui.selectable_value(&mut ed.rule.family, 4, "IPv4");
-                                ui.selectable_value(&mut ed.rule.family, 6, "IPv6");
+                                ui.selectable_value(&mut ed.rule.family, 0, crate::i18n::t("Any"));
+                                ui.selectable_value(&mut ed.rule.family, 4, crate::i18n::t("IPv4"));
+                                ui.selectable_value(&mut ed.rule.family, 6, crate::i18n::t("IPv6"));
                             });
                     });
                     ui.end_row();
-                    ui.label("Remote");
+                    ui.label(crate::i18n::t("Remote"));
                     ui.add_enabled(
                         !ro,
                         egui::TextEdit::singleline(&mut ed.rule.remote)
@@ -206,7 +206,7 @@ impl CitadelApp {
                             .desired_width(f32::INFINITY),
                     );
                     ui.end_row();
-                    ui.label("Local");
+                    ui.label(crate::i18n::t("Local"));
                     ui.add_enabled(
                         !ro,
                         egui::TextEdit::singleline(&mut ed.rule.local)
@@ -214,20 +214,20 @@ impl CitadelApp {
                             .desired_width(f32::INFINITY),
                     );
                     ui.end_row();
-                    ui.label("Enabled");
-                    ui.checkbox(&mut ed.rule.enabled, "Enable rule");
+                    ui.label(crate::i18n::t("Enabled"));
+                    ui.checkbox(&mut ed.rule.enabled, crate::i18n::t("Enable rule"));
                     ui.end_row();
                 });
                 ui.label(
-                    RichText::new("If you leave fields blank, the rule applies to any address and port.")
+                    RichText::new(crate::i18n::t("If you leave fields blank, the rule applies to any address and port."))
                         .small()
                         .color(p.muted),
                 );
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Apps").font(semibold(13.5)));
+                    ui.label(RichText::new(crate::i18n::t("Apps")).font(semibold(13.5)));
                     ui.label(
-                        RichText::new("With no apps selected, the rule applies to all apps.")
+                        RichText::new(crate::i18n::t("With no apps selected, the rule applies to all apps."))
                             .small()
                             .color(p.muted),
                     );
@@ -261,7 +261,7 @@ impl CitadelApp {
                     }
                 });
                 if ed.rule.services {
-                    ui.label(RichText::new("Also applies to Windows services.").small().color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t("Also applies to Windows services.")).small().color(p.muted));
                 }
                 // Allow rules without apps reach every app: say so while editing.
                 if !ed.system && ed.rule.allows_all_apps() && !ed.rule.allows_everything() {
@@ -278,7 +278,7 @@ impl CitadelApp {
                     if theme::primary_button(ui, "Save", p.accent).clicked() {
                         save = true;
                     }
-                    if ui.add(egui::Button::new("Cancel").min_size(Vec2::new(90.0, 32.0))).clicked() {
+                    if ui.add(egui::Button::new(crate::i18n::t("Cancel")).min_size(Vec2::new(90.0, 32.0))).clicked() {
                         cancel = true;
                     }
                 });
@@ -362,7 +362,7 @@ impl CitadelApp {
         let mut reapply = false;
         let mut allowed_changed = false;
         let pages = ["General", "Filtering", "Blocklist", "Notifications", "Packets log", "Protection"];
-        egui::Window::new(RichText::new("Settings").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Settings")).font(semibold(15.0)))
             .id(egui::Id::new("settings"))
             .open(&mut open)
             .collapsible(false)
@@ -391,7 +391,7 @@ impl CitadelApp {
                         match self.settings_page {
                             0 => {
                                 ui.horizontal(|ui| {
-                                    ui.label("Text size");
+                                    ui.label(crate::i18n::t("Text size"));
                                     let mut pct = (s.zoom * 100.0).round();
                                     if ui
                                         .add(egui::Slider::new(&mut pct, 75.0..=250.0).step_by(5.0).suffix("%"))
@@ -402,75 +402,84 @@ impl CitadelApp {
                                     }
                                 });
                                 changed |= ui
-                                    .checkbox(&mut s.encrypt_profile, "Encrypt the saved profile (recommended)")
+                                    .checkbox(&mut s.encrypt_profile, crate::i18n::t("Encrypt the saved profile (recommended)"))
                                     .changed();
                                 hint(
                                     ui,
                                     p,
                                     "Your apps, rules and settings are stored encrypted; only your Windows account on this PC can read them.",
                                 );
-                                changed |= ui.checkbox(&mut s.always_on_top, "Always on top").changed();
-                                changed |= ui.checkbox(&mut s.show_filenames, "Show filenames only").changed();
-                                changed |= ui.checkbox(&mut s.show_search_bar, "Show search bar").changed();
+                                changed |= ui.checkbox(&mut s.always_on_top, crate::i18n::t("Always on top")).changed();
+                                changed |= ui.checkbox(&mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
+                                changed |= ui.checkbox(&mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
                                 ui.horizontal(|ui| {
-                                    ui.label("Theme");
+                                    ui.label(crate::i18n::t("Theme"));
                                     egui::ComboBox::from_id_salt("theme")
-                                        .selected_text(match s.dark_theme {
+                                        .selected_text(crate::i18n::t(match s.dark_theme {
                                             None => "Follow Windows",
                                             Some(true) => "Dark",
                                             Some(false) => "Light",
-                                        })
+                                        }))
                                         .show_ui(ui, |ui| {
-                                            changed |= ui.selectable_value(&mut s.dark_theme, None, "Follow Windows").changed();
-                                            changed |= ui.selectable_value(&mut s.dark_theme, Some(false), "Light").changed();
-                                            changed |= ui.selectable_value(&mut s.dark_theme, Some(true), "Dark").changed();
+                                            changed |= ui.selectable_value(&mut s.dark_theme, None, crate::i18n::t("Follow Windows")).changed();
+                                            changed |= ui.selectable_value(&mut s.dark_theme, Some(false), crate::i18n::t("Light")).changed();
+                                            changed |= ui.selectable_value(&mut s.dark_theme, Some(true), crate::i18n::t("Dark")).changed();
                                         });
                                 });
+                                ui.horizontal(|ui| {
+                                    ui.label(crate::i18n::t("Language"));
+                                    let shown = crate::i18n::LANGS.iter().find(|l| l.0 == s.language).map(|l| l.1).unwrap_or("English");
+                                    egui::ComboBox::from_id_salt("language").selected_text(shown).show_ui(ui, |ui| {
+                                        for l in crate::i18n::LANGS {
+                                            changed |= ui.selectable_value(&mut s.language, l.0.to_string(), l.1).changed();
+                                        }
+                                    });
+                                });
                                 ui.add_space(8.0);
-                                ui.label(RichText::new("Program signatures").font(semibold(13.5)));
-                                changed |= ui.checkbox(&mut s.check_signatures, "Warn about unsigned or disguised programs").changed();
+                                ui.label(RichText::new(crate::i18n::t("Program signatures")).font(semibold(13.5)));
+                                changed |= ui.checkbox(&mut s.check_signatures, crate::i18n::t("Warn about unsigned or disguised programs")).changed();
                                 hint(
                                     ui,
                                     p,
                                     "Windows checks each allowed program's digital signature on this PC (nothing is sent anywhere). A ⚠ appears next to programs that are unsigned, have a broken signature, or are named like a core Windows file but sit somewhere else.",
                                 );
                                 ui.add_space(8.0);
-                                ui.label(RichText::new("Updates").font(semibold(13.5)));
-                                changed |= ui.checkbox(&mut s.check_updates, "Check for a new version of Citadel").changed();
+                                ui.label(RichText::new(crate::i18n::t("Updates")).font(semibold(13.5)));
+                                changed |= ui.checkbox(&mut s.check_updates, crate::i18n::t("Check for a new version of Citadel")).changed();
                                 hint(
                                     ui,
                                     p,
                                     "Asks github.com for the newest release when Citadel starts and every few hours. Nothing is installed unless you run the installer yourself.",
                                 );
                                 ui.horizontal(|ui| {
-                                    if ui.button("Check now").clicked() {
+                                    if ui.button(crate::i18n::t("Check now")).clicked() {
                                         self.fx.update_now = true;
                                         self.fx.update_manual = true;
                                     }
                                     ui.label(RichText::new(format!("Installed: {}", env!("CARGO_PKG_VERSION"))).color(p.muted));
                                 });
                                 ui.add_space(8.0);
-                                ui.label(RichText::new("Confirmations").font(semibold(13.5)));
-                                changed |= ui.checkbox(&mut s.confirm_exit, "Show confirmation dialog on exit").changed();
+                                ui.label(RichText::new(crate::i18n::t("Confirmations")).font(semibold(13.5)));
+                                changed |= ui.checkbox(&mut s.confirm_exit, crate::i18n::t("Show confirmation dialog on exit")).changed();
                                 changed |= ui
-                                    .checkbox(&mut s.confirm_exit_timer, "Show confirmation dialog on exit when timers are active")
+                                    .checkbox(&mut s.confirm_exit_timer, crate::i18n::t("Show confirmation dialog on exit when timers are active"))
                                     .changed();
-                                changed |= ui.checkbox(&mut s.confirm_log_clear, "Confirm when clearing the log").changed();
-                                changed |= ui.checkbox(&mut s.confirm_allow, "Confirm when allowing an app").changed();
+                                changed |= ui.checkbox(&mut s.confirm_log_clear, crate::i18n::t("Confirm when clearing the log")).changed();
+                                changed |= ui.checkbox(&mut s.confirm_allow, crate::i18n::t("Confirm when allowing an app")).changed();
                             }
                             1 => {
                                 let mut r = false;
-                                r |= ui.checkbox(&mut s.block_outbound, "Block outbound connections for all").changed();
+                                r |= ui.checkbox(&mut s.block_outbound, crate::i18n::t("Block outbound connections for all")).changed();
                                 hint(ui, p, "Only apps you allow (and rules) can connect out. Recommended.");
-                                r |= ui.checkbox(&mut s.block_inbound, "Block inbound connections for all").changed();
+                                r |= ui.checkbox(&mut s.block_inbound, crate::i18n::t("Block inbound connections for all")).changed();
                                 hint(ui, p, "Nothing can connect in unless a rule allows it.");
-                                r |= ui.checkbox(&mut s.allow_loopback, "Allow loopback connections for all").changed();
+                                r |= ui.checkbox(&mut s.allow_loopback, crate::i18n::t("Allow loopback connections for all")).changed();
                                 hint(ui, p, "Allows this computer and the local network (127.x, 10.x, 192.168.x ...).");
-                                r |= ui.checkbox(&mut s.allow_ipv6, "Allow IPv6 for all").changed();
-                                r |= ui.checkbox(&mut s.internal_rules_disabled, "Turn off system rules").changed();
+                                r |= ui.checkbox(&mut s.allow_ipv6, crate::i18n::t("Allow IPv6 for all")).changed();
+                                r |= ui.checkbox(&mut s.internal_rules_disabled, crate::i18n::t("Turn off system rules")).changed();
                                 hint(ui, p, "System rules keep DNS, DHCP and Windows services working.");
                                 ui.add_space(6.0);
-                                ui.label(RichText::new("After Citadel closes").font(semibold(13.5)));
+                                ui.label(RichText::new(crate::i18n::t("After Citadel closes")).font(semibold(13.5)));
                                 r |= ui
                                     .radio_value(&mut s.permanent, true, "Permanent rules: they keep working until you disable them.")
                                     .changed();
@@ -499,13 +508,13 @@ impl CitadelApp {
                                 }
                             }
                             3 => {
-                                changed |= ui.checkbox(&mut s.notifications, "Enable notifications").changed();
-                                changed |= ui.checkbox(&mut s.notifications_sound, "Enable notifications sound").changed();
+                                changed |= ui.checkbox(&mut s.notifications, crate::i18n::t("Enable notifications")).changed();
+                                changed |= ui.checkbox(&mut s.notifications_sound, crate::i18n::t("Enable notifications sound")).changed();
                                 changed |= ui
-                                    .checkbox(&mut s.notifications_fullscreen_silent, "Stay quiet when a full screen app is in front")
+                                    .checkbox(&mut s.notifications_fullscreen_silent, crate::i18n::t("Stay quiet when a full screen app is in front"))
                                     .changed();
                                 ui.horizontal(|ui| {
-                                    ui.label("Time between similar notifications (sec.):");
+                                    ui.label(crate::i18n::t("Time between similar notifications (sec.):"));
                                     changed |= ui
                                         .add(egui::DragValue::new(&mut s.notifications_timeout).range(0..=604_800))
                                         .changed();
@@ -517,20 +526,20 @@ impl CitadelApp {
                                 reapply |= r;
                             }
                             _ => {
-                                changed |= ui.checkbox(&mut s.log_enabled, "Write blocked packets to a log file").changed();
-                                changed |= ui.checkbox(&mut s.encrypt_log, "Encrypt the log file (recommended)").changed();
+                                changed |= ui.checkbox(&mut s.log_enabled, crate::i18n::t("Write blocked packets to a log file")).changed();
+                                changed |= ui.checkbox(&mut s.encrypt_log, crate::i18n::t("Encrypt the log file (recommended)")).changed();
                                 hint(
                                     ui,
                                     p,
                                     "Encrypted with Windows data protection: only your Windows account on this PC can read it. \
                                      Use Export log… on the Packets log tab for a readable copy.",
                                 );
-                                if ui.checkbox(&mut s.log_allowed, "Also list allowed connections (not this PC talking to itself)").changed() {
+                                if ui.checkbox(&mut s.log_allowed, crate::i18n::t("Also list allowed connections (not this PC talking to itself)")).changed() {
                                     changed = true;
                                     allowed_changed = true;
                                 }
                                 ui.horizontal(|ui| {
-                                    ui.label("Maximum log size (kB):");
+                                    ui.label(crate::i18n::t("Maximum log size (kB):"));
                                     changed |= ui.add(egui::DragValue::new(&mut s.log_size_kb).range(0..=1_048_576)).changed();
                                 });
                                 hint(ui, p, &format!("Log file: {}", model::log_path().display()));
@@ -564,9 +573,9 @@ impl CitadelApp {
             .fixed_size(Vec2::new(460.0, 0.0))
             .show(ctx, |ui| {
                 if t.export {
-                    ui.label("Saves your apps, rules and settings to a file, for example to move them to another PC.");
+                    ui.label(crate::i18n::t("Saves your apps, rules and settings to a file, for example to move them to another PC."));
                     ui.add_space(6.0);
-                    ui.radio_value(&mut t.readable, false, RichText::new("Protect with a password (recommended)").strong());
+                    ui.radio_value(&mut t.readable, false, RichText::new(crate::i18n::t("Protect with a password (recommended)")).strong());
                     ui.radio_value(&mut t.readable, true, "Readable file (not encrypted)");
                     if t.readable {
                         ui.colored_label(
@@ -575,29 +584,29 @@ impl CitadelApp {
                         );
                     }
                 } else {
-                    ui.label("This profile is protected. Enter the password it was exported with.");
+                    ui.label(crate::i18n::t("This profile is protected. Enter the password it was exported with."));
                 }
                 if !t.readable || !t.export {
                     ui.add_space(6.0);
                     egui::Grid::new("pw_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                        ui.label("Password");
+                        ui.label(crate::i18n::t("Password"));
                         let r = ui.add(egui::TextEdit::singleline(&mut t.password).password(!t.show).desired_width(260.0));
                         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !t.export {
                             go = true;
                         }
                         ui.end_row();
                         if t.export {
-                            ui.label("Confirm");
+                            ui.label(crate::i18n::t("Confirm"));
                             ui.add(egui::TextEdit::singleline(&mut t.confirm).password(!t.show).desired_width(260.0));
                             ui.end_row();
                         }
                         ui.label("");
-                        ui.checkbox(&mut t.show, "Show password");
+                        ui.checkbox(&mut t.show, crate::i18n::t("Show password"));
                         ui.end_row();
                     });
                     if t.export {
                         ui.label(
-                            RichText::new("At least 8 characters. Citadel can't recover a forgotten password.")
+                            RichText::new(crate::i18n::t("At least 8 characters. Citadel can't recover a forgotten password."))
                                 .small()
                                 .color(p.muted),
                         );
@@ -612,7 +621,7 @@ impl CitadelApp {
                     if theme::primary_button(ui, label, p.accent).clicked() {
                         go = true;
                     }
-                    if ui.add(egui::Button::new("Cancel").min_size(Vec2::new(90.0, 32.0))).clicked() {
+                    if ui.add(egui::Button::new(crate::i18n::t("Cancel")).min_size(Vec2::new(90.0, 32.0))).clicked() {
                         cancel = true;
                     }
                 });
@@ -703,7 +712,7 @@ impl CitadelApp {
             ("IPv4 and IPv6", "Filters cover both kinds of internet address."),
             ("Comfortable to use", "Light or dark theme, adjustable text size, \"Allow an open app\" picker."),
         ];
-        egui::Window::new(RichText::new("About Citadel").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("About Citadel")).font(semibold(15.0)))
             .id(egui::Id::new("about_citadel"))
             .open(&mut open)
             .collapsible(false)
@@ -715,7 +724,7 @@ impl CitadelApp {
                     ui.add_space(4.0);
                     ui.vertical(|ui| {
                         ui.label(RichText::new("Citadel").font(semibold(26.0)));
-                        ui.label(RichText::new("Your network, your rules.").color(p.text));
+                        ui.label(RichText::new(crate::i18n::t("Your network, your rules.")).color(p.text));
                         ui.label(
                             RichText::new(format!("Version {}  ·  Windows 10 and 11  ·  64-bit", env!("CARGO_PKG_VERSION")))
                                 .small()
@@ -737,7 +746,7 @@ impl CitadelApp {
                             sys::open_file(&url);
                         }
                     }
-                    if ui.link(RichText::new("Check for updates").color(p.accent)).clicked() {
+                    if ui.link(RichText::new(crate::i18n::t("Check for updates")).color(p.accent)).clicked() {
                         self.fx.update_now = true;
                         self.fx.update_manual = true;
                     }
@@ -808,7 +817,7 @@ impl CitadelApp {
                         .color(p.muted),
                     );
                     ui.label(
-                        RichText::new("Portable mode: put an empty file named citadel.ini next to citadel.exe to keep everything beside it.")
+                        RichText::new(crate::i18n::t("Portable mode: put an empty file named citadel.ini next to citadel.exe to keep everything beside it."))
                             .small()
                             .color(p.muted),
                     );
@@ -876,7 +885,7 @@ impl CitadelApp {
                 if theme::primary_button(ui, yes, color).clicked() {
                     result = Some(true);
                 }
-                if ui.add(egui::Button::new("Cancel").min_size(Vec2::new(90.0, 32.0))).clicked() {
+                if ui.add(egui::Button::new(crate::i18n::t("Cancel")).min_size(Vec2::new(90.0, 32.0))).clicked() {
                     result = Some(false);
                 }
             });

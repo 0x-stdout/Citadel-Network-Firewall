@@ -1,0 +1,194 @@
+# Citadel translation: English text<TAB>translation. Lines starting with # are ignored.
+(last known)	(son bilinen)
+1. Citadel's filters	1. Citadel filtreleri
+2. Windows Defender Firewall	2. Windows Defender Güvenlik Duvarı
+About Citadel	Citadel hakkında
+Action	Eylem
+Add	Ekle
+Add app…	Uygulama ekle…
+Add to apps list	Uygulama listesine ekle
+Address	Adres
+After Citadel closes	Citadel kapandıktan sonra
+All network adapters · last 2 minutes	Tüm ağ bağdaştırıcıları · son 2 dakika
+All settings…	Tüm ayarlar…
+Allow	İzin ver
+Allow IPv6 for all	Herkes için IPv6'ya izin ver
+Allow an open app	Açık bir uygulamaya izin ver
+Allow an open app…	Açık bir uygulamaya izin ver…
+Allow loopback connections for all	Herkes için geri döngü bağlantılarına izin ver
+Allow network access	Ağ erişimine izin ver
+Allow selected	Seçilenlere izin ver
+Also applies to Windows services.	Windows hizmetleri için de geçerlidir.
+Also list allowed connections (not this PC talking to itself)	İzin verilen bağlantıları da listele (bu bilgisayarın kendi kendine bağlantısı hariç)
+Always on top	Her zaman üstte
+Any	Herhangi
+App path	Uygulama yolu
+Apps	Uygulamalar
+At least 8 characters. Citadel can't recover a forgotten password.	En az 8 karakter. Citadel unutulan bir parolayı kurtaramaz.
+Bad IP addresses — attackers, botnets, criminal networks	Kötü IP adresleri — saldırganlar, botnet'ler, suç ağları
+Bad websites — scam, phishing, malware	Kötü web siteleri — dolandırıcılık, kimlik avı, zararlı yazılım
+Before updating the lists	Listeleri güncellemeden önce
+Block	Engelle
+Block inbound connections for all	Herkes için gelen bağlantıları engelle
+Block network access	Ağ erişimini engelle
+Block outbound connections for all	Herkes için giden bağlantıları engelle
+Block selected	Seçilenleri engelle
+Blocklist	Engelleme listesi
+Both are optional. Citadel reminds you to switch them back on when the update finishes.	İkisi de isteğe bağlıdır. Güncelleme bitince Citadel bunları yeniden açmanızı hatırlatır.
+Cancel	İptal
+Check access	Erişimi denetle
+Check access…	Erişimi denetle…
+Check again	Yeniden denetle
+Check for a new version of Citadel	Citadel'in yeni sürümünü denetle
+Check for updates	Güncellemeleri denetle
+Check now	Şimdi denetle
+Clear	Temizle
+Close	Kapat
+Closing the window keeps Citadel in the tray	Pencereyi kapatmak Citadel'i sistem tepsisinde çalışır tutar
+Confirm	Onayla
+Confirm when allowing an app	Bir uygulamaya izin verirken onayla
+Confirm when clearing the log	Günlüğü temizlerken onayla
+Confirmations	Onaylar
+Connections	Bağlantılar
+Copy	Kopyala
+Copy name	Adı kopyala
+Copy path	Yolu kopyala
+Create rule for this address…	Bu adres için kural oluştur…
+Create rule…	Kural oluştur…
+Current password	Geçerli parola
+Custom:	Özel:
+Dark	Koyu
+Date	Tarih
+Delete	Sil
+Direction	Yön
+Disable filters	Filtreleri devre dışı bırak
+Download	İndir
+Download the installer and run it to upgrade. Your settings and filters are kept.	Yükleyiciyi indirip çalıştırarak güncelleyin. Ayarlarınız ve filtreleriniz korunur.
+Edit path…	Yolu düzenle…
+Enable notifications	Bildirimleri aç
+Enable notifications sound	Bildirim sesini aç
+Enable rule	Kuralı etkinleştir
+Enabled	Etkin
+Encrypt the log file (recommended)	Günlük dosyasını şifrele (önerilir)
+Encrypt the saved profile (recommended)	Kayıtlı profili şifrele (önerilir)
+Enter the password to change filters, rules and settings.	Filtreleri, kuralları ve ayarları değiştirmek için parolayı girin.
+Exit	Çıkış
+Export profile…	Profili dışa aktar…
+Family (ports only)	Aile (yalnızca bağlantı noktaları)
+Filters on ✔	Filtreler açık ✔
+Follow Windows	Windows'u izle
+Hosts-file protection	Hosts dosyası koruması
+IPv4	IPv4
+IPv6	IPv6
+If you leave fields blank, the rule applies to any address and port.	Alanları boş bırakırsanız kural her adres ve bağlantı noktası için geçerli olur.
+Import profile…	Profili içe aktar…
+Keep the change	Değişikliği koru
+Larger	Daha büyük
+Later	Sonra
+Light	Açık
+Local	Yerel
+Local network only	Yalnızca yerel ağ
+Log blocked packets to a file	Engellenen paketleri bir dosyaya kaydet
+Match any version (survives updates)	Her sürüm (güncellemelerden etkilenmez)
+Maximum log size (kB):	En büyük günlük boyutu (kB):
+Name	Ad
+Network connection was blocked	Bir ağ bağlantısı engellendi
+Network firewall	Ağ güvenlik duvarı
+New lines:	Yeni satırlar:
+Off ✔	Kapalı ✔
+On — blocking apps you haven't allowed.	Açık — izin vermediğiniz uygulamalar engelleniyor.
+Only Citadel's blocks	Yalnızca Citadel'in engellemeleri
+Open Windows Defender Firewall	Windows Defender Güvenlik Duvarı'nı aç
+Open containing folder	Bulunduğu klasörü aç
+Open data folder	Veri klasörünü aç
+Open ports only	Yalnızca açık bağlantı noktaları
+Packets log	Paket günlüğü
+Password	Parola
+Password lock	Parola kilidi
+Pick the window of the app that should get network access.	Ağ erişimi alacak uygulamanın penceresini seçin.
+Port	Bağlantı noktası
+Port-scan protection	Bağlantı noktası taraması koruması
+Portable mode: put an empty file named citadel.ini next to citadel.exe to keep everything beside it.	Taşınabilir mod: her şeyi yanında tutmak için citadel.exe'nin yanına citadel.ini adlı boş bir dosya koyun.
+Program signatures	Program imzaları
+Protect with a password (recommended)	Parola ile koru (önerilir)
+Protocol	Protokol
+Purge timers	Zamanlayıcıları temizle
+Purge unused apps	Kullanılmayan uygulamaları temizle
+Refresh	Yenile
+Remote	Uzak
+Remove password	Parolayı kaldır
+Reset	Sıfırla
+Run as administrator	Yönetici olarak çalıştır
+Saves your apps, rules and settings to a file, for example to move them to another PC.	Uygulamalarınızı, kurallarınızı ve ayarlarınızı bir dosyaya kaydeder, örneğin başka bir bilgisayara taşımak için.
+Services	Hizmetler
+Settings	Ayarlar
+Settings…	Ayarlar…
+Show allowed connections	İzin verilen bağlantıları göster
+Show confirmation dialog on exit	Çıkışta onay iletişim kutusunu göster
+Show confirmation dialog on exit when timers are active	Zamanlayıcılar etkinken çıkışta onay göster
+Show filenames only	Yalnızca dosya adlarını göster
+Show in list	Listede göster
+Show password	Parolayı göster
+Show search bar	Arama çubuğunu göster
+Smaller	Daha küçük
+Start-up protection	Başlangıç koruması
+Stay quiet when a full screen app is in front	Tam ekran uygulama öndeyken sessiz kal
+Stopped	Durduruldu
+System rules	Sistem kuralları
+System rules are turned off in Settings	Sistem kuralları Ayarlar'da kapatılmış
+Tamper protection	Kurcalama koruması
+Text size	Metin boyutu
+The hosts file was changed	Hosts dosyası değiştirildi
+The lists are updated. Switch back on what you turned off:	Listeler güncellendi. Kapattıklarınızı yeniden açın:
+Theme	Tema
+This profile is protected. Enter the password it was exported with.	Bu profil korumalı. Dışa aktarılırken kullanılan parolayı girin.
+Time between similar notifications (sec.):	Benzer bildirimler arasındaki süre (sn):
+Traffic	Trafik
+Turn off Defender Firewall	Defender Güvenlik Duvarı'nı kapat
+Turn off system rules	Sistem kurallarını kapat
+UWP apps	UWP uygulamaları
+Unlock Citadel	Citadel kilidini aç
+Unlock…	Kilidi aç…
+Update available	Güncelleme mevcut
+Update finished — turn protection back on	Güncelleme bitti — korumayı yeniden açın
+Update now	Şimdi güncelle
+Updates	Güncellemeler
+Updates every 3 seconds	3 saniyede bir güncellenir
+Upload speed limit	Yükleme hızı sınırı
+Upload speed limit…	Yükleme hızı sınırı…
+Use * for any text and ? for one character, so the entry keeps working after the app updates.	Herhangi bir metin için *, tek karakter için ? kullanın; böylece kayıt uygulama güncellense de çalışmaya devam eder.
+User rules	Kullanıcı kuralları
+Warn about unsigned or disguised programs	İmzasız veya kılık değiştirmiş programlar için uyar
+What's new	Yenilikler
+Windows can only slow down uploads (sending), not downloads. Needs administrator rights.	Windows yalnızca yüklemeleri (gönderme) yavaşlatabilir, indirmeleri değil. Yönetici hakları gerekir.
+Windows' own firewall, running alongside Citadel.	Windows'un kendi güvenlik duvarı, Citadel ile birlikte çalışır.
+With no apps selected, the rule applies to all apps.	Hiç uygulama seçilmezse kural tüm uygulamalar için geçerli olur.
+Write blocked packets to a log file	Engellenen paketleri bir günlük dosyasına yaz
+Write to a file	Dosyaya yaz
+Your network, your rules.	Ağınız, kurallarınız.
+⚠ Filters not updated — click to retry	⚠ Filtreler güncellenmedi — yeniden denemek için tıklayın
+✏  Edit	✏  Düzenle
+➕  Add app	➕  Uygulama ekle
+➕  Add rule	➕  Kural ekle
+⟳  Refresh	⟳  Yenile
+⬆ Upload	⬆ Yükleme
+⬇ Download	⬇ İndirme
+🔒  Citadel is locked — you can look, but changes need the password.	🔒  Citadel kilitli — bakabilirsiniz, ancak değişiklikler için parola gerekir.
+🔓  Unlocked	🔓  Kilit açık
+🗑  Delete	🗑  Sil
+Path	Yol
+Added	Eklendi
+Time left	Kalan süre
+Rules	Kurallar
+Package	Paket
+State	Durum
+List	Liste
+Service	Hizmet
+App	Uygulama
+Received	Alınan
+Sent	Gönderilen
+Conns	Bağl.
+Upload	Yükleme
+Filter	Filtre
+Access	Erişim
+Language	Dil

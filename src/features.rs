@@ -703,12 +703,12 @@ impl CitadelApp {
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     if locked {
-                        ui.label(RichText::new("🔒  Citadel is locked — you can look, but changes need the password.").color(p.warn));
-                        if ui.button("Unlock…").clicked() {
+                        ui.label(RichText::new(crate::i18n::t("🔒  Citadel is locked — you can look, but changes need the password.")).color(p.warn));
+                        if ui.button(crate::i18n::t("Unlock…")).clicked() {
                             self.fx.unlock_open = true;
                         }
                     } else {
-                        ui.label(RichText::new("🔓  Unlocked").color(p.muted));
+                        ui.label(RichText::new(crate::i18n::t("🔓  Unlocked")).color(p.muted));
                         if ui.small_button("Lock now").clicked() {
                             self.fx.unlocked = false;
                         }
@@ -739,7 +739,7 @@ impl CitadelApp {
                         ))
                         .color(p.text),
                     );
-                    if ui.button("Download").clicked() {
+                    if ui.button(crate::i18n::t("Download")).clicked() {
                         crate::sys::open_file(rel.installer.as_deref().unwrap_or(&rel.page));
                     }
                     if ui.small_button("What's new").clicked() {
@@ -905,7 +905,7 @@ impl CitadelApp {
         let mut open = true;
         let mut again = false;
         let path = rep.path.clone();
-        egui::Window::new(RichText::new("Check access").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Check access")).font(semibold(15.0)))
             .id(egui::Id::new("access_window"))
             .open(&mut open)
             .collapsible(false)
@@ -934,7 +934,7 @@ impl CitadelApp {
                         ui.label(text);
                     });
                 ui.add_space(6.0);
-                if ui.button("Check again").clicked() {
+                if ui.button(crate::i18n::t("Check again")).clicked() {
                     again = true;
                 }
             });
@@ -1007,7 +1007,7 @@ impl CitadelApp {
         let mut cancel = false;
         let mut disable_filters = false;
         let mut defender_off = false;
-        egui::Window::new(RichText::new("Before updating the lists").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Before updating the lists")).font(semibold(15.0)))
             .id(egui::Id::new("update_prompt"))
             .open(&mut open)
             .collapsible(false)
@@ -1027,30 +1027,30 @@ impl CitadelApp {
                     // 1. Citadel's filters
                     theme::card(&mut cols[0], p, |ui| {
                         ui.set_min_width(ui.available_width());
-                        ui.label(RichText::new("1. Citadel's filters").font(semibold(13.5)));
+                        ui.label(RichText::new(crate::i18n::t("1. Citadel's filters")).font(semibold(13.5)));
                         if self.filters_on {
-                            ui.label(RichText::new("On — blocking apps you haven't allowed.").small().color(p.muted));
+                            ui.label(RichText::new(crate::i18n::t("On — blocking apps you haven't allowed.")).small().color(p.muted));
                             ui.add_space(4.0);
                             if ui
-                                .add_enabled(!self.busy, egui::Button::new(RichText::new("Disable filters").color(p.bad)).min_size(Vec2::new(150.0, 30.0)))
+                                .add_enabled(!self.busy, egui::Button::new(RichText::new(crate::i18n::t("Disable filters")).color(p.bad)).min_size(Vec2::new(150.0, 30.0)))
                                 .clicked()
                             {
                                 disable_filters = true;
                             }
                         } else {
-                            ui.label(RichText::new("Off ✔").color(p.ok));
+                            ui.label(RichText::new(crate::i18n::t("Off ✔")).color(p.ok));
                         }
                     });
                     // 2. Windows Defender Firewall
                     theme::card(&mut cols[1], p, |ui| {
                         ui.set_min_width(ui.available_width());
-                        ui.label(RichText::new("2. Windows Defender Firewall").font(semibold(13.5)));
-                        ui.label(RichText::new("Windows' own firewall, running alongside Citadel.").small().color(p.muted));
+                        ui.label(RichText::new(crate::i18n::t("2. Windows Defender Firewall")).font(semibold(13.5)));
+                        ui.label(RichText::new(crate::i18n::t("Windows' own firewall, running alongside Citadel.")).small().color(p.muted));
                         ui.add_space(4.0);
                         if ui
                             .add_enabled(
                                 self.fx.defender_rx.is_none(),
-                                egui::Button::new(RichText::new("Turn off Defender Firewall").color(p.bad)).min_size(Vec2::new(150.0, 30.0)),
+                                egui::Button::new(RichText::new(crate::i18n::t("Turn off Defender Firewall")).color(p.bad)).min_size(Vec2::new(150.0, 30.0)),
                             )
                             .on_hover_text(
                                 "Switches Windows Defender Firewall off for all networks. If Windows doesn't allow it from here, \
@@ -1060,7 +1060,7 @@ impl CitadelApp {
                         {
                             defender_off = true;
                         }
-                        if ui.add(egui::Button::new("Open Windows Defender Firewall").min_size(Vec2::new(150.0, 30.0))).clicked() {
+                        if ui.add(egui::Button::new(crate::i18n::t("Open Windows Defender Firewall")).min_size(Vec2::new(150.0, 30.0))).clicked() {
                             extras::open_firewall_panel();
                         }
                         if let Some((m, warn)) = &self.fx.defender_msg {
@@ -1070,7 +1070,7 @@ impl CitadelApp {
                 });
                 ui.add_space(6.0);
                 ui.label(
-                    RichText::new("Both are optional. Citadel reminds you to switch them back on when the update finishes.")
+                    RichText::new(crate::i18n::t("Both are optional. Citadel reminds you to switch them back on when the update finishes."))
                         .small()
                         .color(p.muted),
                 );
@@ -1079,7 +1079,7 @@ impl CitadelApp {
                     if theme::primary_button(ui, "Update now", p.accent).clicked() {
                         go = true;
                     }
-                    if ui.add(egui::Button::new("Cancel").min_size(Vec2::new(90.0, 32.0))).clicked() {
+                    if ui.add(egui::Button::new(crate::i18n::t("Cancel")).min_size(Vec2::new(90.0, 32.0))).clicked() {
                         cancel = true;
                     }
                 });
@@ -1115,14 +1115,14 @@ impl CitadelApp {
             return;
         }
         let mut done = false;
-        egui::Window::new(RichText::new("Update finished — turn protection back on").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Update finished — turn protection back on")).font(semibold(15.0)))
             .id(egui::Id::new("restore_prompt"))
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
             .fixed_size(Vec2::new(480.0, 0.0))
             .show(ctx, |ui| {
-                ui.label("The lists are updated. Switch back on what you turned off:");
+                ui.label(crate::i18n::t("The lists are updated. Switch back on what you turned off:"));
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     if self.fx.paused_filters && !self.filters_on {
@@ -1135,7 +1135,7 @@ impl CitadelApp {
                             }
                         }
                     } else if self.fx.paused_filters {
-                        ui.label(RichText::new("Filters on ✔").color(p.ok));
+                        ui.label(RichText::new(crate::i18n::t("Filters on ✔")).color(p.ok));
                     }
                     if self.fx.paused_defender {
                         if theme::primary_button(ui, "Turn Defender Firewall back on", p.ok).clicked() {
@@ -1147,7 +1147,7 @@ impl CitadelApp {
                     ui.label(RichText::new(m).small().color(if *warn { p.warn } else { p.ok }));
                 }
                 ui.add_space(6.0);
-                if ui.button("Close").clicked() {
+                if ui.button(crate::i18n::t("Close")).clicked() {
                     done = true;
                 }
             });
@@ -1192,7 +1192,7 @@ impl CitadelApp {
         let mut open = true;
         let mut download = false;
         let mut later = false;
-        egui::Window::new(RichText::new("Update available").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Update available")).font(semibold(15.0)))
             .id(egui::Id::new("update_popup"))
             .open(&mut open)
             .collapsible(false)
@@ -1203,16 +1203,16 @@ impl CitadelApp {
                 ui.label(RichText::new(format!("Citadel {} is available", rel.version)).font(semibold(16.0)));
                 ui.label(RichText::new(format!("You have {}.", env!("CARGO_PKG_VERSION"))).color(p.muted));
                 ui.add_space(6.0);
-                ui.label("Download the installer and run it to upgrade. Your settings and filters are kept.");
+                ui.label(crate::i18n::t("Download the installer and run it to upgrade. Your settings and filters are kept."));
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     if theme::primary_button(ui, "Download", p.accent).clicked() {
                         download = true;
                     }
-                    if ui.button("What's new").clicked() {
+                    if ui.button(crate::i18n::t("What's new")).clicked() {
                         crate::sys::open_file(&rel.page);
                     }
-                    if ui.button("Later").clicked() {
+                    if ui.button(crate::i18n::t("Later")).clicked() {
                         later = true;
                     }
                 });
@@ -1231,14 +1231,14 @@ impl CitadelApp {
         }
         let mut open = true;
         let mut go = false;
-        egui::Window::new(RichText::new("Unlock Citadel").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Unlock Citadel")).font(semibold(15.0)))
             .id(egui::Id::new("unlock"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
             .show(ctx, |ui| {
-                ui.label("Enter the password to change filters, rules and settings.");
+                ui.label(crate::i18n::t("Enter the password to change filters, rules and settings."));
                 let r = ui.add(egui::TextEdit::singleline(&mut self.fx.unlock_pw).password(true).desired_width(280.0));
                 r.request_focus();
                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -1277,7 +1277,7 @@ impl CitadelApp {
     fn hosts_window(&mut self, ctx: &egui::Context, p: &Pal) {
         let Some(text) = self.fx.hosts_alert.clone() else { return };
         let mut choice: Option<bool> = None;
-        egui::Window::new(RichText::new("The hosts file was changed").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("The hosts file was changed")).font(semibold(15.0)))
             .id(egui::Id::new("hosts_alert"))
             .collapsible(false)
             .resizable(false)
@@ -1292,7 +1292,7 @@ impl CitadelApp {
                 let added: Vec<&str> = text.lines().filter(|l| !old.lines().any(|o| o == *l)).take(8).collect();
                 if !added.is_empty() {
                     ui.add_space(4.0);
-                    ui.label(RichText::new("New lines:").strong());
+                    ui.label(RichText::new(crate::i18n::t("New lines:")).strong());
                     for l in added {
                         ui.monospace(l);
                     }
@@ -1302,7 +1302,7 @@ impl CitadelApp {
                     if theme::primary_button(ui, "Restore the old file", p.bad).clicked() {
                         choice = Some(false);
                     }
-                    if ui.add(egui::Button::new("Keep the change").min_size(Vec2::new(120.0, 32.0))).clicked() {
+                    if ui.add(egui::Button::new(crate::i18n::t("Keep the change")).min_size(Vec2::new(120.0, 32.0))).clicked() {
                         choice = Some(true);
                     }
                 });
@@ -1337,14 +1337,14 @@ impl CitadelApp {
         let wins = self.fx.windows.clone();
         let paths: Vec<String> = wins.iter().map(|w| w.path.clone()).collect();
         self.load_icons(ctx, paths.iter().map(|s| s.as_str()));
-        egui::Window::new(RichText::new("Allow an open app").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Allow an open app")).font(semibold(15.0)))
             .id(egui::Id::new("pick_window"))
             .open(&mut open)
             .collapsible(false)
             .default_size(Vec2::new(620.0, 460.0))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label("Pick the window of the app that should get network access.");
+                    ui.label(crate::i18n::t("Pick the window of the app that should get network access."));
                     if ui.small_button("⟳ Refresh").clicked() {
                         self.fx.windows = extras::open_windows();
                     }
@@ -1363,7 +1363,7 @@ impl CitadelApp {
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if allowed {
                                     theme::tag(ui, "Allowed", p.ok);
-                                } else if ui.button("Allow").clicked() {
+                                } else if ui.button(crate::i18n::t("Allow")).clicked() {
                                     allow = Some(w.path.clone());
                                 }
                             });
@@ -1385,7 +1385,7 @@ impl CitadelApp {
         let Some((path, mut kbps)) = self.fx.limit_edit.clone() else { return };
         let mut open = true;
         let mut go = false;
-        egui::Window::new(RichText::new("Upload speed limit").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("Upload speed limit")).font(semibold(15.0)))
             .id(egui::Id::new("limit_window"))
             .open(&mut open)
             .collapsible(false)
@@ -1394,7 +1394,7 @@ impl CitadelApp {
             .show(ctx, |ui| {
                 ui.label(RichText::new(self.display_name(&path)).strong());
                 ui.label(
-                    RichText::new("Windows can only slow down uploads (sending), not downloads. Needs administrator rights.")
+                    RichText::new(crate::i18n::t("Windows can only slow down uploads (sending), not downloads. Needs administrator rights."))
                         .small()
                         .color(p.muted),
                 );
@@ -1405,7 +1405,7 @@ impl CitadelApp {
                     }
                 });
                 ui.horizontal(|ui| {
-                    ui.label("Custom:");
+                    ui.label(crate::i18n::t("Custom:"));
                     ui.add(egui::DragValue::new(&mut kbps).range(0..=1_000_000).suffix(" KB/s"));
                 });
                 ui.add_space(6.0);
@@ -1434,14 +1434,14 @@ impl CitadelApp {
         let mut open = true;
         let mut save = false;
         let matches = model::expand_app(&text);
-        egui::Window::new(RichText::new("App path").font(semibold(15.0)))
+        egui::Window::new(RichText::new(crate::i18n::t("App path")).font(semibold(15.0)))
             .id(egui::Id::new("path_window"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .fixed_size(Vec2::new(620.0, 0.0))
             .show(ctx, |ui| {
-                ui.label("Use * for any text and ? for one character, so the entry keeps working after the app updates.");
+                ui.label(crate::i18n::t("Use * for any text and ? for one character, so the entry keeps working after the app updates."));
                 ui.add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
                 ui.label(
                     RichText::new(format!("Example: C:\\Program Files\\WindowsApps\\Claude_*\\app\\claude.exe — matches {} file(s) now", matches.len()))
@@ -1491,13 +1491,13 @@ impl CitadelApp {
         let (down, up) = self.fx.traffic.hist.back().copied().unwrap_or((0.0, 0.0));
         theme::card(ui, p, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new("⬇ Download").color(p.accent));
+                ui.label(RichText::new(crate::i18n::t("⬇ Download")).color(p.accent));
                 ui.label(RichText::new(human_rate(down)).font(semibold(18.0)));
                 ui.add_space(20.0);
-                ui.label(RichText::new("⬆ Upload").color(p.warn));
+                ui.label(RichText::new(crate::i18n::t("⬆ Upload")).color(p.warn));
                 ui.label(RichText::new(human_rate(up)).font(semibold(18.0)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new("All network adapters · last 2 minutes").small().color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t("All network adapters · last 2 minutes")).small().color(p.muted));
                 });
             });
             // The graph shrinks in a short window so the app table below keeps room to scroll.
@@ -1591,7 +1591,7 @@ impl CitadelApp {
                         });
                         let path = a.path.clone();
                         row.response().container_context_menu(|ui| {
-                            if ui.add_enabled(path.contains('\\'), egui::Button::new("Upload speed limit…")).clicked() {
+                            if ui.add_enabled(path.contains('\\'), egui::Button::new(crate::i18n::t("Upload speed limit…"))).clicked() {
                                 limit = Some(path.clone());
                                 ui.close();
                             }
@@ -1635,12 +1635,12 @@ impl CitadelApp {
             ui.set_min_width(ui.available_width());
             ui.horizontal(|ui| {
                 if websites {
-                    ui.label(RichText::new("Bad websites — scam, phishing, malware").font(semibold(14.0)));
+                    ui.label(RichText::new(crate::i18n::t("Bad websites — scam, phishing, malware")).font(semibold(14.0)));
                     if let Some(n) = self.fx.domains_active.filter(|n| *n > 0) {
                         theme::tag(ui, &format!("{n} blocked"), p.ok);
                     }
                 } else {
-                    ui.label(RichText::new("Bad IP addresses — attackers, botnets, criminal networks").font(semibold(14.0)));
+                    ui.label(RichText::new(crate::i18n::t("Bad IP addresses — attackers, botnets, criminal networks")).font(semibold(14.0)));
                 }
             });
             ui.label(
@@ -1700,10 +1700,10 @@ impl CitadelApp {
                     });
                 let input = if websites { &mut self.fx.domain_url_input } else { &mut self.fx.url_input };
                 ui.add(egui::TextEdit::singleline(input).hint_text("or paste a list address (https://…)").desired_width(300.0));
-                if ui.button("Add").clicked() {
+                if ui.button(crate::i18n::t("Add")).clicked() {
                     add = Some(input.trim().to_string());
                 }
-                if ui.add_enabled(!urls.is_empty(), egui::Button::new("Update now")).clicked() {
+                if ui.add_enabled(!urls.is_empty(), egui::Button::new(crate::i18n::t("Update now"))).clicked() {
                     update = true;
                 }
             });
@@ -1756,43 +1756,43 @@ impl CitadelApp {
         let mut reapply = false;
         {
             let s = &mut self.profile.settings;
-            if ui.checkbox(&mut s.tamper_protection, "Tamper protection").changed() {
+            if ui.checkbox(&mut s.tamper_protection, crate::i18n::t("Tamper protection")).changed() {
                 changed = true;
             }
             hint(ui, p, "If something removes Citadel's filters, they are put back within 15 seconds.");
-            if ui.checkbox(&mut s.boottime, "Start-up protection").changed() {
+            if ui.checkbox(&mut s.boottime, crate::i18n::t("Start-up protection")).changed() {
                 changed = true;
                 reapply = true;
             }
             hint(ui, p, "Blocks the network while Windows starts, until Citadel's filters are loaded.");
-            if ui.checkbox(&mut s.stealth, "Port-scan protection").changed() {
+            if ui.checkbox(&mut s.stealth, crate::i18n::t("Port-scan protection")).changed() {
                 changed = true;
                 reapply = true;
             }
             hint(ui, p, "Closed ports stay silent, so scanners can't map this PC.");
-            if ui.checkbox(&mut s.hosts_protect, "Hosts-file protection").changed() {
+            if ui.checkbox(&mut s.hosts_protect, crate::i18n::t("Hosts-file protection")).changed() {
                 changed = true;
                 self.profile.hosts_hash = None;
             }
             hint(ui, p, "Warns you when something changes the hosts file, and can put the old one back.");
-            if ui.checkbox(&mut s.close_to_tray, "Closing the window keeps Citadel in the tray").changed() {
+            if ui.checkbox(&mut s.close_to_tray, crate::i18n::t("Closing the window keeps Citadel in the tray")).changed() {
                 changed = true;
             }
         }
         ui.add_space(10.0);
-        ui.label(RichText::new("Password lock").font(semibold(13.5)));
+        ui.label(RichText::new(crate::i18n::t("Password lock")).font(semibold(13.5)));
         hint(ui, p, "Asks for a password before filters, rules or settings can be changed.");
         let has = self.profile.settings.lock.is_some();
         egui::Grid::new("lock_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
             if has {
-                ui.label("Current password");
+                ui.label(crate::i18n::t("Current password"));
                 ui.add(egui::TextEdit::singleline(&mut self.fx.lock_old).password(true).desired_width(220.0));
                 ui.end_row();
             }
             ui.label(if has { "New password" } else { "Password" });
             ui.add(egui::TextEdit::singleline(&mut self.fx.lock_new).password(true).desired_width(220.0));
             ui.end_row();
-            ui.label("Confirm");
+            ui.label(crate::i18n::t("Confirm"));
             ui.add(egui::TextEdit::singleline(&mut self.fx.lock_new2).password(true).desired_width(220.0));
             ui.end_row();
         });
@@ -1816,7 +1816,7 @@ impl CitadelApp {
                 self.fx.lock_new.clear();
                 self.fx.lock_new2.clear();
             }
-            if has && ui.button("Remove password").clicked() {
+            if has && ui.button(crate::i18n::t("Remove password")).clicked() {
                 let ok = self.profile.settings.lock.as_deref().map(|s| crate::sys::check_lock(s, &self.fx.lock_old)).unwrap_or(false);
                 if ok {
                     self.profile.settings.lock = None;

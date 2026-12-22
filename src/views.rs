@@ -17,11 +17,11 @@ impl CitadelApp {
 
     pub(crate) fn apps_view(&mut self, ui: &mut Ui, p: &Pal) {
         self.toolbar(ui, |me, ui| {
-            if ui.button("➕  Add app").clicked() {
+            if ui.button(crate::i18n::t("➕  Add app")).clicked() {
                 me.add_app_dialog();
             }
             if ui
-                .button("Allow an open app…")
+                .button(crate::i18n::t("Allow an open app…"))
                 .on_hover_text("Pick the window of a running app to give it network access")
                 .clicked()
             {
@@ -32,15 +32,15 @@ impl CitadelApp {
                 && sel
                     .iter()
                     .all(|s| me.profile.find_app(s).map(|i| !me.profile.apps[i].undeletable).unwrap_or(false));
-            if ui.add_enabled(deletable, egui::Button::new("🗑  Delete")).clicked() {
+            if ui.add_enabled(deletable, egui::Button::new(crate::i18n::t("🗑  Delete"))).clicked() {
                 me.confirm = Some(Confirm::DeleteApps(sel.clone()));
             }
-            if ui.add_enabled(!sel.is_empty(), egui::Button::new("Block selected")).clicked() {
+            if ui.add_enabled(!sel.is_empty(), egui::Button::new(crate::i18n::t("Block selected"))).clicked() {
                 for s in &sel {
                     me.set_app(s, false);
                 }
             }
-            if ui.add_enabled(!sel.is_empty(), egui::Button::new("Allow selected")).clicked() {
+            if ui.add_enabled(!sel.is_empty(), egui::Button::new(crate::i18n::t("Allow selected"))).clicked() {
                 for s in &sel {
                     me.set_app(s, true);
                 }
@@ -261,21 +261,21 @@ impl CitadelApp {
                                 acts.push(Act::Toggle(path.clone(), !enabled));
                                 ui.close();
                             }
-                            if ui.button("Check access…").on_hover_text("Why can or can't this app connect?").clicked() {
+                            if ui.button(crate::i18n::t("Check access…")).on_hover_text("Why can or can't this app connect?").clicked() {
                                 acts.push(Act::CheckAccess(path.clone()));
                                 ui.close();
                             }
                             timer_menu(ui, &mut acts, &path, has_timer);
                             let mut lan = lan_only;
                             if ui
-                                .checkbox(&mut lan, "Local network only")
+                                .checkbox(&mut lan, crate::i18n::t("Local network only"))
                                 .on_hover_text("Allowed to this PC and your local network (printer, NAS…), never the internet")
                                 .clicked()
                             {
                                 acts.push(Act::LanOnly(path.clone(), lan));
                                 ui.close();
                             }
-                            if ui.button("Create rule…").clicked() {
+                            if ui.button(crate::i18n::t("Create rule…")).clicked() {
                                 acts.push(Act::NewRule(Some(path.clone()), String::new()));
                                 ui.close();
                             }
@@ -283,18 +283,18 @@ impl CitadelApp {
                                 ui.separator();
                                 if !is_pattern
                                     && ui
-                                        .button("Match any version (survives updates)")
+                                        .button(crate::i18n::t("Match any version (survives updates)"))
                                         .on_hover_text("Replaces version numbers in the path with *")
                                         .clicked()
                                 {
                                     acts.push(Act::Generalize(path.clone()));
                                     ui.close();
                                 }
-                                if ui.button("Edit path…").clicked() {
+                                if ui.button(crate::i18n::t("Edit path…")).clicked() {
                                     acts.push(Act::EditPath(path.clone()));
                                     ui.close();
                                 }
-                                if ui.button("Upload speed limit…").clicked() {
+                                if ui.button(crate::i18n::t("Upload speed limit…")).clicked() {
                                     acts.push(Act::UploadLimit(path.clone()));
                                     ui.close();
                                 }
@@ -304,16 +304,16 @@ impl CitadelApp {
                                 ui.close();
                             }
                             ui.separator();
-                            if ui.button("Open containing folder").clicked() {
+                            if ui.button(crate::i18n::t("Open containing folder")).clicked() {
                                 acts.push(Act::Open(path.clone()));
                                 ui.close();
                             }
-                            if ui.button("Copy path").clicked() {
+                            if ui.button(crate::i18n::t("Copy path")).clicked() {
                                 acts.push(Act::Copy(path.clone()));
                                 ui.close();
                             }
                             ui.separator();
-                            if ui.add_enabled(!undeletable, egui::Button::new("Delete")).clicked() {
+                            if ui.add_enabled(!undeletable, egui::Button::new(crate::i18n::t("Delete"))).clicked() {
                                 acts.push(Act::Delete(vec![path.clone()]));
                                 ui.close();
                             }
@@ -339,7 +339,7 @@ impl CitadelApp {
 
     pub(crate) fn services_view(&mut self, ui: &mut Ui, p: &Pal) {
         self.toolbar(ui, |me, ui| {
-            if ui.button("⟳  Refresh").clicked() {
+            if ui.button(crate::i18n::t("⟳  Refresh")).clicked() {
                 me.services = sys::list_services();
             }
         });
@@ -390,7 +390,7 @@ impl CitadelApp {
                             if s.running {
                                 theme::tag(ui, "Running", p.ok);
                             } else {
-                                ui.label(RichText::new("Stopped").color(p.muted));
+                                ui.label(RichText::new(crate::i18n::t("Stopped")).color(p.muted));
                             }
                         });
                         row.col(|ui| {
@@ -412,11 +412,11 @@ impl CitadelApp {
                                 .map(|i| self.profile.apps[i].timer_end.is_some())
                                 .unwrap_or(false);
                             timer_menu(ui, &mut acts, &s.name, has_timer);
-                            if ui.button("Create rule…").clicked() {
+                            if ui.button(crate::i18n::t("Create rule…")).clicked() {
                                 acts.push(Act::NewRule(Some(s.name.clone()), String::new()));
                                 ui.close();
                             }
-                            if ui.button("Copy name").clicked() {
+                            if ui.button(crate::i18n::t("Copy name")).clicked() {
                                 acts.push(Act::Copy(s.name.clone()));
                                 ui.close();
                             }
@@ -429,7 +429,7 @@ impl CitadelApp {
 
     pub(crate) fn uwp_view(&mut self, ui: &mut Ui, p: &Pal) {
         self.toolbar(ui, |me, ui| {
-            if ui.button("⟳  Refresh").clicked() {
+            if ui.button(crate::i18n::t("⟳  Refresh")).clicked() {
                 me.uwp = sys::list_uwp();
             }
         });
@@ -494,7 +494,7 @@ impl CitadelApp {
                                 .map(|i| self.profile.apps[i].timer_end.is_some())
                                 .unwrap_or(false);
                             timer_menu(ui, &mut acts, &u.sid, has_timer);
-                            if ui.button("Create rule…").clicked() {
+                            if ui.button(crate::i18n::t("Create rule…")).clicked() {
                                 acts.push(Act::NewRule(Some(u.sid.clone()), String::new()));
                                 ui.close();
                             }
@@ -512,17 +512,17 @@ impl CitadelApp {
         self.toolbar(ui, |me, ui| {
             if !system {
                 let sel: Vec<String> = me.selected.iter().cloned().collect();
-                if ui.add_enabled(!sel.is_empty(), egui::Button::new("🗑  Delete")).clicked() {
+                if ui.add_enabled(!sel.is_empty(), egui::Button::new(crate::i18n::t("🗑  Delete"))).clicked() {
                     me.confirm = Some(Confirm::DeleteRules(sel.clone()));
                 }
-                if ui.add_enabled(sel.len() == 1, egui::Button::new("✏  Edit")).clicked() {
+                if ui.add_enabled(sel.len() == 1, egui::Button::new(crate::i18n::t("✏  Edit"))).clicked() {
                     me.edit_rule(&sel[0], false);
                 }
-                if ui.button("➕  Add rule").clicked() {
+                if ui.button(crate::i18n::t("➕  Add rule")).clicked() {
                     me.new_rule_for(None, "");
                 }
             } else if me.profile.settings.internal_rules_disabled {
-                ui.label(RichText::new("System rules are turned off in Settings").color(warn));
+                ui.label(RichText::new(crate::i18n::t("System rules are turned off in Settings")).color(warn));
             }
         });
         let list: Vec<Rule> = if system {
@@ -629,7 +629,7 @@ impl CitadelApp {
                             }
                             if !system {
                                 ui.separator();
-                                if ui.button("Delete").clicked() {
+                                if ui.button(crate::i18n::t("Delete")).clicked() {
                                     acts.push(Act::DeleteRules(vec![r.name.clone()]));
                                     ui.close();
                                 }
@@ -730,11 +730,11 @@ impl CitadelApp {
     pub(crate) fn connections_view(&mut self, ui: &mut Ui, p: &Pal) {
         let muted = p.muted;
         self.toolbar(ui, |me, ui| {
-            if ui.button("⟳  Refresh").clicked() {
+            if ui.button(crate::i18n::t("⟳  Refresh")).clicked() {
                 me.refresh_connections();
             }
-            ui.label(RichText::new("Updates every 3 seconds").small().color(muted));
-            ui.checkbox(&mut me.fx.listen_only, "Open ports only")
+            ui.label(RichText::new(crate::i18n::t("Updates every 3 seconds")).small().color(muted));
+            ui.checkbox(&mut me.fx.listen_only, crate::i18n::t("Open ports only"))
                 .on_hover_text("Show only ports on this PC that are waiting for incoming connections");
         });
         // An open port: a TCP port listening, or a UDP port bound to this PC.
@@ -811,32 +811,32 @@ impl CitadelApp {
                         let real = path.contains('\\');
                         let summary = format!("{} {} {} {} {}", path, c.protocol, c.local, c.remote, c.state);
                         row.response().container_context_menu(|ui| {
-                            if ui.add_enabled(real, egui::Button::new("Allow network access")).clicked() {
+                            if ui.add_enabled(real, egui::Button::new(crate::i18n::t("Allow network access"))).clicked() {
                                 acts.push(Act::Toggle(path.clone(), true));
                                 ui.close();
                             }
-                            if ui.add_enabled(real, egui::Button::new("Block network access")).clicked() {
+                            if ui.add_enabled(real, egui::Button::new(crate::i18n::t("Block network access"))).clicked() {
                                 acts.push(Act::Toggle(path.clone(), false));
                                 ui.close();
                             }
                             if real {
-                                if ui.button("Check access…").clicked() {
+                                if ui.button(crate::i18n::t("Check access…")).clicked() {
                                     acts.push(Act::CheckAccess(path.clone()));
                                     ui.close();
                                 }
                                 let has_timer = entry.map(|i| self.profile.apps[i].timer_end.is_some()).unwrap_or(false);
                                 timer_menu(ui, &mut acts, &path, has_timer);
                             }
-                            if ui.add_enabled(real && entry.is_none(), egui::Button::new("Add to apps list")).clicked() {
+                            if ui.add_enabled(real && entry.is_none(), egui::Button::new(crate::i18n::t("Add to apps list"))).clicked() {
                                 acts.push(Act::AddApp(path.clone()));
                                 ui.close();
                             }
                             ui.separator();
-                            if ui.add_enabled(real, egui::Button::new("Open containing folder")).clicked() {
+                            if ui.add_enabled(real, egui::Button::new(crate::i18n::t("Open containing folder"))).clicked() {
                                 acts.push(Act::Open(path.clone()));
                                 ui.close();
                             }
-                            if ui.button("Copy").clicked() {
+                            if ui.button(crate::i18n::t("Copy")).clicked() {
                                 acts.push(Act::Copy(summary.clone()));
                                 ui.close();
                             }
@@ -851,7 +851,7 @@ impl CitadelApp {
 
     pub(crate) fn log_view(&mut self, ui: &mut Ui, p: &Pal) {
         self.toolbar(ui, |me, ui| {
-            if ui.button("Clear").clicked() {
+            if ui.button(crate::i18n::t("Clear")).clicked() {
                 if me.profile.settings.confirm_log_clear {
                     me.confirm = Some(Confirm::ClearLog);
                 } else {
@@ -880,18 +880,18 @@ impl CitadelApp {
                     me.say("There is no log file yet. Turn on \"Write to a file\" first.", false);
                 }
             }
-            if ui.checkbox(&mut me.profile.settings.log_enabled, "Write to a file").changed() {
+            if ui.checkbox(&mut me.profile.settings.log_enabled, crate::i18n::t("Write to a file")).changed() {
                 me.changed(false);
             }
             if ui
-                .checkbox(&mut me.profile.settings.log_allowed, "Show allowed connections")
+                .checkbox(&mut me.profile.settings.log_allowed, crate::i18n::t("Show allowed connections"))
                 .on_hover_text("Also list connections Windows let through (not this PC talking to itself)")
                 .changed()
             {
                 me.changed(false);
                 me.apply_log_allowed();
             }
-            ui.checkbox(&mut me.fx.only_citadel, "Only Citadel's blocks")
+            ui.checkbox(&mut me.fx.only_citadel, crate::i18n::t("Only Citadel's blocks"))
                 .on_hover_text("Hide packets blocked by Windows Firewall or other filters");
         });
         if self.monitor.is_none() {
@@ -974,11 +974,11 @@ impl CitadelApp {
                                 ui.close();
                             }
                             if real {
-                                if ui.button(RichText::new("Show in list").strong()).clicked() {
+                                if ui.button(RichText::new(crate::i18n::t("Show in list")).strong()).clicked() {
                                     acts.push(Act::ShowInList(path.clone()));
                                     ui.close();
                                 }
-                                if ui.button("Check access…").clicked() {
+                                if ui.button(crate::i18n::t("Check access…")).clicked() {
                                     acts.push(Act::CheckAccess(path.clone()));
                                     ui.close();
                                 }
@@ -990,7 +990,7 @@ impl CitadelApp {
                                 timer_menu(ui, &mut acts, &path, has_timer);
                                 ui.separator();
                             }
-                            if ui.button("Create rule for this address…").clicked() {
+                            if ui.button(crate::i18n::t("Create rule for this address…")).clicked() {
                                 let addr = remote
                                     .rsplit_once(':')
                                     .map(|x| x.0.trim_matches(['[', ']']).to_string())
@@ -998,7 +998,7 @@ impl CitadelApp {
                                 acts.push(Act::NewRule(if real { Some(path.clone()) } else { None }, addr));
                                 ui.close();
                             }
-                            if ui.button("Copy").clicked() {
+                            if ui.button(crate::i18n::t("Copy")).clicked() {
                                 acts.push(Act::Copy(format!("{path} {remote}")));
                                 ui.close();
                             }

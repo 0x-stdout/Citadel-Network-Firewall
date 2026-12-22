@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 — December 2026
+
+### Added
+- **Languages.** Settings → General → Language: Español, Français, Deutsch, Português (Brasil), Italiano, Türkçe, Nederlands, Polski, Bahasa Indonesia and Русский. The menus, tabs, buttons, column headings and Settings are translated; longer messages that aren't translated yet stay in English. The texts live in plain files (`assets/lang/<code>.txt`, one `English<TAB>translation` per line), so corrections and new languages are easy to contribute. The translations were written with AI assistance and haven't had a native-speaker review yet — please report mistakes on GitHub.
+
 ## 1.2.1 — December 2026
 
 ### Fixed
