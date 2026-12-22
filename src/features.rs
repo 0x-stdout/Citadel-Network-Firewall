@@ -101,6 +101,14 @@ pub struct Features {
     ip_pending: usize,
     /// What each "any version" path pattern matches on disk (refreshed every 5 s).
     pub pattern_cache: HashMap<String, (Instant, Vec<String>)>,
+    // update check
+    pub update_found: Option<crate::update::Release>,
+    pub update_dismissed: Option<String>,
+    /// Set by "Check now": ask GitHub right away and report the outcome.
+    pub update_now: bool,
+    pub update_manual: bool,
+    last_update: Option<Instant>,
+    update_rx: Option<mpsc::Receiver<Result<Option<crate::update::Release>, String>>>,
 }
 
 pub struct AccessReport {
@@ -239,6 +247,44 @@ impl CitadelApp {
                 let _ = tx.send(crate::wfp::installed().ok().map(|m| m.len()));
             });
             self.fx.tamper_rx = Some(rx);
+        }
+
+        // Update check: asks GitHub for the newest release at start-up and every 6 hours.
+        if let Some(rx) = &self.fx.update_rx {
+            if let Ok(res) = rx.try_recv() {
+                self.fx.update_rx = None;
+                let manual = std::mem::take(&mut self.fx.update_manual);
+                match res {
+                    Ok(Some(rel)) => {
+                        let is_new = self.fx.update_found.as_ref().map(|r| r.version != rel.version).unwrap_or(true);
+                        if is_new {
+                            self.say(format!("Citadel {} is available.", rel.version), false);
+                        }
+                        self.fx.update_found = Some(rel);
+                    }
+                    Ok(None) => {
+                        self.fx.update_found = None;
+                        if manual {
+                            self.say("You have the latest version of Citadel.", false);
+                        }
+                    }
+                    Err(e) => {
+                        if manual {
+                            self.say(format!("Couldn't check for updates: {e}"), true);
+                        }
+                    }
+                }
+            }
+        }
+        let want_update = self.fx.update_now || (self.profile.settings.check_updates && due(&self.fx.last_update, 6 * 3600));
+        if want_update && self.fx.update_rx.is_none() {
+            self.fx.update_now = false;
+            self.fx.last_update = Some(now);
+            let (tx, rx) = mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(crate::update::check());
+            });
+            self.fx.update_rx = Some(rx);
         }
 
         // App path patterns and website names: re-check what they point to every minute.
@@ -661,6 +707,41 @@ impl CitadelApp {
                         if ui.small_button("Lock now").clicked() {
                             self.fx.unlocked = false;
                         }
+                    }
+                });
+            });
+    }
+
+    /// A bar under the menu when a newer version is on GitHub.
+    pub(crate) fn update_banner(&mut self, ui: &mut Ui, p: &Pal) {
+        let Some(rel) = self.fx.update_found.clone() else { return };
+        if self.fx.update_dismissed.as_deref() == Some(rel.version.as_str()) {
+            return;
+        }
+        egui::Panel::top("update_banner")
+            .frame(
+                egui::Frame::new()
+                    .fill(p.accent.gamma_multiply(0.14))
+                    .inner_margin(egui::Margin::symmetric(16, 6)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(format!(
+                            "Citadel {} is available (you have {}).",
+                            rel.version,
+                            env!("CARGO_PKG_VERSION")
+                        ))
+                        .color(p.text),
+                    );
+                    if ui.button("Download").clicked() {
+                        crate::sys::open_file(rel.installer.as_deref().unwrap_or(&rel.page));
+                    }
+                    if ui.small_button("What's new").clicked() {
+                        crate::sys::open_file(&rel.page);
+                    }
+                    if ui.small_button("Later").clicked() {
+                        self.fx.update_dismissed = Some(rel.version.clone());
                     }
                 });
             });

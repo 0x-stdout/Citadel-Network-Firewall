@@ -196,7 +196,7 @@ pub fn restore_hosts(text: &str) -> std::io::Result<()> {
 
 /// Downloads a text file with Windows' own HTTP stack (WinHTTP), inside Citadel itself —
 /// Citadel is always allowed, so its own filters never block its list updates.
-fn download_text(url: &str) -> Result<String, String> {
+pub(crate) fn download_text(url: &str) -> Result<String, String> {
     use windows_sys::Win32::Networking::WinHttp::*;
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err("the address must start with https://".into());

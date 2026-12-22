@@ -9,6 +9,7 @@ mod extras;
 mod features;
 mod model;
 mod tray;
+mod update;
 mod plan;
 mod sys;
 mod theme;
@@ -27,7 +28,7 @@ fn main() -> eframe::Result<()> {
         .position(|a| a == "--screenshot")
         .and_then(|i| args.get(i + 1).cloned());
 
-    // Command line like the original: -install / -uninstall (needs administrator rights).
+    // Command line: -install / -uninstall (needs administrator rights).
     if shot_path.is_none() {
         if args.iter().any(|a| a.eq_ignore_ascii_case("-uninstall")) {
             let _ = wfp::uninstall();

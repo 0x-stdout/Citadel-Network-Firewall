@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2 — December 2026
+
+### Added
+- **Windows installer.** Releases are now a single `Citadel-Setup.exe` (Start menu entry, optional desktop shortcut, uninstaller). Installing a newer one upgrades in place. Uninstalling removes Citadel's filters so the PC is not left blocked. The zip download is gone.
+- **Update check.** Citadel asks GitHub for the newest release at start-up and every few hours, and shows a bar with **Download**, **What's new** and **Later** when a newer version exists. Turn it off in Settings → General → Updates, or press **Check now**. Nothing is downloaded or installed by Citadel itself.
+- **About links.** The About box links to the project on GitHub, the user guide, what's new, all releases and the issue tracker.
+
+### Changed
+- The About box now says timers run from 5 minutes to 24 hours and mentions the update check.
+- Removed leftover internal notes from source comments.
+
 ## 1.1.1 — December 2026
 
 ### Changed

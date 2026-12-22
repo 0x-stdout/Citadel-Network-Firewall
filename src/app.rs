@@ -754,7 +754,7 @@ fn write_log_line(e: &wfp::DropEvent, filter: &str, limit_kb: u32, encrypt: bool
     if let Some(d) = path.parent() {
         let _ = std::fs::create_dir_all(d);
     }
-    // The log is cleared when it reaches its size limit (0x1400448d7).
+    // The log is cleared when it reaches its size limit.
     if limit_kb > 0 {
         if let Ok(m) = std::fs::metadata(&path) {
             if m.len() >= limit_kb as u64 * 1024 {
@@ -928,6 +928,7 @@ impl eframe::App for CitadelApp {
         self.menu_bar(ui, &p);
         self.header(ui, &p);
         self.lock_banner(ui, &p);
+        self.update_banner(ui, &p);
         self.tab_bar(ui, &p);
         self.status_bar(ui, &p);
         let locked = self.locked();

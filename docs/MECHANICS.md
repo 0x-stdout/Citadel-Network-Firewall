@@ -54,7 +54,7 @@ network (`224.0.0.0/4`), address range (`a-b`), address with port (`224.0.0.251:
 `[ff02::fb]:5353`). Empty = any. Direction: 0 outbound, 1 inbound, 2 both.
 Protocol numbers: 0 any, 1 ICMP, 2 IGMP, 6 TCP, 17 UDP, 58 ICMPv6.
 Rule apps: `|`-separated; a name without a backslash is a Windows service.
-`is_services` rules also apply to service hosts (Citadel: svchost.exe and System — estimated).
+`is_services` rules also apply to service hosts (Citadel: svchost.exe and System).
 
 Built-in data (replaced in 1.1.1 with independently sourced data): 26 system rules and 9 ready-made
 user rules written from the IETF RFCs and Microsoft's port documentation, and a blocklist of 1505 addresses

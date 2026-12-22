@@ -1,7 +1,8 @@
 name: Build and release
 
 # Every push to main is built and tested. When Cargo.toml holds a version that has not been
-# released yet, the Windows package is published as the GitHub release v<version>.
+# released yet, the Windows installer (Citadel-Setup.exe) is published as the GitHub release
+# v<version>. Installed copies of Citadel see that release and tell the user an update exists.
 # To ship: bump `version` in Cargo.toml, add a section to CHANGELOG.md, push to main.
 # Docs-only pushes (markdown, docs/) do not trigger a run. Add [skip ci] to skip any push.
 on:
@@ -56,19 +57,23 @@ jobs:
       - name: Release build
         run: cargo build --release --locked
 
-      - name: Package
+      - name: Install Inno Setup
+        shell: bash
+        run: |
+          for i in 1 2 3 4; do
+            choco install innosetup -y --no-progress && break
+            echo "choco failed (attempt $i), retrying..."; sleep 15
+          done
+          test -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+
+      - name: Build installer
         id: pkg
         shell: bash
         run: |
-          NAME="Citadel-${{ steps.ver.outputs.version }}-win-x64"
-          mkdir -p "dist/$NAME/docs"
-          cp target/release/citadel.exe "dist/$NAME/"
-          cp README.md CHANGELOG.md SECURITY.md THIRD_PARTY_NOTICES.md LICENSE "dist/$NAME/"
-          cp -r docs/. "dist/$NAME/docs/"
-          (cd "dist/$NAME" && sha256sum citadel.exe > SHA256SUMS.txt)
-          powershell -NoProfile -Command "Compress-Archive -Path 'dist/$NAME' -DestinationPath 'dist/$NAME.zip' -Force"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "exe_sha=$(cut -d' ' -f1 "dist/$NAME/SHA256SUMS.txt")" >> "$GITHUB_OUTPUT"
+          VERSION="${{ steps.ver.outputs.version }}"
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "//DAppVersion=$VERSION" installer/setup.iss
+          test -s dist/Citadel-Setup.exe
+          echo "exe_sha=$(sha256sum dist/Citadel-Setup.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           ls -l dist
 
       - name: Release notes
@@ -83,16 +88,16 @@ jobs:
           [ -s notes.md ] || echo "Citadel $V" > notes.md
           {
             echo
-            echo "**Requirements:** Windows 10/11 64-bit. Run as administrator to change filters."
+            echo "**Install:** download \`Citadel-Setup.exe\` and run it. Installing over an older version upgrades it. Windows 10/11 64-bit."
             echo
-            echo "**SmartScreen:** Windows may warn because the program is not code-signed. Check the SHA-256 of \`citadel.exe\` in \`SHA256SUMS.txt\` (\`${{ steps.pkg.outputs.exe_sha }}\`)."
+            echo "**SmartScreen:** Windows may warn because the program is not code-signed. SHA-256 of \`Citadel-Setup.exe\`: \`${{ steps.pkg.outputs.exe_sha }}\`."
           } >> notes.md
           cat notes.md
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.pkg.outputs.name }}
-          path: dist/${{ steps.pkg.outputs.name }}.zip
+          name: Citadel-Setup
+          path: dist/Citadel-Setup.exe
 
       - name: Publish release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -101,7 +106,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.ver.outputs.version }}"
-          ZIP="dist/${{ steps.pkg.outputs.name }}.zip"
+          ZIP="dist/Citadel-Setup.exe"
           if gh release view "$TAG" >/dev/null 2>&1; then
             if [ "${{ inputs.republish }}" = "true" ]; then
               gh release upload "$TAG" "$ZIP" --clobber
