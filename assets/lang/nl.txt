@@ -192,3 +192,28 @@ Upload	Upload
 Filter	Filter
 Access	Toegang
 Language	Taal
+Applying filters…	Filters worden toegepast…
+Applying filters	Filters worden toegepast
+Filters are enabled	Filters zijn ingeschakeld
+Filters are disabled	Filters zijn uitgeschakeld
+Administrator	Beheerder
+rules on	regels aan
+apps allowed	apps toegestaan
+Filters are enabled.	De filters zijn ingeschakeld.
+Filters are enabled until reboot.	De filters zijn ingeschakeld tot de herstart.
+Filters are disabled!	De filters zijn uitgeschakeld!
+Unknown apps blocked, both directions	Onbekende apps geblokkeerd, in beide richtingen
+Unknown apps blocked, outbound	Onbekende apps geblokkeerd, uitgaand
+Inbound blocked only	Alleen inkomend geblokkeerd
+Rules only	Alleen regels
+Watching for blocked packets	Geblokkeerde pakketten worden bewaakt
+Search	Zoeken
+Filter apps	Apps filteren
+Apps with internet access	Apps met internettoegang
+Apps with timer	Apps met timer
+Apps with user rules	Apps met eigen regels
+Apps without internet access	Apps zonder internettoegang
+Normal	Normaal
+Block everything	Alles blokkeren
+Allow all outgoing	Alles uitgaand toestaan
+Learning	Leren

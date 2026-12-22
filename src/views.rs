@@ -126,7 +126,7 @@ impl CitadelApp {
                                 let n = counts[g as usize];
                                 row.col(|_| {});
                                 row.col(|ui| {
-                                    ui.label(RichText::new(label).font(semibold(12.5)).color(c));
+                                    ui.label(RichText::new(crate::i18n::t(label)).font(semibold(12.5)).color(c));
                                     theme::tag(ui, &format!("{n}/{total}"), c);
                                 });
                                 for _ in 0..4 {

@@ -1222,7 +1222,7 @@ impl CitadelApp {
                     } else {
                         ("Filters are disabled", p.bad)
                     };
-                    theme::pill(ui, text, color);
+                    theme::pill(ui, &crate::i18n::t(text), color);
                     if !self.filters_known {
                         ui.label(RichText::new(crate::i18n::t("(last known)")).small().color(p.muted))
                             .on_hover_text("Windows reports the real state only to administrators.");
@@ -1250,7 +1250,7 @@ impl CitadelApp {
                         }
                         ui.add_space(6.0);
                         if self.elevated {
-                            theme::tag(ui, "Administrator", p.ok);
+                            theme::tag(ui, &crate::i18n::t("Administrator"), p.ok);
                         } else {
                             let r = ui.add(
                                 egui::Button::new(RichText::new(crate::i18n::t("Run as administrator")).color(p.warn))
@@ -1397,7 +1397,7 @@ impl CitadelApp {
                     };
                     let (r, _) = ui.allocate_exact_size(Vec2::splat(10.0), Sense::hover());
                     ui.painter().circle_filled(r.center(), 4.0, dot);
-                    ui.label(RichText::new(text).small());
+                    ui.label(RichText::new(crate::i18n::t(text)).small());
                     ui.separator();
                     let s = &self.profile.settings;
                     let mode = match (s.block_outbound, s.block_inbound) {
@@ -1406,10 +1406,10 @@ impl CitadelApp {
                         (false, true) => "Inbound blocked only",
                         (false, false) => "Rules only",
                     };
-                    ui.label(RichText::new(mode).small().color(p.muted));
+                    ui.label(RichText::new(crate::i18n::t(mode)).small().color(p.muted));
                     ui.separator();
                     let monitor = if self.monitor.is_some() {
-                        "Watching for blocked packets".to_string()
+                        crate::i18n::t("Watching for blocked packets")
                     } else {
                         format!("Packet watch off: {}", self.monitor_error.clone().unwrap_or_default())
                     };
@@ -1454,7 +1454,7 @@ impl CitadelApp {
             if self.profile.settings.show_search_bar {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.search)
-                        .hint_text("Search")
+                        .hint_text(crate::i18n::t("Search"))
                         .desired_width(260.0)
                         .margin(egui::Margin::symmetric(8, 5)),
                 );
@@ -1575,7 +1575,7 @@ impl CitadelApp {
 }
 
 pub(crate) fn stat(ui: &mut Ui, p: &Pal, label: &str, n: usize) {
-    ui.label(RichText::new(label).small().color(p.muted));
+    ui.label(RichText::new(crate::i18n::t(label)).small().color(p.muted));
     ui.label(RichText::new(n.to_string()).font(semibold(15.0)));
     ui.add_space(8.0);
 }

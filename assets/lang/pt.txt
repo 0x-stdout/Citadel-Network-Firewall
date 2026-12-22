@@ -192,3 +192,28 @@ Upload	Envio
 Filter	Filtro
 Access	Acesso
 Language	Idioma
+Applying filters…	Aplicando filtros…
+Applying filters	Aplicando filtros
+Filters are enabled	Filtros ativados
+Filters are disabled	Filtros desativados
+Administrator	Administrador
+rules on	regras ativas
+apps allowed	apps permitidos
+Filters are enabled.	Os filtros estão ativados.
+Filters are enabled until reboot.	Os filtros estão ativados até reiniciar.
+Filters are disabled!	Os filtros estão desativados!
+Unknown apps blocked, both directions	Apps desconhecidos bloqueados, nos dois sentidos
+Unknown apps blocked, outbound	Apps desconhecidos bloqueados, saída
+Inbound blocked only	Somente entrada bloqueada
+Rules only	Somente regras
+Watching for blocked packets	Monitorando pacotes bloqueados
+Search	Pesquisar
+Filter apps	Filtrar apps
+Apps with internet access	Apps com acesso à internet
+Apps with timer	Apps com temporizador
+Apps with user rules	Apps com regras próprias
+Apps without internet access	Apps sem acesso à internet
+Normal	Normal
+Block everything	Bloquear tudo
+Allow all outgoing	Permitir toda a saída
+Learning	Aprendizado

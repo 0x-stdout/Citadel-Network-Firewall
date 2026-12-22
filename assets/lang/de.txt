@@ -192,3 +192,28 @@ Upload	Upload
 Filter	Filter
 Access	Zugriff
 Language	Sprache
+Applying filters…	Filter werden angewendet…
+Applying filters	Filter werden angewendet
+Filters are enabled	Filter sind aktiv
+Filters are disabled	Filter sind aus
+Administrator	Administrator
+rules on	Regeln aktiv
+apps allowed	Apps erlaubt
+Filters are enabled.	Die Filter sind aktiv.
+Filters are enabled until reboot.	Die Filter sind bis zum Neustart aktiv.
+Filters are disabled!	Die Filter sind aus!
+Unknown apps blocked, both directions	Unbekannte Apps blockiert, in beide Richtungen
+Unknown apps blocked, outbound	Unbekannte Apps blockiert, ausgehend
+Inbound blocked only	Nur eingehend blockiert
+Rules only	Nur Regeln
+Watching for blocked packets	Überwacht blockierte Pakete
+Search	Suchen
+Filter apps	Apps filtern
+Apps with internet access	Apps mit Internetzugriff
+Apps with timer	Apps mit Timer
+Apps with user rules	Apps mit eigenen Regeln
+Apps without internet access	Apps ohne Internetzugriff
+Normal	Normal
+Block everything	Alles blockieren
+Allow all outgoing	Alles Ausgehende erlauben
+Learning	Lernen

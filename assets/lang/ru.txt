@@ -192,3 +192,28 @@ Upload	Отправка
 Filter	Фильтр
 Access	Доступ
 Language	Язык
+Applying filters…	Применение фильтров…
+Applying filters	Применение фильтров
+Filters are enabled	Фильтры включены
+Filters are disabled	Фильтры отключены
+Administrator	Администратор
+rules on	правил включено
+apps allowed	приложений разрешено
+Filters are enabled.	Фильтры включены.
+Filters are enabled until reboot.	Фильтры включены до перезагрузки.
+Filters are disabled!	Фильтры отключены!
+Unknown apps blocked, both directions	Неизвестные приложения заблокированы в обе стороны
+Unknown apps blocked, outbound	Неизвестные приложения заблокированы, исходящие
+Inbound blocked only	Заблокирован только входящий
+Rules only	Только правила
+Watching for blocked packets	Отслеживание заблокированных пакетов
+Search	Поиск
+Filter apps	Фильтр приложений
+Apps with internet access	Приложения с доступом в интернет
+Apps with timer	Приложения с таймером
+Apps with user rules	Приложения с правилами пользователя
+Apps without internet access	Приложения без доступа в интернет
+Normal	Обычный
+Block everything	Блокировать всё
+Allow all outgoing	Разрешить всё исходящее
+Learning	Обучение

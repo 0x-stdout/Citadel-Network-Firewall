@@ -665,7 +665,7 @@ impl CitadelApp {
             let left = self.profile.settings.learning_until.map(|t| t - model::now()).unwrap_or(0).max(0);
             format!("Learning · {}:{:02} left", left / 60, left % 60)
         } else {
-            MODE_NAMES[m as usize].to_string()
+            crate::i18n::t(MODE_NAMES[m as usize])
         };
         egui::ComboBox::from_id_salt("quick_mode")
             .selected_text(RichText::new(label).color(color).strong())
@@ -678,7 +678,7 @@ impl CitadelApp {
                         2 => "Every app may connect out; blocklists still apply.",
                         _ => "For 30 minutes every app that connects is allowed and remembered.",
                     };
-                    ui.selectable_value(&mut pick, i as u8, *n).on_hover_text(tip);
+                    ui.selectable_value(&mut pick, i as u8, crate::i18n::t(n)).on_hover_text(tip);
                 }
             })
             .response

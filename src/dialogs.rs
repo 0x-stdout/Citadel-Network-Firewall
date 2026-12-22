@@ -234,7 +234,7 @@ impl CitadelApp {
                 });
                 ui.add(
                     egui::TextEdit::singleline(&mut ed.app_search)
-                        .hint_text("Filter apps")
+                        .hint_text(crate::i18n::t("Filter apps"))
                         .desired_width(f32::INFINITY),
                 );
                 egui::ScrollArea::vertical().max_height(180.0).auto_shrink([false, true]).show(ui, |ui| {

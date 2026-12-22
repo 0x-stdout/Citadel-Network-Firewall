@@ -192,3 +192,28 @@ Upload	Wysyłanie
 Filter	Filtr
 Access	Dostęp
 Language	Język
+Applying filters…	Stosowanie filtrów…
+Applying filters	Stosowanie filtrów
+Filters are enabled	Filtry są włączone
+Filters are disabled	Filtry są wyłączone
+Administrator	Administrator
+rules on	reguł włączonych
+apps allowed	dozwolonych aplikacji
+Filters are enabled.	Filtry są włączone.
+Filters are enabled until reboot.	Filtry są włączone do ponownego uruchomienia.
+Filters are disabled!	Filtry są wyłączone!
+Unknown apps blocked, both directions	Nieznane aplikacje zablokowane w obu kierunkach
+Unknown apps blocked, outbound	Nieznane aplikacje zablokowane, wychodzące
+Inbound blocked only	Zablokowany tylko ruch przychodzący
+Rules only	Tylko reguły
+Watching for blocked packets	Monitorowanie zablokowanych pakietów
+Search	Szukaj
+Filter apps	Filtruj aplikacje
+Apps with internet access	Aplikacje z dostępem do internetu
+Apps with timer	Aplikacje z licznikiem
+Apps with user rules	Aplikacje z własnymi regułami
+Apps without internet access	Aplikacje bez dostępu do internetu
+Normal	Normalny
+Block everything	Blokuj wszystko
+Allow all outgoing	Zezwól na cały ruch wychodzący
+Learning	Uczenie

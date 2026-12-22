@@ -192,3 +192,28 @@ Upload	Yükleme
 Filter	Filtre
 Access	Erişim
 Language	Dil
+Applying filters…	Filtreler uygulanıyor…
+Applying filters	Filtreler uygulanıyor
+Filters are enabled	Filtreler etkin
+Filters are disabled	Filtreler devre dışı
+Administrator	Yönetici
+rules on	kural açık
+apps allowed	uygulama izinli
+Filters are enabled.	Filtreler etkin.
+Filters are enabled until reboot.	Filtreler yeniden başlatmaya kadar etkin.
+Filters are disabled!	Filtreler devre dışı!
+Unknown apps blocked, both directions	Bilinmeyen uygulamalar engellendi, iki yönde
+Unknown apps blocked, outbound	Bilinmeyen uygulamalar engellendi, giden
+Inbound blocked only	Yalnızca gelen engelli
+Rules only	Yalnızca kurallar
+Watching for blocked packets	Engellenen paketler izleniyor
+Search	Ara
+Filter apps	Uygulamaları filtrele
+Apps with internet access	İnternet erişimi olan uygulamalar
+Apps with timer	Zamanlayıcılı uygulamalar
+Apps with user rules	Kullanıcı kurallı uygulamalar
+Apps without internet access	İnternet erişimi olmayan uygulamalar
+Normal	Normal
+Block everything	Her şeyi engelle
+Allow all outgoing	Tüm giden trafiğe izin ver
+Learning	Öğrenme

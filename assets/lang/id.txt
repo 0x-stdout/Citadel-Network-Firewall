@@ -192,3 +192,28 @@ Upload	Unggah
 Filter	Filter
 Access	Akses
 Language	Bahasa
+Applying filters…	Menerapkan filter…
+Applying filters	Menerapkan filter
+Filters are enabled	Filter aktif
+Filters are disabled	Filter nonaktif
+Administrator	Administrator
+rules on	aturan aktif
+apps allowed	aplikasi diizinkan
+Filters are enabled.	Filter aktif.
+Filters are enabled until reboot.	Filter aktif sampai restart.
+Filters are disabled!	Filter nonaktif!
+Unknown apps blocked, both directions	Aplikasi tak dikenal diblokir, dua arah
+Unknown apps blocked, outbound	Aplikasi tak dikenal diblokir, keluar
+Inbound blocked only	Hanya masuk yang diblokir
+Rules only	Hanya aturan
+Watching for blocked packets	Memantau paket yang diblokir
+Search	Cari
+Filter apps	Filter aplikasi
+Apps with internet access	Aplikasi dengan akses internet
+Apps with timer	Aplikasi dengan timer
+Apps with user rules	Aplikasi dengan aturan pengguna
+Apps without internet access	Aplikasi tanpa akses internet
+Normal	Normal
+Block everything	Blokir semua
+Allow all outgoing	Izinkan semua keluar
+Learning	Pembelajaran
