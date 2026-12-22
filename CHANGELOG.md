@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.6 — December 2026
+
+### Changed
+- **Starts as administrator.** The installed Citadel (Start menu, desktop shortcut and the "Start Citadel" option after install) now always asks Windows for administrator rights, so the packet log, traffic and filter changes work without clicking "Run as administrator" each time.
+
 ## 1.1.5 — December 2026
 
 ### Fixed

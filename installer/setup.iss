@@ -55,8 +55,13 @@ Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs 
 Name: "{autoprograms}\Citadel"; Filename: "{app}\citadel.exe"
 Name: "{autodesktop}\Citadel"; Filename: "{app}\citadel.exe"; Tasks: desktopicon
 
+[Registry]
+; Always start Citadel "as administrator" (Windows asks once per start). Without administrator rights
+; it cannot change filters, watch packets or measure traffic. Removed again on uninstall.
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: string; ValueName: "{app}\citadel.exe"; ValueData: "~ RUNASADMIN"; Flags: uninsdeletevalue
+
 [Run]
-Filename: "{app}\citadel.exe"; Description: "Start Citadel"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\citadel.exe"; Description: "Start Citadel"; Flags: nowait postinstall skipifsilent shellexec
 
 [UninstallRun]
 ; Citadel's filters are permanent (they outlive the program). Remove them, or this PC would stay blocked.
