@@ -33,8 +33,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 ; Citadel changes Windows filters, which needs administrator rights, so it installs for all users.
 PrivilegesRequired=admin
-; An upgrade closes a running Citadel first. Its filters stay in place while it is closed.
-CloseApplications=yes
+; A running Citadel is stopped by the [Code] section below (Citadel hides in the tray when its
+; window is closed, so Windows' own "close applications" step can't end it). Its filters stay in
+; place while it is stopped.
+CloseApplications=no
 RestartApplications=no
 
 [Tasks]
@@ -59,3 +61,24 @@ Filename: "{app}\citadel.exe"; Description: "Start Citadel"; Flags: nowait posti
 [UninstallRun]
 ; Citadel's filters are permanent (they outlive the program). Remove them, or this PC would stay blocked.
 Filename: "{app}\citadel.exe"; Parameters: "-uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFilters"
+
+[Code]
+procedure StopCitadel();
+var
+  rc: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM citadel.exe', '', SW_HIDE, ewWaitUntilTerminated, rc);
+  Sleep(800);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopCitadel();
+  Result := '';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopCitadel();
+  Result := True;
+end;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.5 — December 2026
+
+### Fixed
+- **Installer** no longer stops with "unable to close all applications" when Citadel is running (it hides in the tray). The installer now stops Citadel itself before upgrading or uninstalling. Citadel's filters stay active while it is stopped.
+
 ## 1.1.4 — December 2026
 
 ### Fixed
