@@ -767,6 +767,32 @@ pub const IP_LIST_PRESETS: [(&str, &str, &str); 6] = [
     ("IPsum level 3", "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/3.txt", "Seen in 3+ threat lists (~20 000)"),
 ];
 
+/// Countries that can be blocked as a whole: (ISO code, name). Each one is an online list of
+/// that country's IPv4 ranges (ipdeny.com), downloaded and refreshed like any other list.
+pub const COUNTRIES: [(&str, &str); 40] = [
+    ("ar", "Argentina"), ("au", "Australia"), ("bd", "Bangladesh"), ("by", "Belarus"), ("br", "Brazil"),
+    ("bg", "Bulgaria"), ("ca", "Canada"), ("cn", "China"), ("co", "Colombia"), ("eg", "Egypt"),
+    ("fr", "France"), ("de", "Germany"), ("hk", "Hong Kong"), ("in", "India"), ("id", "Indonesia"),
+    ("ir", "Iran"), ("iq", "Iraq"), ("il", "Israel"), ("it", "Italy"), ("jp", "Japan"),
+    ("kz", "Kazakhstan"), ("mx", "Mexico"), ("nl", "Netherlands"), ("ng", "Nigeria"), ("kp", "North Korea"),
+    ("pk", "Pakistan"), ("ph", "Philippines"), ("pl", "Poland"), ("ro", "Romania"), ("ru", "Russia"),
+    ("sa", "Saudi Arabia"), ("sg", "Singapore"), ("kr", "South Korea"), ("es", "Spain"), ("tr", "Turkey"),
+    ("ua", "Ukraine"), ("ae", "United Arab Emirates"), ("gb", "United Kingdom"), ("us", "United States"), ("vn", "Vietnam"),
+];
+
+const COUNTRY_URL: &str = "https://www.ipdeny.com/ipblocks/data/aggregated/";
+
+/// The list address for one country.
+pub fn country_url(code: &str) -> String {
+    format!("{COUNTRY_URL}{code}-aggregated.zone")
+}
+
+/// The country name when `url` is one of the country lists.
+pub fn country_of_url(url: &str) -> Option<&'static str> {
+    let code = url.strip_prefix(COUNTRY_URL)?.strip_suffix("-aggregated.zone")?;
+    COUNTRIES.iter().find(|c| c.0 == code).map(|c| c.1)
+}
+
 /// Ready-made lists of bad websites (blocked through the hosts file).
 pub const DOMAIN_LIST_PRESETS: [(&str, &str, &str); 3] = [
     ("Phishing sites (malware-filter)", "https://malware-filter.gitlab.io/malware-filter/phishing-filter-hosts.txt", "Fake login and scam pages (~15 000 sites)"),
@@ -1325,6 +1351,16 @@ mod tests {
         let last = tampered.len() - 1;
         tampered[last] ^= 1;
         assert!(crate::sys::open_with_password(&tampered, "correct horse").is_none());
+    }
+
+    #[test]
+    fn country_lists() {
+        for (code, name) in COUNTRIES.iter() {
+            assert_eq!(country_of_url(&country_url(code)), Some(*name));
+        }
+        assert_eq!(country_of_url("https://example.com/x.txt"), None);
+        let l = parse_online_list("1.0.1.0/24\n10.0.0.0/8\n");
+        assert_eq!(l.len(), 1);
     }
 
     #[test]

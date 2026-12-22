@@ -75,7 +75,6 @@
 | Wildcard website rules (`*.example.com`) and secure DNS | Fort, Portmaster | Large — needs a local DNS resolver |
 | Download speed limits, per-app proxy | Fort | Large — needs a driver or proxy |
 | ARM64 build | Fort | Small — Rust supports `aarch64-pc-windows-msvc` |
-| Rules by country | Portmaster | Medium — needs a GeoIP list |
 
 ## Summary
 

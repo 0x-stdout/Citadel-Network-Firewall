@@ -1656,7 +1656,11 @@ impl CitadelApp {
             );
             ui.add_space(4.0);
             for (i, u) in urls.iter().enumerate() {
-                let name = presets.iter().find(|x| x.1 == u).map(|x| x.0.to_string());
+                let name = presets
+                    .iter()
+                    .find(|x| x.1 == u)
+                    .map(|x| x.0.to_string())
+                    .or_else(|| model::country_of_url(u).map(|n| format!("🌍 {n}")));
                 ui.horizontal(|ui| {
                     match &name {
                         Some(n) => {
@@ -1698,6 +1702,30 @@ impl CitadelApp {
                             ui.separator();
                         }
                     });
+                if !websites {
+                    egui::ComboBox::from_id_salt("country_ips")
+                        .selected_text("🌍 Block a country")
+                        .width(170.0)
+                        .show_ui(ui, |ui| {
+                            ui.label(
+                                RichText::new("Blocks every address of the country for all apps (a list from ipdeny.com is downloaded). Don't pick the country you live in.")
+                                    .small()
+                                    .color(p.muted),
+                            );
+                            ui.separator();
+                            let mut list: Vec<_> = model::COUNTRIES.iter().collect();
+                            list.sort_by_key(|c| c.1);
+                            for (code, name) in list {
+                                let url = model::country_url(code);
+                                let have = urls.iter().any(|u| *u == url);
+                                let r = ui.add_enabled(!have, egui::Button::new(format!("{}{name}", if have { "✔ " } else { "" })).frame(false));
+                                if r.clicked() {
+                                    add = Some(url);
+                                    ui.close();
+                                }
+                            }
+                        });
+                }
                 let input = if websites { &mut self.fx.domain_url_input } else { &mut self.fx.url_input };
                 ui.add(egui::TextEdit::singleline(input).hint_text("or paste a list address (https://…)").desired_width(300.0));
                 if ui.button(crate::i18n::t("Add")).clicked() {

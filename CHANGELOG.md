@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 — December 2026
+
+- Block whole countries: Settings → Blocklists → Bad IP addresses → "🌍 Block a country". Each country adds a list of its IPv4 address ranges (from ipdeny.com), downloaded and refreshed daily like the other lists, and blocked for all apps while filters are enabled. Remove a country with ✕.
+- Private and local network ranges are still never blocked.
+
 ## 1.3.3 — December 2026
 
 - The Enable/Disable filters button is translated.
