@@ -11,6 +11,7 @@ mod model;
 mod tray;
 mod update;
 mod plan;
+mod sig;
 mod sys;
 mod theme;
 mod views;

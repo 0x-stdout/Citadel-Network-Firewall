@@ -847,6 +847,8 @@ pub struct Settings {
     pub check_updates: bool,
     /// Newest version the "update available" popup has already been shown for.
     pub update_notified: String,
+    /// Check programs' digital signatures and warn about unsigned or disguised ones.
+    pub check_signatures: bool,
 }
 
 pub const MODE_NAMES: [&str; 4] = ["Normal", "Block everything", "Allow all outgoing", "Learning"];
@@ -894,6 +896,7 @@ impl Default for Settings {
             close_to_tray: true,
             check_updates: true,
             update_notified: String::new(),
+            check_signatures: true,
         }
     }
 }

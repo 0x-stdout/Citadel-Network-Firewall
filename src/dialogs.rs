@@ -427,6 +427,14 @@ impl CitadelApp {
                                         });
                                 });
                                 ui.add_space(8.0);
+                                ui.label(RichText::new("Program signatures").font(semibold(13.5)));
+                                changed |= ui.checkbox(&mut s.check_signatures, "Warn about unsigned or disguised programs").changed();
+                                hint(
+                                    ui,
+                                    p,
+                                    "Windows checks each allowed program's digital signature on this PC (nothing is sent anywhere). A ⚠ appears next to programs that are unsigned, have a broken signature, or are named like a core Windows file but sit somewhere else.",
+                                );
+                                ui.add_space(8.0);
                                 ui.label(RichText::new("Updates").font(semibold(13.5)));
                                 changed |= ui.checkbox(&mut s.check_updates, "Check for a new version of Citadel").changed();
                                 hint(

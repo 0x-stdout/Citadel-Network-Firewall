@@ -835,6 +835,17 @@ impl CitadelApp {
             lines.push((false, "Run as administrator to see what Windows enforces.".into()));
         }
 
+        // Digital signature.
+        if s.check_signatures && model::app_kind(path) == model::AppKind::File && std::path::Path::new(path).is_file() {
+            let t = crate::sig::check_now(path);
+            match (&t, crate::sig::impostor(path, &t)) {
+                (_, Some(w)) => lines.push((false, w)),
+                (crate::sig::Trust::Signed(who), None) => lines.push((true, format!("Digitally signed by {who}."))),
+                (crate::sig::Trust::Unsigned, None) => lines.push((false, "Not digitally signed — Windows can't tell who made it.".into())),
+                (crate::sig::Trust::Invalid(why), None) => lines.push((false, format!("Its digital signature isn't valid: {why}."))),
+            }
+        }
+
         // Recent blocks.
         let blocks: Vec<&crate::app::LogRow> = self.log.iter().filter(|r| r.path.eq_ignore_ascii_case(path)).collect();
         if blocks.is_empty() {
@@ -874,6 +885,18 @@ impl CitadelApp {
             };
         }
         self.fx.access = Some(AccessReport { path: path.to_string(), lines, verdict: (ok, verdict) });
+    }
+
+    /// A ⚠ next to a program that is unsigned, has a bad signature or looks disguised.
+    pub(crate) fn sig_badge(&self, ui: &mut Ui, p: &Pal, path: &str) {
+        match crate::sig::status(path) {
+            None => ui.ctx().request_repaint_after(Duration::from_millis(400)),
+            Some(t) => {
+                if let Some(w) = crate::sig::warning(path, &t) {
+                    ui.label(RichText::new("⚠").small().color(p.warn)).on_hover_text(w);
+                }
+            }
+        }
     }
 
     fn access_window(&mut self, ctx: &egui::Context, p: &Pal) {

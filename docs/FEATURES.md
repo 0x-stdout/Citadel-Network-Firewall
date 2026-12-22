@@ -247,6 +247,7 @@ Write blocked packets to a log file · **Encrypt the log file** (on by default) 
 | Tamper protection | Every 15 s while Citadel runs, checks that all of its filters are still installed; puts them back if not. |
 | Start-up protection | Boot-time filters block traffic while Windows starts, until Citadel's permanent filters load (this PC talking to itself still works). |
 | Port-scan protection | No "port unreachable" replies and closed TCP ports dropped silently (Microsoft's recommended method). |
+| Program signature checks | Windows checks each allowed program's digital signature on this PC. A ⚠ in the Apps list marks programs that are unsigned, have a broken signature, or are named like a core Windows file (svchost.exe …) but sit outside the Windows folder. **Check access** shows who signed it. Switch off in Settings → General. |
 | Hosts-file protection | Remembers the hosts file; every 10 s checks for changes and asks **Restore the old file** or **Keep the change**, listing new lines. |
 | Closing the window keeps Citadel in the tray | ✕ hides instead of quitting. |
 | **Password lock** | Set / change / remove a password (6+ characters). While locked, everything can be viewed but nothing changed; menus, tabs, modes and notifications ask to unlock. Locks again when hidden to the tray or restarted. |

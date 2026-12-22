@@ -1,6 +1,6 @@
 [package]
 name = "citadel"
-version = "1.1.7"
+version = "1.2.0"
 edition = "2021"
 description = "Citadel - a simple firewall for Windows built on the Windows Filtering Platform"
 license = "GPL-3.0-only"
@@ -45,6 +45,8 @@ windows-sys = { version = "0.61", features = [
     "Win32_System_Diagnostics_Debug",
     "Win32_Graphics_Gdi",
     "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_WinTrust",
     "Win32_NetworkManagement_Ndis",
     "Win32_System_ProcessStatus",
     "Win32_Networking_WinHttp",

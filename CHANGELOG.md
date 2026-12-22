@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — December 2026
+
+### Added
+- **Digital-signature checks.** Windows checks each allowed program's signature on your PC (inside the file or through a Windows catalog; nothing is sent anywhere). A ⚠ appears in the Apps list next to programs that are unsigned, have a broken signature, or are named like a core Windows file (svchost.exe, lsass.exe and similar) but sit outside the Windows folder or aren't signed by Microsoft. **Check access** shows who signed the program. Turn it off in Settings → General → Program signatures.
+
 ## 1.1.7 — December 2026
 
 ### Added

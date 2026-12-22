@@ -191,6 +191,9 @@ impl CitadelApp {
                                 ui.label(RichText::new("🔕").small().color(p.muted))
                                     .on_hover_text("Notifications are off for this app");
                             }
+                            if self.profile.settings.check_signatures && a.enabled && !a.is_pattern() && !missing && a.kind() == AppKind::File {
+                                self.sig_badge(ui, p, &a.path);
+                            }
                             if a.is_pattern() {
                                 let n = self.pattern_matches(&a.path).len();
                                 let (txt, c) = if n == 0 {

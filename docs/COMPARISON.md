@@ -47,7 +47,7 @@
 | Start-up (boot-time) protection | ✔ | ✔ | ✔ | ◐ | ✖ |
 | Port-scan protection | ✔ | ✔ | ✖ | ✖ | ✖ |
 | Hosts-file protection | ✔ | ✔ | ✖ | ✖ | ✖ |
-| App digital-signature checks | ✖ | ✔ *(impostor detection)* | — | ◐ | — |
+| App digital-signature checks | ✔ *(⚠ unsigned / disguised)* | ✔ *(impostor detection)* | — | ◐ | — |
 | Encrypted settings on disk | ✔ | — | — | — | ✖ |
 | Password-protected profile export | ✔ | — | — | — | ✖ |
 | **Everyday use** | | | | | |
@@ -70,7 +70,6 @@
 
 | Gap | Who has it | Effort |
 |---|---|---|
-| App digital-signature checks (warn about unsigned or impostor programs) | TinyWall | Medium — WinVerifyTrust per app |
 | Translations | all others | Medium — move texts to language files |
 | WSL support | TinyWall | Small–medium — rules for the WSL virtual network |
 | Wildcard website rules (`*.example.com`) and secure DNS | Fort, Portmaster | Large — needs a local DNS resolver |
