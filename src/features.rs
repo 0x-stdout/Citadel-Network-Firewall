@@ -325,8 +325,14 @@ impl CitadelApp {
             self.fx.sig_rx = Some(rx);
         }
 
-        // Hosts file watch.
-        if self.profile.settings.hosts_protect && self.fx.hosts_alert.is_none() && due(&self.fx.last_hosts, 10) {
+        // Hosts file watch. Not while Citadel's own website-list update is writing the file: its
+        // change is approved only once that update reports back, so checking in between would
+        // flag Citadel's own edit.
+        if self.profile.settings.hosts_protect
+            && self.fx.hosts_alert.is_none()
+            && self.fx.domains_rx.is_none()
+            && due(&self.fx.last_hosts, 10)
+        {
             self.fx.last_hosts = Some(now);
             if let Some(text) = extras::read_hosts() {
                 let fp = extras::fingerprint(&text);

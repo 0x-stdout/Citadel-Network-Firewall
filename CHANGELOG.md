@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.4 — December 2026
+
+- Fixed a false "The hosts file was changed" alert that could appear right after Citadel itself updated the bad-website lists. The hosts-file watch now waits until Citadel's own update has finished and been approved.
+
 ## 1.5.3 — December 2026
 
 - The rule window keeps its Confirm (new rule) / Save (edit) and Cancel buttons in view: the form scrolls instead of pushing them off a small screen or large text size.
