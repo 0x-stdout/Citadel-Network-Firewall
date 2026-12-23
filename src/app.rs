@@ -1652,7 +1652,8 @@ pub(crate) fn stat(ui: &mut Ui, p: &Pal, label: &str, n: usize) {
 }
 
 pub(crate) fn hint(ui: &mut Ui, p: &Pal, text: &str) {
-    ui.horizontal(|ui| {
+    // Wraps inside the window instead of running off its edge.
+    ui.horizontal_wrapped(|ui| {
         ui.add_space(26.0);
         ui.label(RichText::new(crate::i18n::t(text)).small().color(p.muted));
     });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1 — December 2026
+
+- Settings window: every page now scrolls, so nothing is cut off at large text sizes; the explanatory notes wrap inside the window instead of running off the edge.
+- Settings window: new **OK** and **Cancel** buttons. OK keeps your changes; Cancel (or the ✕) puts back the settings from when the window opened. Changes still take effect as you make them, so you can see them. (The "Start with Windows" task is changed straight away and is not undone by Cancel.)
+
 ## 1.6.0 — December 2026
 
 - Every table can be sorted: click a heading (Apps, Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic; the Packets log already could). First click A–Z (or smallest first), second Z–A, third back to the normal order. The ✔ column heading sorts allowed apps first. On the Apps tab the groups stay in place and the order applies inside each group.

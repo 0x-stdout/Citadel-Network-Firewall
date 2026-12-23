@@ -92,6 +92,8 @@ pub struct Features {
     pub in_tray: std::sync::atomic::AtomicBool,
     /// Packets log sorting: (column, ascending). None = newest first.
     pub log_sort: Option<(usize, bool)>,
+    /// Settings as they were when the Settings window opened (Cancel puts them back).
+    pub settings_backup: Option<crate::model::Settings>,
     /// Sort order of each tab's table: tab name -> (column, ascending).
     pub sorts: HashMap<&'static str, (usize, bool)>,
     /// Is the "Citadel" start-up task set? (None until first looked up.)

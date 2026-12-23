@@ -440,9 +440,14 @@ impl CitadelApp {
             return;
         }
         let mut open = true;
+        let mut ok = false;
+        let mut cancel = false;
         let mut changed = false;
         let mut reapply = false;
         let mut allowed_changed = false;
+        if self.fx.settings_backup.is_none() {
+            self.fx.settings_backup = Some(self.profile.settings.clone());
+        }
         let pages = ["General", "Filtering", "Blocklist", "Notifications", "Packets log", "Protection"];
         egui::Window::new(RichText::new(crate::i18n::t("Settings")).font(semibold(15.0)))
             .id(egui::Id::new("settings"))
@@ -467,9 +472,14 @@ impl CitadelApp {
                     });
                     ui.separator();
                     ui.vertical(|ui| {
-                        let s = &mut self.profile.settings;
                         ui.label(RichText::new(pages[self.settings_page]).font(semibold(16.0)));
                         ui.add_space(6.0);
+                        egui::ScrollArea::vertical()
+                            .id_salt("settings_scroll")
+                            .auto_shrink([false, false])
+                            .max_height(395.0)
+                            .show(ui, |ui| {
+                        let s = &mut self.profile.settings;
                         match self.settings_page {
                             0 => {
                                 ui.horizontal(|ui| {
@@ -650,7 +660,18 @@ impl CitadelApp {
                                 hint(ui, p, &format!("Log file: {}", model::log_path().display()));
                             }
                         }
+                            });
                     });
+                });
+                ui.separator();
+                ui.horizontal(|ui| {
+                    if theme::primary_button(ui, &crate::i18n::t("OK"), p.accent).clicked() {
+                        ok = true;
+                    }
+                    if ui.button(crate::i18n::t("Cancel")).clicked() {
+                        cancel = true;
+                    }
+                    ui.label(RichText::new(crate::i18n::t("Cancel undoes this visit's changes.")).small().color(p.muted));
                 });
             });
         if changed {
@@ -659,6 +680,18 @@ impl CitadelApp {
         }
         if allowed_changed {
             self.apply_log_allowed();
+        }
+        if ok {
+            open = false;
+            self.fx.settings_backup = None;
+        } else if cancel || !open {
+            if let Some(b) = self.fx.settings_backup.take() {
+                self.profile.settings = b;
+                self.apply_theme(ctx);
+                self.changed(true);
+                self.apply_log_allowed();
+            }
+            open = false;
         }
         self.settings_open = open;
     }
