@@ -227,6 +227,9 @@ impl CitadelApp {
             .default_size(Vec2::new(580.0, 560.0))
             .show(ctx, |ui| {
                 let ro = ed.system;
+                // The form scrolls; Confirm / Cancel stay in view even on a small screen or large text.
+                let max_h = (ctx.content_rect().height() - 230.0).clamp(160.0, 760.0);
+                egui::ScrollArea::vertical().id_salt("rule_body").max_height(max_h).auto_shrink([false, true]).show(ui, |ui| {
                 egui::Grid::new("rule_grid").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
                     ui.label(crate::i18n::t("Name"));
                     ui.add_enabled(!ro, egui::TextEdit::singleline(&mut ed.rule.name).desired_width(f32::INFINITY));
@@ -348,12 +351,13 @@ impl CitadelApp {
                         "⚠ No app ticked: this allow rule lets every app through for these addresses/ports.",
                     );
                 }
+                });
                 if let Some(e) = &ed.error {
                     ui.colored_label(p.bad, e);
                 }
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    if theme::primary_button(ui, "Save", p.accent).clicked() {
+                    if theme::primary_button(ui, if ed.original.is_some() || ed.system { "Save" } else { "Confirm" }, p.accent).clicked() {
                         save = true;
                     }
                     if ui.add(egui::Button::new(crate::i18n::t("Cancel")).min_size(Vec2::new(90.0, 32.0))).clicked() {
@@ -590,6 +594,9 @@ impl CitadelApp {
                                 changed |= ui.checkbox(&mut s.notifications_sound, crate::i18n::t("Enable notifications sound")).changed();
                                 changed |= ui
                                     .checkbox(&mut s.notifications_fullscreen_silent, crate::i18n::t("Stay quiet when a full screen app is in front"))
+                                    .changed();
+                                changed |= ui
+                                    .checkbox(&mut s.notifications_raise, "Show Citadel when a new app is blocked while it is minimised or in the tray")
                                     .changed();
                                 ui.horizontal(|ui| {
                                     ui.label(crate::i18n::t("Time between similar notifications (sec.):"));

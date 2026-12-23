@@ -622,6 +622,9 @@ impl CitadelApp {
             inbound: e.inbound,
             time: e.time,
         });
+        if self.profile.settings.notifications_raise {
+            self.fx.raise_pending = true;
+        }
     }
 
     // ------------------------------------------------------------ app helpers
@@ -930,6 +933,16 @@ impl eframe::App for CitadelApp {
     /// Runs before every frame, and also while the window is hidden in the tray.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.tick(ctx);
+        // A new blocked app while Citadel is minimised or in the tray: bring it forward so the
+        // decision pop-up can be seen (a sound alone is easy to miss).
+        if self.fx.raise_pending {
+            self.fx.raise_pending = false;
+            let away = self.fx.in_tray.load(Ordering::Relaxed) || ctx.input(|i| i.viewport().minimized == Some(true));
+            if away {
+                self.show_window(ctx);
+                ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+            }
+        }
         self.features_logic(ctx);
     }
 

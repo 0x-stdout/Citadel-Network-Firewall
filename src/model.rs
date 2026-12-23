@@ -829,6 +829,8 @@ pub struct Settings {
     pub notifications: bool,
     pub notifications_sound: bool,
     pub notifications_fullscreen_silent: bool,
+    /// Bring Citadel back from the tray / taskbar when a new app is blocked.
+    pub notifications_raise: bool,
     pub notifications_timeout: u32,
     pub log_enabled: bool,
     pub log_size_kb: u32,
@@ -897,6 +899,7 @@ impl Default for Settings {
             notifications: true,
             notifications_sound: true,
             notifications_fullscreen_silent: true,
+            notifications_raise: true,
             notifications_timeout: 60,
             log_enabled: false,
             log_size_kb: 1024,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.3 — December 2026
+
+- The rule window keeps its Confirm (new rule) / Save (edit) and Cancel buttons in view: the form scrolls instead of pushing them off a small screen or large text size.
+- When a new app is blocked while Citadel is minimised or in the tray, the window now comes forward (and the taskbar button flashes) so you can decide, instead of only playing a sound. Turn it off in Settings → Notifications.
+
 ## 1.5.2 — December 2026
 
 - Packets log: click a column heading (Date, App, Direction, Remote, Local, Protocol, Filter) to sort A–Z, again for Z–A, a third time to go back to newest first.

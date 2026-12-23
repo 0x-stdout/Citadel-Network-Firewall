@@ -86,6 +86,10 @@ pub struct Features {
     pub listen_only: bool,
     /// Packets log: hide packets blocked by Windows Firewall or other filters.
     pub only_citadel: bool,
+    /// A new blocked-app notice is waiting and the window may need to come forward.
+    pub raise_pending: bool,
+    /// The window is hidden in the tray.
+    pub in_tray: std::sync::atomic::AtomicBool,
     /// Packets log sorting: (column, ascending). None = newest first.
     pub log_sort: Option<(usize, bool)>,
     /// "Check access" report for one app.
@@ -169,12 +173,14 @@ impl CitadelApp {
     }
 
     pub(crate) fn show_window(&self, ctx: &egui::Context) {
+        self.fx.in_tray.store(false, std::sync::atomic::Ordering::Relaxed);
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
     }
 
     pub(crate) fn hide_to_tray(&mut self, ctx: &egui::Context) {
+        self.fx.in_tray.store(true, std::sync::atomic::Ordering::Relaxed);
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
         // Hiding locks Citadel again.
         if self.profile.settings.lock.is_some() {
