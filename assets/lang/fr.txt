@@ -219,3 +219,5 @@ Block everything	Tout bloquer
 Allow all outgoing	Autoriser tout le sortant
 Learning	Apprentissage
 Enable filters	Activer les filtres
+Startup	Démarrage
+Start Citadel when Windows starts	Lancer Citadel au démarrage de Windows

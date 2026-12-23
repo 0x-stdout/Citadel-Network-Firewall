@@ -219,3 +219,5 @@ Block everything	Blokuj wszystko
 Allow all outgoing	Zezwól na cały ruch wychodzący
 Learning	Uczenie
 Enable filters	Włącz filtry
+Startup	Uruchamianie
+Start Citadel when Windows starts	Uruchamiaj Citadel przy starcie systemu Windows

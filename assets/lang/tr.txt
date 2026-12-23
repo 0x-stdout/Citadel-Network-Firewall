@@ -219,3 +219,5 @@ Block everything	Her şeyi engelle
 Allow all outgoing	Tüm giden trafiğe izin ver
 Learning	Öğrenme
 Enable filters	Filtreleri etkinleştir
+Startup	Başlangıç
+Start Citadel when Windows starts	Windows başlarken Citadel'i başlat

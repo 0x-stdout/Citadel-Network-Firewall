@@ -317,6 +317,79 @@ fn fetch(url: &str, direct: bool) -> Result<String, String> {
     }
 }
 
+// ---------------------------------------------------------------- Start with Windows
+
+const AUTOSTART_TASK: &str = "Citadel";
+
+fn xml_escape(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// The Task Scheduler definition that starts Citadel (in the tray) when this user signs in,
+/// with full rights and no battery or run-time limits.
+pub fn autostart_xml(user: &str, exe: &str) -> String {
+    let user = xml_escape(user);
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\n\
+<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\n\
+<RegistrationInfo><Description>Starts the Citadel firewall when you sign in.</Description></RegistrationInfo>\n\
+<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>{user}</UserId></LogonTrigger></Triggers>\n\
+<Principals><Principal id=\"Author\"><UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>\n\
+<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Enabled>true</Enabled></Settings>\n\
+<Actions Context=\"Author\"><Exec><Command>{}</Command><Arguments>--tray</Arguments></Exec></Actions>\n\
+</Task>\n",
+        xml_escape(exe)
+    )
+}
+
+/// Is Citadel set to start when Windows starts?
+pub fn autostart_on() -> bool {
+    Command::new("schtasks")
+        .args(["/Query", "/TN", AUTOSTART_TASK])
+        .creation_flags_no_window()
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
+}
+
+/// Turns "Start Citadel when Windows starts" on or off (a scheduled task that runs with full
+/// rights, so there is no prompt at sign-in). Needs administrator rights.
+pub fn set_autostart(on: bool) -> Result<(), String> {
+    if !on {
+        let out = Command::new("schtasks")
+            .args(["/Delete", "/TN", AUTOSTART_TASK, "/F"])
+            .creation_flags_no_window()
+            .output()
+            .map_err(|e| e.to_string())?;
+        return if out.status.success() || !autostart_on() { Ok(()) } else { Err(String::from_utf8_lossy(&out.stderr).trim().to_string()) };
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let domain = std::env::var("USERDOMAIN").unwrap_or_default();
+    let name = std::env::var("USERNAME").map_err(|_| "can't tell which Windows user this is".to_string())?;
+    let user = if domain.is_empty() { name } else { format!("{domain}\\{name}") };
+    let xml = autostart_xml(&user, &exe.display().to_string());
+    // Task Scheduler wants UTF-16 with a byte-order mark.
+    let mut bytes: Vec<u8> = vec![0xFF, 0xFE];
+    for u in xml.encode_utf16() {
+        bytes.extend_from_slice(&u.to_le_bytes());
+    }
+    let file = std::env::temp_dir().join("citadel-autostart.xml");
+    std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
+    let out = Command::new("schtasks")
+        .args(["/Create", "/TN", AUTOSTART_TASK, "/XML"])
+        .arg(&file)
+        .arg("/F")
+        .creation_flags_no_window()
+        .output();
+    let _ = std::fs::remove_file(&file);
+    let out = out.map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+    }
+}
+
 // ---------------------------------------------------------------- Microsoft Defender
 
 /// Opens Windows Security at "Firewall & network protection".
@@ -442,6 +515,16 @@ mod tests {
         let small = download_text("https://www.spamhaus.org/drop/drop.txt").unwrap();
         assert!(crate::model::parse_online_list(&small).len() > 100);
         assert!(download_text("https://www.spamhaus.org/no-such-file-xyz.txt").is_err());
+    }
+
+    #[test]
+    fn autostart_task_text() {
+        let x = autostart_xml("PC\\Mu&k", "C:\\Program Files\\Citadel\\citadel.exe");
+        assert!(x.contains("<UserId>PC\\Mu&amp;k</UserId>"));
+        assert!(x.contains("<Command>C:\\Program Files\\Citadel\\citadel.exe</Command>"));
+        assert!(x.contains("<Arguments>--tray</Arguments>"));
+        assert!(x.contains("<RunLevel>HighestAvailable</RunLevel>"));
+        assert!(x.contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"));
     }
 
     #[test]

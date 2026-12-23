@@ -6,7 +6,7 @@ use eframe::egui::{self, Color32, RichText, Ui, Vec2};
 use egui_extras::Column;
 
 use crate::app::{
-    app_badge, col, empty, fmt_left, fmt_time, header_cells, table, Act, CitadelApp, Confirm, ROW_H, TIMERS,
+    app_badge, col, empty, fmt_left, fmt_time, sort_header, table, Act, CitadelApp, Confirm, ROW_H, TIMERS,
 };
 use crate::model::{self, AppKind, BlockGroup, Rule};
 use crate::sys;
@@ -76,12 +76,21 @@ impl CitadelApp {
             };
             rows.push((group, i));
         }
+        let mut sort = self.fx.sorts.get("apps").copied();
         rows.sort_by(|x, y| {
             x.0.cmp(&y.0).then_with(|| {
-                self.profile.apps[x.1]
-                    .file_name()
-                    .to_lowercase()
-                    .cmp(&self.profile.apps[y.1].file_name().to_lowercase())
+                let (a, b) = (&self.profile.apps[x.1], &self.profile.apps[y.1]);
+                let by_name = a.file_name().to_lowercase().cmp(&b.file_name().to_lowercase());
+                let o = match sort.map(|s| s.0) {
+                    Some(0) => self.profile.app_allowed(b).cmp(&self.profile.app_allowed(a)),
+                    Some(1) => by_name,
+                    Some(2) => a.path.to_lowercase().cmp(&b.path.to_lowercase()),
+                    Some(3) => a.added.cmp(&b.added),
+                    Some(4) => a.timer_end.cmp(&b.timer_end),
+                    _ => std::cmp::Ordering::Equal,
+                };
+                let o = if matches!(sort, Some((_, false))) { o.reverse() } else { o };
+                o.then(by_name)
             })
         });
         let total = rows.len();
@@ -113,7 +122,7 @@ impl CitadelApp {
                 .column(col(130.0))
                 .column(col(90.0))
                 .column(Column::remainder().at_least(80.0).clip(true))
-                .header(28.0, |mut h| header_cells(&mut h, p, &["", "Name", "Path", "Added", "Time left", "Rules"]))
+                .header(28.0, |mut h| sort_header(&mut h, p, &["", "Name", "Path", "Added", "Time left", "Rules"], &[5], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H, flat.len(), |mut row| {
                         let i = match flat[row.index()] {
@@ -335,6 +344,7 @@ impl CitadelApp {
                 acts.push(Act::Delete(sel));
             }
         }
+        self.set_sort("apps", sort);
         self.run_acts(acts, &ctx);
     }
 
@@ -346,12 +356,26 @@ impl CitadelApp {
                 me.services = sys::list_services();
             }
         });
-        let list: Vec<sys::ServiceInfo> = self
+        let mut list: Vec<sys::ServiceInfo> = self
             .services
             .iter()
             .filter(|s| self.matches(&[&s.name, &s.display]))
             .cloned()
             .collect();
+        let mut sort = self.fx.sorts.get("services").copied();
+        if let Some((c, asc)) = sort {
+            match c {
+                0 => list.sort_by_cached_key(|s| {
+                    !self.profile.find_app(&s.name).map(|i| self.profile.apps[i].enabled).unwrap_or(false)
+                }),
+                1 => list.sort_by_cached_key(|s| s.display.to_lowercase()),
+                2 => list.sort_by_cached_key(|s| s.name.to_lowercase()),
+                _ => list.sort_by_key(|s| !s.running),
+            }
+            if !asc {
+                list.reverse();
+            }
+        }
         if list.is_empty() {
             empty(ui, p, "No services found.");
             return;
@@ -366,7 +390,7 @@ impl CitadelApp {
                 .column(col(220.0))
                 .column(col(100.0))
                 .column(Column::remainder().clip(true))
-                .header(28.0, |mut h| header_cells(&mut h, p, &["", "Service", "Name", "State", "Rules"]))
+                .header(28.0, |mut h| sort_header(&mut h, p, &["", "Service", "Name", "State", "Rules"], &[4], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H, list.len(), |mut row| {
                         let s = &list[row.index()];
@@ -427,6 +451,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.set_sort("services", sort);
         self.run_acts(acts, &ctx);
     }
 
@@ -436,12 +461,25 @@ impl CitadelApp {
                 me.uwp = sys::list_uwp();
             }
         });
-        let list: Vec<sys::UwpInfo> = self
+        let mut list: Vec<sys::UwpInfo> = self
             .uwp
             .iter()
             .filter(|u| self.matches(&[&u.name, &u.moniker]))
             .cloned()
             .collect();
+        let mut sort = self.fx.sorts.get("uwp").copied();
+        if let Some((c, asc)) = sort {
+            match c {
+                0 => list.sort_by_cached_key(|u| {
+                    !self.profile.find_app(&u.sid).map(|i| self.profile.apps[i].enabled).unwrap_or(false)
+                }),
+                1 => list.sort_by_cached_key(|u| u.name.to_lowercase()),
+                _ => list.sort_by_cached_key(|u| u.moniker.to_lowercase()),
+            }
+            if !asc {
+                list.reverse();
+            }
+        }
         if list.is_empty() {
             empty(ui, p, "No Store (UWP) apps found for this user.");
             return;
@@ -455,7 +493,7 @@ impl CitadelApp {
                 .column(col(300.0))
                 .column(col(380.0))
                 .column(Column::remainder().clip(true))
-                .header(28.0, |mut h| header_cells(&mut h, p, &["", "App", "Package", "Rules"]))
+                .header(28.0, |mut h| sort_header(&mut h, p, &["", "App", "Package", "Rules"], &[3], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H, list.len(), |mut row| {
                         let u = &list[row.index()];
@@ -505,6 +543,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.set_sort("uwp", sort);
         self.run_acts(acts, &ctx);
     }
 
@@ -533,10 +572,26 @@ impl CitadelApp {
         } else {
             self.profile.user_rules.clone()
         };
-        let list: Vec<Rule> = list
+        let mut list: Vec<Rule> = list
             .into_iter()
             .filter(|r| self.matches(&[&r.name, &r.remote, &r.local, &r.apps.join(" ")]))
             .collect();
+        let sort_key: &'static str = if system { "sysrules" } else { "userrules" };
+        let mut sort = self.fx.sorts.get(sort_key).copied();
+        if let Some((c, asc)) = sort {
+            match c {
+                0 => list.sort_by_key(|r| !r.enabled),
+                1 => list.sort_by_cached_key(|r| r.name.to_lowercase()),
+                2 => list.sort_by_key(|r| r.block),
+                3 => list.sort_by_cached_key(|r| format!("{};{}", r.remote, r.local).to_lowercase()),
+                4 => list.sort_by_key(|r| r.dir as u8),
+                5 => list.sort_by_key(|r| r.protocol),
+                _ => list.sort_by_cached_key(|r| r.apps.join(" ").to_lowercase()),
+            }
+            if !asc {
+                list.reverse();
+            }
+        }
         if list.is_empty() {
             empty(
                 ui,
@@ -562,7 +617,7 @@ impl CitadelApp {
                 .column(col(80.0))
                 .column(Column::remainder().clip(true))
                 .header(28.0, |mut h| {
-                    header_cells(&mut h, p, &["", "Name", "Action", "Rule", "Direction", "Protocol", "Apps"])
+                    sort_header(&mut h, p, &["", "Name", "Action", "Rule", "Direction", "Protocol", "Apps"], &[], &mut sort)
                 })
                 .body(|body| {
                     body.rows(ROW_H, list.len(), |mut row| {
@@ -641,6 +696,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.set_sort(if system { "sysrules" } else { "userrules" }, sort);
         self.run_acts(acts, &ctx);
     }
 
@@ -694,9 +750,20 @@ impl CitadelApp {
         self.online_lists_card(ui, p);
         ui.add_space(10.0);
         self.toolbar(ui, |_, _| {});
-        let list: Vec<usize> = (0..self.blocklist.len())
+        let mut list: Vec<usize> = (0..self.blocklist.len())
             .filter(|&i| self.matches(&[&self.blocklist[i].address, self.blocklist[i].group.label()]))
             .collect();
+        let mut sort = self.fx.sorts.get("blocklist").copied();
+        if let Some((c, asc)) = sort {
+            match c {
+                0 => list.sort_by_cached_key(|&i| self.blocklist[i].address.to_lowercase()),
+                1 => list.sort_by_cached_key(|&i| self.blocklist[i].group.label().to_lowercase()),
+                _ => list.sort_by_key(|&i| self.profile.settings.block_state(self.blocklist[i].group)),
+            }
+            if !asc {
+                list.reverse();
+            }
+        }
         theme::card(ui, p, |ui| {
             // Inside the scrolling page, the long address table keeps its own scroll at a fixed height.
             table(ui, "blocklist", false)
@@ -704,7 +771,7 @@ impl CitadelApp {
                 .column(col(260.0))
                 .column(col(280.0))
                 .column(Column::remainder())
-                .header(28.0, |mut h| header_cells(&mut h, p, &["Address", "List", "State"]))
+                .header(28.0, |mut h| sort_header(&mut h, p, &["Address", "List", "State"], &[], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H - 2.0, list.len(), |mut row| {
                         let e = &self.blocklist[list[row.index()]];
@@ -726,6 +793,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.set_sort("blocklist", sort);
     }
 
     // ------------------------------------------------------------ Connections
@@ -742,7 +810,7 @@ impl CitadelApp {
         });
         // An open port: a TCP port listening, or a UDP port bound to this PC.
         let listen_only = self.fx.listen_only;
-        let list: Vec<sys::Conn> = self
+        let mut list: Vec<sys::Conn> = self
             .conns
             .iter()
             .filter(|c| !listen_only || c.state == "Listening" || c.protocol.starts_with("UDP"))
@@ -752,6 +820,23 @@ impl CitadelApp {
         if list.is_empty() {
             empty(ui, p, if self.conns_rx.is_some() { "Loading…" } else { "No connections." });
             return;
+        }
+        let mut sort = self.fx.sorts.get("conns").copied();
+        if let Some((c, asc)) = sort {
+            match c {
+                0 => list.sort_by_cached_key(|x| x.path.rsplit('\\').next().unwrap_or("").to_lowercase()),
+                1 => list.sort_by_key(|x| x.protocol),
+                2 => list.sort_by_cached_key(|x| x.local.clone()),
+                3 => list.sort_by_cached_key(|x| x.remote.clone()),
+                4 => list.sort_by_key(|x| x.state),
+                5 => list.sort_by_cached_key(|x| {
+                    self.profile.find_app_for(&x.path).map(|i| 1 + self.profile.app_allowed(&self.profile.apps[i]) as u8).unwrap_or(0)
+                }),
+                _ => list.sort_by_cached_key(|x| x.path.to_lowercase()),
+            }
+            if !asc {
+                list.reverse();
+            }
         }
         let mut acts = vec![];
         let ctx = ui.ctx().clone();
@@ -766,7 +851,7 @@ impl CitadelApp {
                 .column(col(80.0))
                 .column(Column::remainder().clip(true))
                 .header(28.0, |mut h| {
-                    header_cells(&mut h, p, &["App", "Protocol", "Local", "Remote", "State", "Access", "Path"])
+                    sort_header(&mut h, p, &["App", "Protocol", "Local", "Remote", "State", "Access", "Path"], &[], &mut sort)
                 })
                 .body(|body| {
                     body.rows(ROW_H, list.len(), |mut row| {
@@ -847,6 +932,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.set_sort("conns", sort);
         self.run_acts(acts, &ctx);
     }
 

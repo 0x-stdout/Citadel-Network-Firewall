@@ -219,3 +219,5 @@ Block everything	Blokir semua
 Allow all outgoing	Izinkan semua keluar
 Learning	Pembelajaran
 Enable filters	Aktifkan filter
+Startup	Mulai otomatis
+Start Citadel when Windows starts	Jalankan Citadel saat Windows dimulai

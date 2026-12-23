@@ -110,6 +110,10 @@ Every tab has a **Search** box (when shown) and a count in its title.
 ### Apps
 Groups: **Apps with internet access**, **Apps with timer** (yellow rows, time left), **Apps with your own rules (allowed)**, **Apps with your own rules (blocked)**, **Apps without internet access** — each with *n/total*.
 
+**Sorting.** Click any table heading to sort (A–Z, then Z–A, then the normal order). Works on Apps (inside each group), Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic and the Packets log.
+
+**Start with Windows.** Settings → General → Startup creates a scheduled task that opens Citadel in the tray at sign-in, with full rights and no prompt.
+
 | Column / control | Meaning |
 |---|---|
 | Tick box | Allowed or not. Double-click a row does the same. |

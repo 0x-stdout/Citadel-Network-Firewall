@@ -518,6 +518,26 @@ impl CitadelApp {
                                     });
                                 });
                                 ui.add_space(8.0);
+                                ui.label(RichText::new(crate::i18n::t("Startup")).font(semibold(13.5)));
+                                let mut on = *self.fx.autostart.get_or_insert_with(crate::extras::autostart_on);
+                                if ui.checkbox(&mut on, crate::i18n::t("Start Citadel when Windows starts")).changed() {
+                                    match crate::extras::set_autostart(on) {
+                                        Ok(()) => {
+                                            self.fx.autostart = Some(on);
+                                            self.fx.autostart_err = None;
+                                        }
+                                        Err(e) => self.fx.autostart_err = Some(e),
+                                    }
+                                }
+                                if let Some(e) = &self.fx.autostart_err {
+                                    ui.colored_label(p.bad, format!("Couldn't change the start-up setting: {e}"));
+                                }
+                                hint(
+                                    ui,
+                                    p,
+                                    "Citadel starts quietly in the tray when you sign in, with full rights and no prompt. Needs administrator rights to change.",
+                                );
+                                ui.add_space(8.0);
                                 ui.label(RichText::new(crate::i18n::t("Program signatures")).font(semibold(13.5)));
                                 changed |= ui.checkbox(&mut s.check_signatures, crate::i18n::t("Warn about unsigned or disguised programs")).changed();
                                 hint(

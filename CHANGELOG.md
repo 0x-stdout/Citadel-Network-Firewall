@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 — December 2026
+
+- Every table can be sorted: click a heading (Apps, Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic; the Packets log already could). First click A–Z (or smallest first), second Z–A, third back to the normal order. The ✔ column heading sorts allowed apps first. On the Apps tab the groups stay in place and the order applies inside each group.
+- New Settings → General → Startup: "Start Citadel when Windows starts". It creates a scheduled task that runs at sign-in with full rights (no prompt) and opens Citadel quietly in the tray (`--tray`). A blocked new app still brings the window forward.
+
 ## 1.5.5 — December 2026
 
 - Apps tab: the "Apps with user rules" group is now split into "Apps with your own rules (allowed)" and "Apps with your own rules (blocked)", so the heading says whether those apps can reach the internet.

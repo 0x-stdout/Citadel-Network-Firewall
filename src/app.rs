@@ -891,6 +891,43 @@ pub(crate) fn header_cells(h: &mut egui_extras::TableRow<'_, '_>, p: &Pal, title
     }
 }
 
+/// Table heading row whose labels sort the list when clicked: A–Z, then Z–A, then the normal
+/// order. `nosort` lists columns that can't be sorted; an empty title is the tick-box column.
+pub(crate) fn sort_header(
+    h: &mut egui_extras::TableRow<'_, '_>,
+    p: &Pal,
+    titles: &[&str],
+    nosort: &[usize],
+    sort: &mut Option<(usize, bool)>,
+) {
+    for (c, t) in titles.iter().enumerate() {
+        h.col(|ui| {
+            let arrow = match *sort {
+                Some((sc, true)) if sc == c => " ▲",
+                Some((sc, false)) if sc == c => " ▼",
+                _ => "",
+            };
+            let text = if t.is_empty() { "✔".to_string() } else { crate::i18n::t(t) };
+            let label = RichText::new(format!("{text}{arrow}")).font(semibold(12.5)).color(p.muted);
+            if nosort.contains(&c) {
+                ui.label(label);
+                return;
+            }
+            let r = ui
+                .add(egui::Label::new(label).sense(Sense::click()))
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .on_hover_text("Click to sort A–Z, again for Z–A, a third time for the normal order");
+            if r.clicked() {
+                *sort = match *sort {
+                    Some((sc, true)) if sc == c => Some((c, false)),
+                    Some((sc, false)) if sc == c => None,
+                    _ => Some((c, true)),
+                };
+            }
+        });
+    }
+}
+
 pub(crate) fn table<'a>(ui: &'a mut Ui, id: &str, click: bool) -> TableBuilder<'a> {
     let t = TableBuilder::new(ui)
         .id_salt(id)
@@ -944,6 +981,14 @@ impl eframe::App for CitadelApp {
             }
         }
         self.features_logic(ctx);
+        // Started by the start-up task (--tray): sit in the tray, not on screen.
+        if self.fx.tray_start.is_none() {
+            self.fx.tray_start = Some(std::env::args().any(|a| a == "--tray"));
+        }
+        if self.fx.tray_start == Some(true) && self.fx.tray.is_some() {
+            self.fx.tray_start = Some(false);
+            self.hide_to_tray(ctx);
+        }
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {

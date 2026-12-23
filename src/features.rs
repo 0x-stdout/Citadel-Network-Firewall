@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, CornerRadius, RichText, Stroke, Ui, Vec2};
 use egui_extras::Column;
 
-use crate::app::{col, empty, header_cells, hint, table, CitadelApp, Confirm, Tab, ROW_H};
+use crate::app::{col, empty, hint, sort_header, table, CitadelApp, Confirm, Tab, ROW_H};
 use crate::extras;
 use crate::model::{self, MODE_NAMES};
 use crate::theme::{self, semibold, Pal};
@@ -92,6 +92,13 @@ pub struct Features {
     pub in_tray: std::sync::atomic::AtomicBool,
     /// Packets log sorting: (column, ascending). None = newest first.
     pub log_sort: Option<(usize, bool)>,
+    /// Sort order of each tab's table: tab name -> (column, ascending).
+    pub sorts: HashMap<&'static str, (usize, bool)>,
+    /// Is the "Citadel" start-up task set? (None until first looked up.)
+    pub autostart: Option<bool>,
+    pub autostart_err: Option<String>,
+    /// Started with --tray (by the start-up task): hide in the tray once it exists.
+    pub tray_start: Option<bool>,
     /// "Check access" report for one app.
     pub access: Option<AccessReport>,
     /// Why the last filter update failed (shown until one succeeds).
@@ -170,6 +177,17 @@ impl CitadelApp {
     /// Is the password lock on and not yet unlocked?
     pub(crate) fn locked(&self) -> bool {
         self.profile.settings.lock.is_some() && !self.fx.unlocked
+    }
+
+    pub(crate) fn set_sort(&mut self, key: &'static str, sort: Option<(usize, bool)>) {
+        match sort {
+            Some(v) => {
+                self.fx.sorts.insert(key, v);
+            }
+            None => {
+                self.fx.sorts.remove(key);
+            }
+        }
     }
 
     pub(crate) fn show_window(&self, ctx: &egui::Context) {
@@ -1560,6 +1578,23 @@ impl CitadelApp {
             empty(ui, p, "Measuring… apps appear here as they send or receive data (TCP, IPv4).");
             return;
         }
+        let mut sort = self.fx.sorts.get("traffic").copied();
+        let mut list = list;
+        if let Some((c, asc)) = sort {
+            let t = &self.fx.traffic.per_app;
+            match c {
+                0 => list.sort_by_cached_key(|&i| t[i].path.rsplit('\\').next().unwrap_or("").to_lowercase()),
+                1 => list.sort_by(|&a, &b| t[a].rx_rate.total_cmp(&t[b].rx_rate)),
+                2 => list.sort_by(|&a, &b| t[a].tx_rate.total_cmp(&t[b].tx_rate)),
+                3 => list.sort_by_key(|&i| t[i].rx_total),
+                4 => list.sort_by_key(|&i| t[i].tx_total),
+                5 => list.sort_by_key(|&i| t[i].conns),
+                _ => list.sort_by_key(|&i| self.profile.find_app_for(&t[i].path).map(|k| self.profile.apps[k].upload_kbps).unwrap_or(0)),
+            }
+            if !asc {
+                list.reverse();
+            }
+        }
         let paths: Vec<String> = list.iter().map(|&i| self.fx.traffic.per_app[i].path.clone()).collect();
         let ctx = ui.ctx().clone();
         self.load_icons(&ctx, paths.iter().map(|s| s.as_str()));
@@ -1575,7 +1610,7 @@ impl CitadelApp {
                 .column(col(70.0))
                 .column(Column::remainder().clip(true))
                 .header(28.0, |mut h| {
-                    header_cells(&mut h, p, &["App", "Download", "Upload", "Received", "Sent", "Conns", "Upload limit"])
+                    sort_header(&mut h, p, &["App", "Download", "Upload", "Received", "Sent", "Conns", "Upload limit"], &[], &mut sort)
                 })
                 .body(|body| {
                     body.rows(ROW_H, list.len(), |mut row| {
@@ -1613,6 +1648,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.set_sort("traffic", sort);
         if let Some(path) = limit {
             if self.locked() {
                 self.fx.unlock_open = true;
