@@ -53,6 +53,10 @@ pub fn kind_of(path: &str) -> String {
         "Microsoft Store app".into()
     } else if p.starts_with(&root) {
         "Part of Windows".into()
+    } else if p.contains("\\windows defender\\") || p.contains("\\microsoft\\windows defender") {
+        "Part of Microsoft Defender (Windows security)".into()
+    } else if p.contains("\\programdata\\microsoft\\") {
+        "Microsoft component (installed under ProgramData)".into()
     } else if p.contains("\\program files") {
         "Installed program".into()
     } else if p.contains("\\appdata\\") || p.contains("\\temp\\") || p.contains("\\downloads\\") {
@@ -306,6 +310,8 @@ mod tests {
         assert!(kind_of(r"C:\Windows\System32\svchost.exe").contains("service host"));
         assert_eq!(kind_of(r"C:\Program Files\WindowsApps\x\y.exe"), "Microsoft Store app");
         assert_eq!(kind_of(r"C:\Program Files\Citadel\citadel.exe"), "Installed program");
+        assert!(kind_of(r"C:\ProgramData\Microsoft\Windows Defender\Platform\4.18\MpCmdRun.exe").contains("Defender"));
+        assert!(kind_of(r"C:\ProgramData\Microsoft\Other\x.exe").contains("ProgramData"));
         assert!(kind_of(r"C:\Users\a\AppData\Local\x\y.exe").contains("user folder"));
     }
 

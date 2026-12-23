@@ -189,7 +189,8 @@ impl CitadelApp {
             monitor_error = Some("not started".to_string());
         } else if elevated {
             let wake = cc.egui_ctx.clone();
-            wfp::set_waker(move || wake.request_repaint());
+            // Many events in a burst share one repaint (a busy PC can produce thousands a second).
+            wfp::set_waker(move || wake.request_repaint_after(Duration::from_millis(150)));
             match wfp::Monitor::start() {
                 Ok(m) => {
                     monitor = Some(m);
@@ -551,6 +552,18 @@ impl CitadelApp {
                 .cloned()
                 .unwrap_or_else(|| "Other filter (not Citadel)".into())
         };
+        // The same app hitting the same address again within two seconds is one row, not a flood.
+        if let Some(f) = self.log.front() {
+            if f.path == e.path
+                && f.remote == e.remote
+                && f.filter == filter
+                && f.inbound == e.inbound
+                && f.allowed == e.allowed
+                && (e.time - f.time).abs() <= 2
+            {
+                return;
+            }
+        }
         let ours = self.filter_names.contains_key(&e.filter_id);
         let s = &self.profile.settings;
         if s.log_enabled {

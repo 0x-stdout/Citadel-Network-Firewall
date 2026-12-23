@@ -904,7 +904,7 @@ impl CitadelApp {
         }
         let only_citadel = self.fx.only_citadel;
         let log_allowed = self.profile.settings.log_allowed;
-        let list: Vec<usize> = (0..self.log.len())
+        let mut list: Vec<usize> = (0..self.log.len())
             .filter(|&i| {
                 let r = &self.log[i];
                 let name = crate::app::log_app_name(&r.path).0;
@@ -916,6 +916,22 @@ impl CitadelApp {
         if list.is_empty() {
             empty(ui, p, if log_allowed { "Nothing logged yet." } else { "Nothing blocked yet." });
             return;
+        }
+        let mut sort = self.fx.log_sort;
+        if let Some((c, asc)) = sort {
+            let log = &self.log;
+            match c {
+                0 => list.sort_by_key(|&i| log[i].time),
+                1 => list.sort_by_cached_key(|&i| crate::app::log_app_name(&log[i].path).0.to_lowercase()),
+                2 => list.sort_by_key(|&i| log[i].inbound),
+                3 => list.sort_by_cached_key(|&i| log[i].remote.clone()),
+                4 => list.sort_by_cached_key(|&i| log[i].local.clone()),
+                5 => list.sort_by_key(|&i| log[i].protocol),
+                _ => list.sort_by_cached_key(|&i| log[i].filter.to_lowercase()),
+            }
+            if !asc {
+                list.reverse();
+            }
         }
         let mut acts = vec![];
         let ctx = ui.ctx().clone();
@@ -932,7 +948,31 @@ impl CitadelApp {
                 .column(col(58.0))
                 .column(Column::remainder().at_least(110.0).clip(true))
                 .header(28.0, |mut h| {
-                    header_cells(&mut h, p, &["Date", "App", "Direction", "Remote", "Local", "Protocol", "Filter"])
+                    for (c, t) in ["Date", "App", "Direction", "Remote", "Local", "Protocol", "Filter"].iter().enumerate() {
+                        h.col(|ui| {
+                            let arrow = match sort {
+                                Some((sc, true)) if sc == c => " ▲",
+                                Some((sc, false)) if sc == c => " ▼",
+                                _ => "",
+                            };
+                            let r = ui
+                                .add(
+                                    egui::Label::new(
+                                        RichText::new(format!("{}{arrow}", crate::i18n::t(t))).font(semibold(12.5)).color(p.muted),
+                                    )
+                                    .sense(egui::Sense::click()),
+                                )
+                                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                                .on_hover_text("Click to sort A–Z, again for Z–A, a third time for newest first");
+                            if r.clicked() {
+                                sort = match sort {
+                                    Some((sc, true)) if sc == c => Some((c, false)),
+                                    Some((sc, false)) if sc == c => None,
+                                    _ => Some((c, true)),
+                                };
+                            }
+                        });
+                    }
                 })
                 .body(|body| {
                     body.rows(ROW_H, list.len(), |mut row| {
@@ -1006,6 +1046,7 @@ impl CitadelApp {
                     });
                 });
         });
+        self.fx.log_sort = sort;
         self.run_acts(acts, &ctx);
     }
 }

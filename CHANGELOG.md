@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 — December 2026
+
+- Packets log: click a column heading (Date, App, Direction, Remote, Local, Protocol, Filter) to sort A–Z, again for Z–A, a third time to go back to newest first.
+- Lower CPU use on busy PCs: bursts of blocked-packet events now share one screen refresh (at most about 7 a second), and the same app hitting the same address again within two seconds is logged as one row.
+- The blocked pop-up recognises Microsoft Defender and other Microsoft components in ProgramData.
+
 ## 1.5.1 — December 2026
 
 - The blocked pop-up has a "🛡 Check on VirusTotal" link. Citadel works out the program's SHA-256 fingerprint on this PC and opens that page in your browser; the file itself is never uploaded.

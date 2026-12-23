@@ -86,6 +86,8 @@ pub struct Features {
     pub listen_only: bool,
     /// Packets log: hide packets blocked by Windows Firewall or other filters.
     pub only_citadel: bool,
+    /// Packets log sorting: (column, ascending). None = newest first.
+    pub log_sort: Option<(usize, bool)>,
     /// "Check access" report for one app.
     pub access: Option<AccessReport>,
     /// Why the last filter update failed (shown until one succeeds).
