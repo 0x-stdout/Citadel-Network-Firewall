@@ -44,10 +44,54 @@ impl CitadelApp {
                 ui.label(RichText::new(&name).font(semibold(15.0)));
                 ui.label(RichText::new(&n.path).small().color(p.muted));
                 ui.add_space(4.0);
+                // What is this program? Read from the file itself, plus the signature check.
+                let info = crate::about::file_info(&n.path);
+                if !info.description.is_empty() {
+                    ui.label(RichText::new(&info.description).font(semibold(13.0)));
+                }
+                let mut by = info.company.clone();
+                if !info.version.is_empty() {
+                    if !by.is_empty() {
+                        by.push_str("  ·  ");
+                    }
+                    by.push_str(&format!("v{}", info.version));
+                }
+                if !by.is_empty() {
+                    ui.label(RichText::new(by).small().color(p.muted));
+                }
+                ui.label(RichText::new(&info.kind).small().color(p.muted));
+                match crate::sig::status(&n.path) {
+                    Some(crate::sig::Trust::Signed(who)) => {
+                        ui.label(RichText::new(format!("✔ Signed by {who}")).small().color(p.ok));
+                    }
+                    Some(t) => {
+                        let msg = crate::sig::warning(&n.path, &t).unwrap_or_else(|| "Not digitally signed".into());
+                        ui.label(RichText::new(format!("⚠ {msg}")).small().color(p.warn));
+                    }
+                    None => {
+                        ui.label(RichText::new("Checking the signature…").small().color(p.muted));
+                        ui.ctx().request_repaint_after(Duration::from_millis(400));
+                    }
+                }
+                ui.add_space(4.0);
                 egui::Grid::new("notice_grid").num_columns(2).spacing([12.0, 2.0]).show(ui, |ui| {
                     ui.label(RichText::new(crate::i18n::t("Address")).color(p.muted));
                     ui.monospace(&n.remote);
                     ui.end_row();
+                    match crate::about::host_name(&n.remote) {
+                        Some(Some(h)) => {
+                            ui.label(RichText::new("Name").color(p.muted));
+                            ui.label(RichText::new(h).small());
+                            ui.end_row();
+                        }
+                        Some(None) => {}
+                        None => {
+                            ui.label(RichText::new("Name").color(p.muted));
+                            ui.label(RichText::new("looking up…").small().color(p.muted));
+                            ui.end_row();
+                            ui.ctx().request_repaint_after(Duration::from_millis(400));
+                        }
+                    }
                     ui.label(RichText::new(crate::i18n::t("Port")).color(p.muted));
                     ui.label(format!("{} ({})", n.port, model::protocol_label(n.protocol)));
                     ui.end_row();
@@ -89,7 +133,16 @@ impl CitadelApp {
                         action = Some(5);
                     }
                 });
+                if ui.link("🔎 What is this program? (web search)").clicked() {
+                    action = Some(6);
+                }
             });
+        if action == Some(6) {
+            if let Some(n) = self.notices.front() {
+                sys::open_file(&crate::about::search_url(&n.path));
+            }
+            return;
+        }
         // With the password lock on, "Later" still works; anything that changes rules asks to unlock.
         if matches!(action, Some(a) if a != 0) && self.locked() {
             self.fx.unlock_open = true;

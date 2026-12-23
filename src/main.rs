@@ -12,6 +12,7 @@ mod model;
 mod tray;
 mod update;
 mod plan;
+mod about;
 mod sig;
 mod sys;
 mod theme;

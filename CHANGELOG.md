@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 — December 2026
+
+- The "connection was blocked" pop-up now says what the program is: its description, company and version from the file itself, the kind of program (Windows component, Store app, installed program…), the digital-signature result, and the name of the remote address. A "What is this program?" link opens a web search for the file name.
+
 ## 1.4.1 — December 2026
 
 - The country picker no longer runs off the edge of the window, and "1 address" is no longer "1 addresses".
