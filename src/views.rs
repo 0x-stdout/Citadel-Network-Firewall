@@ -65,12 +65,14 @@ impl CitadelApp {
                 .any(|r| r.enabled && r.apps.iter().any(|x| x.eq_ignore_ascii_case(&a.path)));
             let group = if allowed && a.timer_end.is_some() {
                 1
-            } else if user_rules {
+            } else if user_rules && allowed {
                 2
+            } else if user_rules {
+                3
             } else if allowed {
                 0
             } else {
-                3
+                4
             };
             rows.push((group, i));
         }
@@ -83,10 +85,10 @@ impl CitadelApp {
             })
         });
         let total = rows.len();
-        let counts: Vec<usize> = (0..4u8).map(|g| rows.iter().filter(|r| r.0 == g).count()).collect();
+        let counts: Vec<usize> = (0..5u8).map(|g| rows.iter().filter(|r| r.0 == g).count()).collect();
         // Group headers (Err) followed by their rows.
         let mut flat: Vec<Result<usize, u8>> = vec![];
-        for g in 0..4u8 {
+        for g in 0..5u8 {
             if counts[g as usize] > 0 {
                 flat.push(Err(g));
                 flat.extend(rows.iter().filter(|r| r.0 == g).map(|r| Ok(r.1)));
@@ -120,7 +122,8 @@ impl CitadelApp {
                                 let (label, c) = match g {
                                     0 => ("Apps with internet access", p.ok),
                                     1 => ("Apps with timer", p.warn),
-                                    2 => ("Apps with user rules", p.accent),
+                                    2 => ("Apps with your own rules (allowed)", p.accent),
+                                    3 => ("Apps with your own rules (blocked)", p.accent),
                                     _ => ("Apps without internet access", p.bad),
                                 };
                                 let n = counts[g as usize];

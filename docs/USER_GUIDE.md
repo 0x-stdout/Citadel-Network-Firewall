@@ -61,7 +61,7 @@ The **Apps** tab groups programs:
 
 - **Apps with internet access** (ticked)
 - **Apps with timer** (yellow) — allowed for a limited time
-- **Apps with user rules** — apps named in your own rules
+- **Apps with your own rules (allowed)** and **(blocked)** — apps named in your own rules, split by whether they can reach the internet
 - **Apps without internet access**
 
 Tick or untick an app, or double-click it. Right-click for more:

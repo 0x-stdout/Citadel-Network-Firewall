@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.5 — December 2026
+
+- Apps tab: the "Apps with user rules" group is now split into "Apps with your own rules (allowed)" and "Apps with your own rules (blocked)", so the heading says whether those apps can reach the internet.
+
 ## 1.5.4 — December 2026
 
 - Fixed a false "The hosts file was changed" alert that could appear right after Citadel itself updated the bad-website lists. The hosts-file watch now waits until Citadel's own update has finished and been approved.

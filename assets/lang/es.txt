@@ -211,7 +211,8 @@ Search	Buscar
 Filter apps	Filtrar apps
 Apps with internet access	Apps con acceso a internet
 Apps with timer	Apps con temporizador
-Apps with user rules	Apps con reglas propias
+Apps with your own rules (allowed)	Apps con reglas propias (permitidas)
+Apps with your own rules (blocked)	Apps con reglas propias (bloqueadas)
 Apps without internet access	Apps sin acceso a internet
 Normal	Normal
 Block everything	Bloquear todo

@@ -66,7 +66,7 @@ See THIRD_PARTY_NOTICES.md. The filter weights and default settings further down
 - Timers: allow an app for a while; when it runs out the app is unchecked and
   "Timer for application has been expired" is shown. Timer choices (Citadel's own): 5 min, 15 min, 1, 4, 12, 24 hr. The Timer menu is in the
   right-click menu of Apps, Services, UWP apps, Connections and Packets log. Timed apps get their own
-  yellow-highlighted group "Apps with timer"; apps named in user rules are grouped as "Apps with user rules".
+  yellow-highlighted group "Apps with timer"; apps named in user rules are grouped as "Apps with your own rules (allowed)" or "(blocked)".
 - Citadel itself, System, svchost, lsass and SppExtComObj are added and cannot be
   deleted (Citadel marks them as undeletable).
 - Blocked apps that are not in the list are added automatically (unchecked) and a

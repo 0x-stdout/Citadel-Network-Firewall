@@ -211,7 +211,8 @@ Search	Поиск
 Filter apps	Фильтр приложений
 Apps with internet access	Приложения с доступом в интернет
 Apps with timer	Приложения с таймером
-Apps with user rules	Приложения с правилами пользователя
+Apps with your own rules (allowed)	Приложения с правилами пользователя (разрешены)
+Apps with your own rules (blocked)	Приложения с правилами пользователя (заблокированы)
 Apps without internet access	Приложения без доступа в интернет
 Normal	Обычный
 Block everything	Блокировать всё

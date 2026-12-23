@@ -108,7 +108,7 @@ Open data folder · About Citadel.
 Every tab has a **Search** box (when shown) and a count in its title.
 
 ### Apps
-Groups: **Apps with internet access**, **Apps with timer** (yellow rows, time left), **Apps with user rules**, **Apps without internet access** — each with *n/total*.
+Groups: **Apps with internet access**, **Apps with timer** (yellow rows, time left), **Apps with your own rules (allowed)**, **Apps with your own rules (blocked)**, **Apps without internet access** — each with *n/total*.
 
 | Column / control | Meaning |
 |---|---|

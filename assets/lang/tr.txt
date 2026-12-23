@@ -211,7 +211,8 @@ Search	Ara
 Filter apps	Uygulamaları filtrele
 Apps with internet access	İnternet erişimi olan uygulamalar
 Apps with timer	Zamanlayıcılı uygulamalar
-Apps with user rules	Kullanıcı kurallı uygulamalar
+Apps with your own rules (allowed)	Kullanıcı kurallı uygulamalar (izinli)
+Apps with your own rules (blocked)	Kullanıcı kurallı uygulamalar (engelli)
 Apps without internet access	İnternet erişimi olmayan uygulamalar
 Normal	Normal
 Block everything	Her şeyi engelle

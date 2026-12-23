@@ -211,7 +211,8 @@ Search	Cari
 Filter apps	Filter aplikasi
 Apps with internet access	Aplikasi dengan akses internet
 Apps with timer	Aplikasi dengan timer
-Apps with user rules	Aplikasi dengan aturan pengguna
+Apps with your own rules (allowed)	Aplikasi dengan aturan pengguna (diizinkan)
+Apps with your own rules (blocked)	Aplikasi dengan aturan pengguna (diblokir)
 Apps without internet access	Aplikasi tanpa akses internet
 Normal	Normal
 Block everything	Blokir semua

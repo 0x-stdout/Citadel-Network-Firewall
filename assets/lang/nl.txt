@@ -211,7 +211,8 @@ Search	Zoeken
 Filter apps	Apps filteren
 Apps with internet access	Apps met internettoegang
 Apps with timer	Apps met timer
-Apps with user rules	Apps met eigen regels
+Apps with your own rules (allowed)	Apps met eigen regels (toegestaan)
+Apps with your own rules (blocked)	Apps met eigen regels (geblokkeerd)
 Apps without internet access	Apps zonder internettoegang
 Normal	Normaal
 Block everything	Alles blokkeren

@@ -1,6 +1,6 @@
 [package]
 name = "citadel"
-version = "1.5.4"
+version = "1.5.5"
 edition = "2021"
 description = "Citadel - a simple firewall for Windows built on the Windows Filtering Platform"
 license = "GPL-3.0-only"
