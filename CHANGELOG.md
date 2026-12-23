@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 — December 2026
+
+- The blocked pop-up has a "🛡 Check on VirusTotal" link. Citadel works out the program's SHA-256 fingerprint on this PC and opens that page in your browser; the file itself is never uploaded.
+
 ## 1.5.0 — December 2026
 
 - The "connection was blocked" pop-up now says what the program is: its description, company and version from the file itself, the kind of program (Windows component, Store app, installed program…), the digital-signature result, and the name of the remote address. A "What is this program?" link opens a web search for the file name.

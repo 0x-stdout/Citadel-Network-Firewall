@@ -133,13 +133,38 @@ impl CitadelApp {
                         action = Some(5);
                     }
                 });
-                if ui.link("🔎 What is this program? (web search)").clicked() {
-                    action = Some(6);
-                }
+                ui.horizontal(|ui| {
+                    if ui.link("🔎 What is this program? (web search)").clicked() {
+                        action = Some(6);
+                    }
+                    match crate::about::file_hash(&n.path) {
+                        Some(Some(_)) => {
+                            if ui
+                                .link("🛡 Check on VirusTotal")
+                                .on_hover_text(
+                                    "Opens VirusTotal in your browser with this file's fingerprint (SHA-256). \
+                                     Only the fingerprint is used, not the file. \"Not found\" there means nobody has uploaded this file yet.",
+                                )
+                                .clicked()
+                            {
+                                action = Some(7);
+                            }
+                        }
+                        Some(None) => {}
+                        None => {
+                            ui.label(RichText::new("preparing fingerprint…").small().color(p.muted));
+                            ui.ctx().request_repaint_after(Duration::from_millis(400));
+                        }
+                    }
+                });
             });
-        if action == Some(6) {
+        if action == Some(6) || action == Some(7) {
             if let Some(n) = self.notices.front() {
-                sys::open_file(&crate::about::search_url(&n.path));
+                if action == Some(6) {
+                    sys::open_file(&crate::about::search_url(&n.path));
+                } else if let Some(Some(h)) = crate::about::file_hash(&n.path) {
+                    sys::open_file(&crate::about::virustotal_url(&h));
+                }
             }
             return;
         }

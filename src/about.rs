@@ -198,6 +198,95 @@ fn reverse(ip: std::net::Ipv4Addr) -> Option<String> {
     }
 }
 
+// ------------------------------------------------------------------ file fingerprint
+
+#[derive(Default)]
+struct Hashes {
+    done: HashMap<String, Option<String>>,
+    pending: HashSet<String>,
+}
+
+static HASHES: LazyLock<Mutex<Hashes>> = LazyLock::new(|| Mutex::new(Hashes::default()));
+
+/// Programs bigger than this are not fingerprinted.
+const MAX_HASH_BYTES: u64 = 300 * 1024 * 1024;
+
+/// The SHA-256 fingerprint of a program file, as lower-case hex. None while it is being worked
+/// out in the background, Some(None) when it can't be (file missing, too big).
+pub fn file_hash(path: &str) -> Option<Option<String>> {
+    let key = path.to_lowercase();
+    let mut st = HASHES.lock().ok()?;
+    if let Some(r) = st.done.get(&key) {
+        return Some(r.clone());
+    }
+    if st.pending.contains(&key) || st.pending.len() >= 2 {
+        return None;
+    }
+    st.pending.insert(key.clone());
+    drop(st);
+    let p = path.to_string();
+    std::thread::spawn(move || {
+        let r = sha256_file(&p);
+        if let Ok(mut st) = HASHES.lock() {
+            st.pending.remove(&key);
+            st.done.insert(key, r);
+        }
+    });
+    None
+}
+
+fn sha256_file(path: &str) -> Option<String> {
+    use std::io::Read;
+    use windows_sys::Win32::Security::Cryptography::{
+        BCryptCloseAlgorithmProvider, BCryptCreateHash, BCryptDestroyHash, BCryptFinishHash, BCryptHashData,
+        BCryptOpenAlgorithmProvider, BCRYPT_SHA256_ALGORITHM,
+    };
+    let mut f = std::fs::File::open(path).ok()?;
+    if f.metadata().ok()?.len() > MAX_HASH_BYTES {
+        return None;
+    }
+    unsafe {
+        let mut alg: *mut core::ffi::c_void = std::ptr::null_mut();
+        if BCryptOpenAlgorithmProvider(&mut alg, BCRYPT_SHA256_ALGORITHM, std::ptr::null(), 0) < 0 {
+            return None;
+        }
+        let mut h: *mut core::ffi::c_void = std::ptr::null_mut();
+        let mut out = None;
+        if BCryptCreateHash(alg, &mut h, std::ptr::null_mut(), 0, std::ptr::null(), 0, 0) >= 0 {
+            let mut buf = vec![0u8; 1 << 20];
+            let mut ok = true;
+            loop {
+                let n = match f.read(&mut buf) {
+                    Ok(n) => n,
+                    Err(_) => {
+                        ok = false;
+                        break;
+                    }
+                };
+                if n == 0 {
+                    break;
+                }
+                if BCryptHashData(h, buf.as_ptr(), n as u32, 0) < 0 {
+                    ok = false;
+                    break;
+                }
+            }
+            let mut digest = [0u8; 32];
+            if ok && BCryptFinishHash(h, digest.as_mut_ptr(), 32, 0) >= 0 {
+                out = Some(digest.iter().map(|b| format!("{b:02x}")).collect::<String>());
+            }
+            BCryptDestroyHash(h);
+        }
+        BCryptCloseAlgorithmProvider(alg, 0);
+        out
+    }
+}
+
+/// The VirusTotal page for a file fingerprint.
+pub fn virustotal_url(hash: &str) -> String {
+    format!("https://www.virustotal.com/gui/file/{hash}")
+}
+
 /// A web-search address for "what is this program?".
 pub fn search_url(path: &str) -> String {
     let file = path.rsplit(['\\', '/']).next().unwrap_or(path);
@@ -227,6 +316,19 @@ mod tests {
             "https://www.google.com/search?q=windowspackagemanagerserver.exe+what+is+this+process"
         );
         assert!(search_url(r"C:\p\a b&c.exe").contains("a+b+c.exe"));
+    }
+
+    #[test]
+    fn virustotal_address() {
+        assert_eq!(virustotal_url("ab12"), "https://www.virustotal.com/gui/file/ab12");
+    }
+
+    #[test]
+    #[ignore]
+    fn hash_of_known_file() {
+        // An empty-ish check on a real Windows file: 64 hex characters.
+        let h = sha256_file(r"C:\Windows\System32\notepad.exe").unwrap();
+        assert_eq!(h.len(), 64);
     }
 
     #[test]
