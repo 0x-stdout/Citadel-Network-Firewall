@@ -1,4 +1,4 @@
-# Citadel 1.1 — complete feature reference
+# Citadel: complete feature reference
 
 Citadel is a firewall for Windows 10 and 11 (64-bit). It controls which apps may use the network by
 adding its own filters to the **Windows Filtering Platform (WFP)**, the filtering engine built into

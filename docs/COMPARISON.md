@@ -67,7 +67,7 @@
 - **Privacy of your own setup** — encrypted profile (Windows Data Protection) and password-protected exports (AES-256-GCM).
 - **Most complete protection set without a driver** — password lock, tamper, start-up, port-scan and hosts-file protection together, plus learning mode, quick modes and a tray icon.
 
-## Where others lead — ideas for Citadel
+## Where others lead: ideas for Citadel
 
 | Gap | Who has it | Effort |
 |---|---|---|

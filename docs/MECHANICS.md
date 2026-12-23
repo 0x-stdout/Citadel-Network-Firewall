@@ -1,4 +1,4 @@
-# Citadel — mechanics sheet
+# Citadel: mechanics sheet
 
 Reference values and behaviour of Citadel's firewall engine.
 
