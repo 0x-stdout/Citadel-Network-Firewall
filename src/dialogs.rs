@@ -889,6 +889,24 @@ impl CitadelApp {
                         self.fx.update_manual = true;
                     }
                 });
+                ui.horizontal_wrapped(|ui| {
+                    let repo = format!("https://github.com/{}", crate::update::REPO);
+                    ui.label(RichText::new(crate::i18n::t("More information:")).small().color(p.muted));
+                    for (label, path) in [
+                        ("Features", "blob/main/docs/FEATURES.md"),
+                        ("How it works", "blob/main/docs/MECHANICS.md"),
+                        ("Architecture", "blob/main/docs/ARCHITECTURE.md"),
+                        ("Security", "blob/main/SECURITY.md"),
+                        ("Comparison", "blob/main/docs/COMPARISON.md"),
+                        ("Licence (GPL-3.0)", "blob/main/LICENSE"),
+                        ("Third-party notices", "blob/main/THIRD_PARTY_NOTICES.md"),
+                        ("Source code", "tree/main/src"),
+                    ] {
+                        if ui.link(RichText::new(label).color(p.accent)).clicked() {
+                            sys::open_file(&format!("{repo}/{path}"));
+                        }
+                    }
+                });
                 egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     section(ui, "What it does");
                     ui.label(

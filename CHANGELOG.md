@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 — December 2026
+
+- Help → About Citadel: a "More information" row of links to the project pages on GitHub (Features, How it works, Architecture, Security, Comparison, Licence, Third-party notices, Source code).
+
 ## 1.6.1 — December 2026
 
 - Settings window: every page now scrolls, so nothing is cut off at large text sizes; the explanatory notes wrap inside the window instead of running off the edge.
