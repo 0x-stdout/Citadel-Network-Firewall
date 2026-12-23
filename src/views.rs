@@ -291,6 +291,7 @@ impl CitadelApp {
                                 acts.push(Act::NewRule(Some(path.clone()), String::new()));
                                 ui.close();
                             }
+                            research_menu(ui, &path);
                             if is_file {
                                 ui.separator();
                                 if !is_pattern
@@ -915,6 +916,7 @@ impl CitadelApp {
                                 let has_timer = entry.map(|i| self.profile.apps[i].timer_end.is_some()).unwrap_or(false);
                                 timer_menu(ui, &mut acts, &path, has_timer);
                             }
+                            research_menu(ui, &path);
                             if ui.add_enabled(real && entry.is_none(), egui::Button::new(crate::i18n::t("Add to apps list"))).clicked() {
                                 acts.push(Act::AddApp(path.clone()));
                                 ui.close();
@@ -1117,6 +1119,7 @@ impl CitadelApp {
                                     .map(|i| self.profile.apps[i].timer_end.is_some())
                                     .unwrap_or(false);
                                 timer_menu(ui, &mut acts, &path, has_timer);
+                                research_menu(ui, &path);
                                 ui.separator();
                             }
                             if ui.button(crate::i18n::t("Create rule for this address…")).clicked() {
@@ -1137,6 +1140,42 @@ impl CitadelApp {
         });
         self.fx.log_sort = sort;
         self.run_acts(acts, &ctx);
+    }
+}
+
+/// "What is this program?" and "Check on VirusTotal" for the right-click menus of any app that
+/// has a real file path.
+pub(crate) fn research_menu(ui: &mut Ui, path: &str) {
+    if !path.contains('\\') {
+        return;
+    }
+    ui.separator();
+    if ui
+        .button(crate::i18n::t("🔎 What is this program? (web search)"))
+        .on_hover_text("Opens a web search for this file's name in your browser")
+        .clicked()
+    {
+        sys::open_file(&crate::about::search_url(path));
+        ui.close();
+    }
+    match crate::about::file_hash(path) {
+        Some(Some(h)) => {
+            if ui
+                .button(crate::i18n::t("🛡 Check on VirusTotal"))
+                .on_hover_text(
+                    "Opens VirusTotal in your browser with this file's fingerprint (SHA-256). Only the fingerprint is used, not the file. \"Not found\" there means nobody has uploaded this file yet.",
+                )
+                .clicked()
+            {
+                sys::open_file(&crate::about::virustotal_url(&h));
+                ui.close();
+            }
+        }
+        Some(None) => {}
+        None => {
+            ui.add_enabled(false, egui::Button::new("🛡 Check on VirusTotal (preparing fingerprint…)"));
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(400));
+        }
     }
 }
 

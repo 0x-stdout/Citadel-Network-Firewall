@@ -1646,6 +1646,7 @@ impl CitadelApp {
                                 limit = Some(path.clone());
                                 ui.close();
                             }
+                            crate::views::research_menu(ui, &path);
                         });
                     });
                 });

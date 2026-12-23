@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 — December 2026
+
+- Right-click any program on the Apps, Connections, Packets log or Traffic tab for "🔎 What is this program? (web search)" and "🛡 Check on VirusTotal", the same checks as in the blocked-connection pop-up. VirusTotal uses only the file's SHA-256 fingerprint, worked out on this PC; the file itself is never uploaded.
+
 ## 1.6.2 — December 2026
 
 - Help → About Citadel: a "More information" row of links to the project pages on GitHub (Features, How it works, Architecture, Security, Comparison, Licence, Third-party notices, Source code).
