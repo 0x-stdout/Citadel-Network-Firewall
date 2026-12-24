@@ -5,7 +5,7 @@ adding its own filters to the **Windows Filtering Platform (WFP)**, the filterin
 Windows. Blocking is enforced by Windows itself, works alongside Windows Firewall, and — with
 permanent rules — keeps working after Citadel is closed.
 
-This document lists **every option** in Citadel 1.1, where to find it, and what it does.
+This document lists **every option** in Citadel 1.7, where to find it, and what it does.
 For a guided walk-through, see the [User guide](USER_GUIDE.md).
 
 **Contents**
@@ -101,18 +101,16 @@ each built-in blocklist (Disable / Allow / Block) · Turn off system rules · En
 Log blocked packets to a file · All settings…
 
 ### Help
-Open data folder · About Citadel.
+Open data folder · About Citadel (what it does, the feature list, and links to the project pages on GitHub: user guide, release notes, features, how it works, architecture, security, comparison, licence, third-party notices, source code).
 
 ## 5. Tabs
 
 Every tab has a **Search** box (when shown) and a count in its title.
 
+**Sorting.** Click any table heading to sort: first click A–Z (or smallest first), second Z–A, third back to the normal order. The ✔ heading sorts allowed items first. Works on Apps (inside each group), Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic and the Packets log.
+
 ### Apps
 Groups: **Apps with internet access**, **Apps with timer** (yellow rows, time left), **Apps with your own rules (allowed)**, **Apps with your own rules (blocked)**, **Apps without internet access** — each with *n/total*.
-
-**Sorting.** Click any table heading to sort (A–Z, then Z–A, then the normal order). Works on Apps (inside each group), Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic and the Packets log.
-
-**Start with Windows.** Settings → General → Startup creates a scheduled task that opens Citadel in the tray at sign-in, with full rights and no prompt.
 
 | Column / control | Meaning |
 |---|---|
@@ -148,6 +146,7 @@ The whole tab scrolls (scroll bar always shown); the table of built-in addresses
   | IPsum level 3 | Seen in 3 or more threat lists | ~21 000 |
 
   Or paste any list address (one IP address or network per line; `#`/`;` comments allowed). Private and local-network ranges in a list are always skipped, so a list can never cut you off from your own network.
+- **🌍 Block a country** (the dropdown in the *Bad IP addresses* card, 40 countries): adds that country's IPv4 address ranges (ipdeny.com) as an online list, so every app is blocked from reaching them while filters are on. It refreshes daily like the other lists; remove it with ✕. Blocking a country also blocks that country's websites, CDNs and services you may use.
 - **Bad websites — scam, phishing, malware** (online lists of website names, blocked through Windows' **hosts file**; administrator). Recommended: Phishing sites (malware-filter, ~15 000), Malware sites (malware-filter, ~2 700), Phishing Army (~150 000, very large — can slow name lookups). Citadel keeps its own marked section in the hosts file, rewrites it after every update, removes it when the last list is removed, approves its own change for hosts-file protection and clears Windows' DNS cache. The tag shows how many sites are blocked. Browsers set to use their own secure DNS (DNS over HTTPS) may bypass the hosts file.
 - Both kinds refresh **daily** by themselves (checked hourly); **Update now** downloads at once; ✕ removes a list. Status shows the count, the last update or the error.
 - Lists are downloaded **by Citadel itself** (Windows' WinHTTP inside `citadel.exe`, which Citadel always allows), so Citadel's own filters never block an update; big lists get up to 5 minutes between pieces.
@@ -174,12 +173,14 @@ Every connection Windows blocked (administrator): date, app (with icon), directi
 
 | Where | Items |
 |---|---|
-| **Apps** | Allow/Block network access · **Check access…** · **Timer** (Disable timer, 5 min, 15 min, 1 hr, 4 hr, 12 hr, 24 hr) · **Local network only** · Create rule… · **Match any version (survives updates)** · **Edit path…** · **Upload speed limit…** · Disable/Enable notifications · Open containing folder · Copy path · Delete |
+| **Apps** | Allow/Block network access · **Check access…** · **Timer** (Disable timer, 5 min, 15 min, 1 hr, 4 hr, 12 hr, 24 hr) · **Local network only** · Create rule… · **🔎 What is this program?** · **🛡 Check on VirusTotal** · **Match any version (survives updates)** · **Edit path…** · **Upload speed limit…** · Disable/Enable notifications · Open containing folder · Copy path · Delete |
 | **Services**, **UWP apps** | Allow/Block network access · Timer · Create rule… · Copy name (services) |
 | **System / User rules** | Enable/Disable rule · View / add apps… (system) or Edit… · Delete (user) |
-| **Connections** | Allow network access · Block network access · **Check access…** · Timer · Add to apps list · Open containing folder · Copy |
-| **Traffic** | Upload speed limit… |
-| **Packets log** | **Show in list** · **Check access…** · Timer · Allow network access · Create rule for this address… · Copy |
+| **Connections** | Allow network access · Block network access · **Check access…** · Timer · **🔎 What is this program?** · **🛡 Check on VirusTotal** · Add to apps list · Open containing folder · Copy |
+| **Traffic** | Upload speed limit… · **🔎 What is this program?** · **🛡 Check on VirusTotal** |
+| **Packets log** | **Show in list** · **Check access…** · Timer · **🔎 What is this program?** · **🛡 Check on VirusTotal** · Allow network access · Create rule for this address… · Copy |
+
+**🔎 What is this program?** opens a web search for the program's file name in your browser. **🛡 Check on VirusTotal** opens VirusTotal with the file's **SHA-256 fingerprint**, which Citadel works out on this PC (the file itself is never uploaded; "not found" there means nobody has uploaded that file yet). The VirusTotal item is greyed for a moment while the fingerprint is prepared, and is missing for files Citadel can't fingerprint (missing or over 300 MB). Both need a real file path, so Services and Store apps don't have them.
 
 **Check access…** (Apps, Connections, Packets log) explains whether an app can connect: how it is allowed (ticked, timer
 with time left, pattern, LAN only), the quick mode, **which Citadel filters Windows has installed for it right now**
@@ -204,7 +205,9 @@ Shown at the bottom right when an app that isn't allowed is stopped by the "bloc
 | Create rule… | Rule for this app and address. |
 | Don't notify for this app | Mute it. |
 
-Shows app, path, address, port and protocol, direction and time; *+N* when more are waiting.
+Shows the **program's description, company and version** (read from the file), its kind (Part of Windows, Installed program, Microsoft Store app, a program in a user folder…), whether it is **digitally signed** (and by whom, or a ⚠ warning), the address, its **Name** (reverse-DNS lookup of the remote IPv4 address, where one exists), port and protocol, direction and time; *+N* when more are waiting. Two links, **🔎 What is this program? (web search)** and **🛡 Check on VirusTotal**, help you decide before you click Allow (see section 6).
+
+If Citadel is minimised or hidden in the tray when a new app is blocked, the window comes forward and the taskbar button flashes (Settings → Notifications → *Show Citadel when a new app is blocked while it is minimised or in the tray*; Windows may refuse to take focus, in which case the taskbar button flashes).
 Same app at most once per *timeout* (default 60 s). With the password lock on, only *Later* works without unlocking.
 
 ## 8. Rule editor and rule syntax
@@ -228,8 +231,12 @@ allow rules with no app ticked are tagged *all apps*. Check access lists such ru
 
 ## 9. Settings
 
+Every page scrolls, and the window has **OK** and **Cancel** buttons: changes take effect as you make them, **OK** keeps them, **Cancel** (or ✕) puts back the settings from when the window opened. (The *Start with Windows* task is changed at once and isn't undone by Cancel.)
+
 ### General
-Text size (75–250 %) · **Encrypt the saved profile (recommended)** · Always on top · Show filenames only · Show search bar · Theme ·
+Text size (75–250 %) · **Encrypt the saved profile (recommended)** · Always on top · Show filenames only · Show search bar · Theme (dark by default on a new install) · **Language** (English, Español, Français, Deutsch, Português, Italiano, Türkçe, Nederlands, Polski, Bahasa Indonesia, Русский; AI-assisted translations; Arabic, Urdu, Punjabi, Hindi and Chinese/Japanese/Korean are not available yet) ·
+**Startup: Start Citadel when Windows starts** (creates a scheduled task called *Citadel* that runs at sign-in with full rights, so there is no prompt, and opens Citadel quietly in the tray; needs administrator rights to change; unticking deletes the task) ·
+**Program signatures: Warn about unsigned or disguised programs** · **Updates: Check for a new version of Citadel** (+ Check now) ·
 Confirmations: on exit · on exit when timers are active · when clearing the log · when allowing an app.
 
 ### Filtering
@@ -240,7 +247,7 @@ After Citadel closes: **Permanent rules** / **Temporary rules**.
 Disable / Allow / Block for each built-in list.
 
 ### Notifications
-Enable notifications · Enable notifications sound · Stay quiet when a full-screen app is in front · Time between similar notifications (0–604 800 s).
+Enable notifications · Enable notifications sound · Stay quiet when a full-screen app is in front · **Show Citadel when a new app is blocked while it is minimised or in the tray** · Time between similar notifications (0–604 800 s).
 
 ### Packets log
 Write blocked packets to a log file · **Encrypt the log file** (on by default) · **Also list allowed connections** · Maximum log size (kB; the file is cleared when it reaches it) · log file location.
@@ -252,8 +259,7 @@ Write blocked packets to a log file · **Encrypt the log file** (on by default) 
 | Start-up protection | Boot-time filters block traffic while Windows starts, until Citadel's permanent filters load (this PC talking to itself still works). |
 | Port-scan protection | No "port unreachable" replies and closed TCP ports dropped silently (Microsoft's recommended method). |
 | Program signature checks | Windows checks each allowed program's digital signature on this PC. A ⚠ in the Apps list marks programs that are unsigned, have a broken signature, or are named like a core Windows file (svchost.exe …) but sit outside the Windows folder. **Check access** shows who signed it. Switch off in Settings → General. |
-| Block whole countries | Pick a country in Settings → Blocklists and Citadel downloads that country's IPv4 address ranges (ipdeny.com) and blocks them for all apps, refreshing daily. Remove it with ✕. |
-| Hosts-file protection | Remembers the hosts file; every 10 s checks for changes and asks **Restore the old file** or **Keep the change**, listing new lines. |
+| Hosts-file protection | Remembers the hosts file; every 10 s checks for changes and asks **Restore the old file** or **Keep the change**, listing new lines. Citadel's own website-list updates are approved automatically (the check pauses while an update is being written). |
 | Closing the window keeps Citadel in the tray | ✕ hides instead of quitting. |
 | **Password lock** | Set / change / remove a password (6+ characters). While locked, everything can be viewed but nothing changed; menus, tabs, modes and notifications ask to unlock. Locks again when hidden to the tray or restarted. |
 
@@ -268,8 +274,8 @@ While hidden, timers, learning, tamper and hosts checks, notifications and list 
 - Profile encrypted with **Windows Data Protection** for your account on this PC (`profile.dat`); unreadable copies are set aside, never overwritten.
 - Exports: **AES-256-GCM** with a key from your password (**PBKDF2-SHA256, 600 000 rounds**); wrong passwords and changed files are rejected.
 - Lock password stored only as a salted PBKDF2 hash, checked in constant time.
-- No telemetry, no update checks. Network use by Citadel itself: downloading the threat lists you add (HTTPS, WinHTTP inside `citadel.exe`), resolving website names in your rules.
-- System changes are limited to Citadel's own filters, one marked hosts-file section (website lists), Windows Defender Firewall on/off when you ask in the update pop-up, and QoS upload limits you set.
+- No telemetry. Network use by Citadel itself: downloading the threat lists and country lists you add (HTTPS, WinHTTP inside `citadel.exe`), checking GitHub for a new release (start-up and every few hours; Settings → General → Updates turns it off; nothing is installed by Citadel), resolving website names in your rules, and a reverse-DNS lookup of a blocked connection's address for the pop-up's **Name** line. Program signature checks and SHA-256 fingerprints are worked out locally; nothing is sent anywhere unless you click **VirusTotal** or **web search**, which open your browser.
+- System changes are limited to Citadel's own filters, one marked hosts-file section (website lists), Windows Defender Firewall on/off when you ask in the update pop-up, QoS upload limits you set, and the scheduled task *Citadel* if you tick **Start Citadel when Windows starts**.
 
 Details: [SECURITY.md](../SECURITY.md).
 
@@ -280,6 +286,7 @@ citadel.exe                    open Citadel
 citadel.exe -install           turn filters on (administrator)
 citadel.exe -install -temp     turn filters on until the next restart
 citadel.exe -uninstall         remove all of Citadel's filters (administrator)
+citadel.exe --tray             open hidden in the tray (used by Start with Windows)
 ```
 
 ## 13. Keyboard and mouse
@@ -301,6 +308,7 @@ citadel.exe -uninstall         remove all of Citadel's filters (administrator)
 | `%APPDATA%\Citadel\citadel.log` | Optional packets log, encrypted line by line with Windows data protection (readable only by this Windows account on this PC; **Export log…** saves a readable CSV). With encryption off it is plain CSV (date, app, path, local address/port, remote address/port, protocol, filter, filter id, direction, state, IP version). Allowed connections are logged with state *Allowed*). |
 | `%APPDATA%\Citadel\lists\` | Downloaded online blocklists. |
 | `citadel.ini` next to `citadel.exe` | Portable mode: keep everything beside the program. |
+| Task Scheduler → *Citadel* | Only if *Start Citadel when Windows starts* is ticked. |
 
 A profile from the earlier "Bulwark" name is carried over automatically, and the old readable copy removed.
 
@@ -318,7 +326,10 @@ A profile from the earlier "Bulwark" name is carried over automatically, and the
 | Encrypt the log file · show allowed connections | On · Off |
 | Encrypted profile · close to tray · tamper protection | On · On · On |
 | Start-up · port-scan · hosts-file protection | Off · Off · Off |
-| Text size · theme | 115 % · follow Windows |
+| Text size · theme · language | 115 % · dark (new installs) · English |
+| Program signature checks · update check | On · On |
+| Show Citadel when a new app is blocked while minimised | On |
+| Start Citadel when Windows starts | Off |
 
 ## 16. Requirements and limits
 

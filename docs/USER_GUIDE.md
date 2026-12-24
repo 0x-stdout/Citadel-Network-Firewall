@@ -75,10 +75,14 @@ Tick or untick an app, or double-click it. Right-click for more:
 | Match any version (survives updates) | Turns version numbers in the path into `*`. Great for apps that move to a new folder on every update (e.g. Microsoft Store apps). |
 | Edit path… | Write your own pattern: `*` = any text, `?` = one character. |
 | Upload speed limit… | Slow down how fast the app can **send** data (Windows can't limit downloads). |
+| 🔎 What is this program? | Opens a web search for the file name. |
+| 🛡 Check on VirusTotal | Opens VirusTotal with the file's SHA-256 fingerprint (worked out on your PC; the file isn't uploaded). Also in the Connections, Packets log and Traffic right-click menus. |
 | Disable notifications | Stop pop-ups for this app. |
 | Open containing folder · Copy path · Delete | As named. Entries with a 🔒 are needed by Windows or Citadel. |
 
 Tags next to the name: **any version · N matches**, **LAN only**, **↑ KB/s** (upload limit).
+
+**Sorting.** Click a column heading on any tab to sort: A–Z, click again for Z–A, a third time for the normal order. The ✔ heading puts allowed items first. On the Apps tab the order applies inside each group.
 
 ### Checking an "any version" entry
 
@@ -126,6 +130,10 @@ like `*.example.com` aren't supported (Windows filters work on addresses).
 Three built-in lists, each **Disable / Allow / Block**:
 Microsoft spying and telemetry (blocked by default), Microsoft update, Microsoft applications.
 
+### Block a whole country
+
+In the **Bad IP addresses** card, open **🌍 Block a country**, pick a country and Citadel adds that country's address ranges as a list (refreshed daily). Every app is then blocked from reaching them. Remove it with ✕. This also blocks that country's websites and services, so use it with care.
+
 ### Known-bad addresses and websites (threat lists)
 
 Citadel can keep itself up to date with free public threat lists:
@@ -165,10 +173,20 @@ secure DNS (DNS over HTTPS) may not use the hosts file.
 
 When an app that isn't allowed tries to connect, a card appears at the bottom right:
 **Allow**, **Block**, **Later**, **Allow for 30 minutes**, **Create rule…**, or
-**Don't notify for this app**. Settings → Notifications sets the sound, quiet mode for
-full-screen apps, and how often the same app may notify (default 60 s).
+**Don't notify for this app**. The card also tells you what the program is: its description,
+company and version, whether it is digitally signed, and the name of the address it tried to reach.
+Click **🔎 What is this program? (web search)** or **🛡 Check on VirusTotal** to check it before you
+decide. If Citadel is minimised or in the tray, the window comes forward (or the taskbar button
+flashes). Settings → Notifications sets the sound, quiet mode for full-screen apps, whether the window
+comes forward, and how often the same app may notify (default 60 s).
 
 ## 10. Protection settings
+
+Settings has six pages (General, Filtering, Blocklist, Notifications, Packets log, Protection). Every
+page scrolls. Changes take effect as you make them; **OK** keeps them and **Cancel** (or ✕) puts back what
+you had when you opened the window. In **General** you can also pick the **language** (11 languages),
+the theme (dark by default), turn on **Start Citadel when Windows starts**, and switch off program
+signature checks or update checks.
 
 Settings → **Protection**:
 
@@ -177,7 +195,7 @@ Settings → **Protection**:
 | Tamper protection | If something removes Citadel's filters, they're put back within 15 seconds. |
 | Start-up protection | Blocks the network while Windows starts, until Citadel's filters load. |
 | Port-scan protection | Closed ports stay silent, so scanners can't map your PC. |
-| Hosts-file protection | Warns when the hosts file changes and can put the old one back. |
+| Hosts-file protection | Warns when the hosts file changes and can put the old one back. Citadel's own website-list updates don't trigger it. |
 | Keep in tray on close | The window's ✕ hides Citadel in the tray. |
 | Password lock | Changes need a password. Citadel locks again when hidden or restarted. Forgotten passwords can't be recovered. |
 
@@ -185,6 +203,8 @@ Settings → **Protection**:
 
 Click the Citadel shield in the notification area to open the window. Right-click for the quick
 modes, Enable/Disable filters and **Exit**. **File → Exit** in the window also really quits.
+With **Start Citadel when Windows starts** ticked (Settings → General), Citadel opens in the tray when you
+sign in, with full rights and no prompt.
 
 ## 12. Your data, export and import
 

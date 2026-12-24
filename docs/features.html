@@ -126,12 +126,13 @@
 <tr><td>Apps</td><td>Allow/Block · <b>Check access…</b> · <b>Timer</b> (Disable, 5/15 min, 1/4/12/24 hr) · <b>Local network only</b> · Create rule… · <b>Match any version</b> · <b>Edit path…</b> · <b>Upload speed limit…</b> · notifications on/off · Open containing folder · Copy path · Delete</td></tr>
 <tr><td>Services, UWP apps</td><td>Allow/Block · Timer · Create rule… · Copy name</td></tr>
 <tr><td>Rules</td><td>Enable/Disable · View/add apps… (system) · Edit… · Delete (user)</td></tr>
-<tr><td>Connections</td><td>Allow · Block · <b>Check access…</b> · Timer · Add to apps list · Open containing folder · Copy</td></tr>
-<tr><td>Traffic</td><td>Upload speed limit…</td></tr>
-<tr><td>Packets log</td><td><b>Show in list</b> · <b>Check access…</b> · Timer · Allow · Create rule for this address… · Copy</td></tr></table>
+<tr><td>Connections</td><td>Allow · Block · <b>Check access…</b> · Timer · <b>🔎 What is this program?</b> · <b>🛡 Check on VirusTotal</b> · Add to apps list · Open containing folder · Copy</td></tr>
+<tr><td>Traffic</td><td>Upload speed limit… · <b>🔎 What is this program?</b> · <b>🛡 Check on VirusTotal</b></td></tr>
+<tr><td>Packets log</td><td><b>Show in list</b> · <b>Check access…</b> · Timer · <b>🔎 What is this program?</b> · <b>🛡 Check on VirusTotal</b> · Allow · Create rule for this address… · Copy</td></tr></table>
 <div class="note"><b>Check access…</b> shows how the app is allowed (tick, timer, pattern, LAN only), the quick mode, <b>which Citadel filters Windows has installed for it now</b> and its recent blocks (Citadel, a blocklist or another firewall); it re-applies the filters if an allowed app is missing. A failed filter update stays visible in the status bar (<i>⚠ Filters not updated — click to retry</i>).<br>
 <b>Edit path…</b> takes <code>*</code> and <code>?</code> and lists matches as you type. <b>Upload speed limit…</b>: No limit, 64 KB/s, 256 KB/s, 1 MB/s, 5 MB/s or custom — uploads only. The limit matches the program's full path and is removed when the app is deleted or purged.</div></section>
 
+<div class="note"><b>🔎 What is this program?</b> opens a web search for the file name. <b>🛡 Check on VirusTotal</b> opens VirusTotal with the file's SHA-256 fingerprint, worked out on your PC; the file is never uploaded. Both need a real file path, so Services and Store apps don't have them.</div>
 <section id="notice"><h2><span class="n">7</span>Blocked-connection notification</h2>
 <table><tr><td><b>Allow</b></td><td>Allow permanently.</td></tr><tr><td><b>Block</b></td><td>Keep blocked, stop notifying.</td></tr>
 <tr><td><b>Later</b></td><td>Dismiss.</td></tr><tr><td>Allow for 30 minutes</td><td>Timer.</td></tr>
@@ -150,10 +151,10 @@
 <section id="settings"><h2><span class="n">9</span>Settings</h2>
 <table>
 <tr><th>Page</th><th>Options</th></tr>
-<tr><td>General</td><td>Text size (75–250 %) · Encrypt the saved profile · Always on top · Show filenames only · Show search bar · Theme · confirmations (exit, exit with timers, clearing the log, allowing an app)</td></tr>
+<tr><td>General</td><td>Text size (75–250 %) · Encrypt the saved profile · Always on top · Show filenames only · Show search bar · Theme (dark by default) · <b>Language</b> (11) · <b>Start Citadel when Windows starts</b> · Program signature checks · Update check · confirmations (exit, exit with timers, clearing the log, allowing an app)</td></tr>
 <tr><td>Filtering</td><td>Block outbound / inbound for all · Allow loopback · Allow IPv6 · Turn off system rules · Permanent / Temporary rules</td></tr>
 <tr><td>Blocklist</td><td>Disable / Allow / Block per list</td></tr>
-<tr><td>Notifications</td><td>Enable · sound · quiet in full screen · time between similar notifications</td></tr>
+<tr><td>Notifications</td><td>Enable · sound · quiet in full screen · <b>show Citadel when a new app is blocked while minimised</b> · time between similar notifications</td></tr>
 <tr><td>Packets log</td><td>Write to a log file · <b>Encrypt the log file</b> (on by default) · <b>Also list allowed connections</b> · maximum size (kB) · location</td></tr>
 <tr><td>Protection</td><td><b>Tamper protection</b> (15 s check) · <b>Start-up protection</b> (boot-time filters) · <b>Port-scan protection</b> · <b>Hosts-file protection</b> (10 s check, restore/keep) · keep in tray on close · <b>Password lock</b> (set/change/remove, 6+ characters)</td></tr>
 </table></section>
@@ -165,13 +166,14 @@
 <ul><li>Profile encrypted with Windows Data Protection for your account (<code>profile.dat</code>).</li>
 <li>Exports: AES-256-GCM, key from PBKDF2-SHA256 (600 000 rounds).</li>
 <li>Lock password stored only as a salted hash; constant-time check.</li>
-<li>No telemetry or update checks; Citadel only goes online for the lists you add and the names in your rules.</li></ul></section>
+<li>No telemetry. Citadel goes online only for the lists you add, the names in your rules, the name of a blocked address, and a check for a new release (can be switched off). Signature checks and file fingerprints are worked out on your PC.</li></ul></section>
 
 <section id="cli"><h2><span class="n">12</span>Command line</h2>
 <pre>citadel.exe                    open Citadel
 citadel.exe -install           turn filters on (administrator)
 citadel.exe -install -temp     until the next restart
-citadel.exe -uninstall         remove all of Citadel's filters</pre></section>
+citadel.exe -uninstall         remove all of Citadel's filters
+citadel.exe --tray             open hidden in the tray (Start with Windows)</pre></section>
 
 <section id="keys"><h2><span class="n">13</span>Keyboard and mouse</h2>
 <table><tr><td><kbd>Ctrl +</kbd> <kbd>Ctrl −</kbd> <kbd>Ctrl 0</kbd></td><td>Text size</td></tr>
@@ -193,7 +195,8 @@ citadel.exe -uninstall         remove all of Citadel's filters</pre></section>
 <tr><td>Encrypt the log file · show allowed connections</td><td>On · Off</td></tr>
 <tr><td>Encrypted profile · close to tray · tamper protection</td><td>On · On · On</td></tr>
 <tr><td>Start-up · port-scan · hosts-file protection</td><td>Off · Off · Off</td></tr>
-<tr><td>Text size · theme</td><td>115 % · follow Windows</td></tr></table></section>
+<tr><td>Text size · theme · language</td><td>115 % · dark · English</td></tr>
+<tr><td>Signature checks · update check · start with Windows</td><td>On · On · Off</td></tr></table></section>
 
 <section id="limits"><h2><span class="n">16</span>Requirements and limits</h2>
 <ul><li>Windows 10 or 11, 64-bit; administrator rights to change filters.</li>
@@ -202,6 +205,6 @@ citadel.exe -uninstall         remove all of Citadel's filters</pre></section>
 <li>Upload limits use Windows QoS; downloads can't be limited.</li>
 <li>Timers and Learning advance only while Citadel runs (window or tray).</li></ul></section>
 </main>
-<footer>Citadel 1.1.1 · <a href="index.html">User guide</a> · <a href="comparison.html">Comparison</a> · <a href="FEATURES.md">Markdown version</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+<footer>Citadel 1.7.0 · <a href="index.html">User guide</a> · <a href="comparison.html">Comparison</a> · <a href="FEATURES.md">Markdown version</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
 </body>
 </html>

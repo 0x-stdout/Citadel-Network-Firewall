@@ -33,7 +33,12 @@ It does not change or replace Windows Firewall; both run side by side.
 | **Packets log** | Every blocked connection with app icon, address and port; optional log file. |
 | **Protection** | Password lock, tamper protection, start-up protection, port-scan protection, hosts-file watch. |
 | **Private by design** | Profile stored encrypted for your Windows account; password-protected exports. |
-| **Comfortable** | Light/dark theme, adjustable text size, IPv4 and IPv6. |
+| **Know what it is** | Blocked-connection pop-ups show the program's description, company, version, digital signature and the name of the address; right-click any program for **What is this program?** (web search) and **Check on VirusTotal** (SHA-256 fingerprint, nothing uploaded). |
+| **Program signature checks** | ⚠ marks programs that are unsigned, have a broken signature or pose as core Windows files. |
+| **Block whole countries** | One click adds a country's address ranges to the blocklist (40 countries, refreshed daily). |
+| **Sortable tables** | Click any column heading on any tab to sort. |
+| **Start with Windows** | Optional: opens quietly in the tray at sign-in, with full rights and no prompt. |
+| **Comfortable** | Dark theme by default (or light), adjustable text size, **11 languages**, IPv4 and IPv6. |
 
 ## Getting started
 
@@ -74,6 +79,7 @@ citadel.exe                    open Citadel
 citadel.exe -install           turn filters on
 citadel.exe -install -temp     turn filters on until the next restart
 citadel.exe -uninstall         remove all of Citadel's filters
+citadel.exe --tray             open hidden in the tray (used by Start with Windows)
 ```
 
 ## Where your data lives

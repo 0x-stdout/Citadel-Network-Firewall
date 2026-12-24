@@ -84,4 +84,4 @@ protocol, filter name, filter id, direction, Allowed/Blocked — 13 quoted CSV f
 
 ## Other features
 
-Quick modes, learning (30 min), tray, password lock, tamper protection (15 s), start-up and port-scan protection, hosts-file watch (10 s), online blocklists (24 h), website names in rules (re-resolved every 60 s), path patterns, local-network-only apps, traffic per app and QoS upload limits. Values and sources are listed in `mechanics.json`; behaviour is described in [FEATURES.md](FEATURES.md).
+Quick modes, learning (30 min), tray, password lock, tamper protection (15 s), start-up and port-scan protection, hosts-file watch (10 s), online blocklists (24 h), website names in rules (re-resolved every 60 s), path patterns, local-network-only apps, traffic per app, QoS upload limits, program signature checks (WinVerifyTrust), SHA-256 fingerprints for VirusTotal lookups, country blocking (ipdeny.com lists, daily), 11 languages, an update check (GitHub releases), and an optional scheduled task (*Citadel*, `citadel.exe --tray`) for Start with Windows. Values and sources are listed in `mechanics.json`; behaviour is described in [FEATURES.md](FEATURES.md).

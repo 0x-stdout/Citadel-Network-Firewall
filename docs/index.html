@@ -121,7 +121,7 @@
 <section id="apps">
   <h2><span class="n">4</span>Allowing and blocking apps</h2>
   <p>Apps are grouped: <span class="tag ok">with internet access</span> <span class="tag warn">with timer</span>
-  <span class="tag acc">with user rules</span> <span class="tag bad">without internet access</span>. Tick an app or double-click it.
+  <span class="tag acc">with your own rules (allowed)</span> <span class="tag acc">with your own rules (blocked)</span> <span class="tag bad">without internet access</span>. Tick an app or double-click it. Click any column heading to sort.
   Right-click for more:</p>
   <table>
     <tr><th>Menu item</th><th>Use</th></tr>
@@ -131,6 +131,8 @@
     <tr><td>Match any version</td><td>Version numbers in the path become <code>*</code>, so the entry survives updates.</td></tr>
     <tr><td>Edit path…</td><td>Your own pattern: <code>*</code> any text, <code>?</code> one character.</td></tr>
     <tr><td>Upload speed limit…</td><td>Slow down sending (Windows can't limit downloads).</td></tr>
+    <tr><td>🔎 What is this program?</td><td>Web search for the file name.</td></tr>
+    <tr><td>🛡 Check on VirusTotal</td><td>Opens VirusTotal with the file's SHA-256 fingerprint (worked out on your PC; nothing is uploaded). Also in the Connections, Packets log and Traffic menus.</td></tr>
     <tr><td>Disable notifications</td><td>No more pop-ups for this app.</td></tr>
   </table>
   <h3>Checking an "any version" entry</h3>
@@ -197,7 +199,7 @@
     <tr><td>Tamper protection</td><td>Removed filters are put back within 15 seconds.</td></tr>
     <tr><td>Start-up protection</td><td>Blocks the network while Windows starts, until Citadel's filters load.</td></tr>
     <tr><td>Port-scan protection</td><td>Closed ports stay silent.</td></tr>
-    <tr><td>Hosts-file protection</td><td>Warns when the hosts file changes; can restore it.</td></tr>
+    <tr><td>Hosts-file protection</td><td>Warns when the hosts file changes; can restore it. Citadel's own list updates don't trigger it.</td></tr>
     <tr><td>Password lock</td><td>Changes need a password; locks again when hidden or restarted. Can't be recovered if forgotten.</td></tr>
   </table>
 </section>
@@ -205,7 +207,7 @@
 <section id="tray">
   <h2><span class="n">11</span>The tray icon</h2>
   <p>Click the Citadel shield in the notification area to open the window; right-click for quick modes, Enable/Disable filters and <b>Exit</b>.
-  The window's ✕ hides Citadel in the tray; <b>File → Exit</b> quits.</p>
+  The window's ✕ hides Citadel in the tray; <b>File → Exit</b> quits. With <b>Settings → General → Start Citadel when Windows starts</b> ticked, Citadel opens in the tray at sign-in with full rights and no prompt.</p>
 </section>
 
 <section id="data">
@@ -234,6 +236,6 @@ citadel.exe -uninstall        remove all of Citadel's filters</pre>
 </section>
 </main>
 
-<footer>Citadel 1.1.1 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+<footer>Citadel 1.7.0 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
 </body>
 </html>

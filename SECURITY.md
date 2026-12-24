@@ -19,6 +19,7 @@ aside as `profile.dat.unreadable-<time>` and never overwrites it.
 | Windows' hosts file | Only when you add a *Bad websites* list | Citadel writes one marked section (`# >>> Citadel website blocklist …`) and nothing else; removing the last list removes the section. Hosts-file protection treats Citadel's own changes as approved. |
 | Windows Defender Firewall | Only when you click *Turn off Defender Firewall* in the update pop-up | The pop-up after the update offers *Turn Defender Firewall back on* (only if it was on before). |
 | QoS policies | Only when you set an upload limit | Set the limit back to *No limit*. |
+| Task Scheduler | Only when you tick *Start Citadel when Windows starts* (Settings → General) | Untick it; the task *Citadel* is deleted. The task runs `citadel.exe --tray` at your sign-in with full rights (so there is no prompt), no battery or run-time limit. |
 
 ## Exports
 
@@ -36,12 +37,18 @@ always recover.
 
 ## Network access by Citadel itself
 
-Citadel goes online only to download the threat lists you add, to look up website names you put
-in rules, and to ask `api.github.com` whether a newer release exists (start-up and every few
+Citadel goes online only to download the threat lists and country lists you add (ipdeny.com for
+countries), to look up website names you put in rules, to look up the name of a blocked connection's
+address (reverse DNS, shown in the pop-up), and to ask `api.github.com` whether a newer release exists (start-up and every few
 hours; Settings → General → Updates turns it off). All of it uses HTTPS through Windows' own
 WinHTTP inside `citadel.exe`. The update check sends no information about you beyond what any web
 request carries, and Citadel never downloads or runs an update itself: it opens the download page
 and you run the installer. There is no telemetry and no account.
+
+Program signature checks (Windows' own `WinVerifyTrust`) and the SHA-256 fingerprint used for
+**Check on VirusTotal** are worked out on your PC. Nothing is sent to anyone unless you click
+**Check on VirusTotal** or **What is this program?**: those open your browser, with only the fingerprint
+(VirusTotal) or the file name (web search) in the address. Citadel never uploads a file.
 
 ## Filters
 

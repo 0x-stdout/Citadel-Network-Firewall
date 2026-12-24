@@ -227,6 +227,10 @@
     {"name": "online blocklist refresh", "group": "blocklist", "value": 86400, "unit": "s", "estimated": true},
     {"name": "lock password key derivation", "group": "security", "value": "PBKDF2-SHA256, 600000 rounds", "source": "OWASP 2023 recommendation"},
     {"name": "upload limit method", "group": "traffic", "value": "Windows QoS policy (uploads only)", "source": "New-NetQosPolicy -ThrottleRateActionBitsPerSecond"},
-    {"name": "close button", "group": "interface", "value": "hide to tray", "estimated": true}
+    {"name": "close button", "group": "interface", "value": "hide to tray", "estimated": true},
+    {"name": "start with Windows task", "group": "interface", "value": "Task Scheduler task \"Citadel\": citadel.exe --tray at logon, highest privileges", "source": "Citadel design"},
+    {"name": "program signature check", "group": "protection", "value": "WinVerifyTrust (embedded signature, then catalog)", "source": "Windows API"},
+    {"name": "VirusTotal lookup", "group": "interface", "value": "SHA-256 of the file, computed locally; only the hash is put in the address", "source": "Citadel design"},
+    {"name": "country block list refresh", "group": "blocklists", "value": "daily, IPv4 ranges from ipdeny.com", "source": "Citadel design"}
   ]
 }
