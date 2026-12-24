@@ -50,7 +50,7 @@ It does not change or replace Windows Firewall; both run side by side.
 
 ## Install
 
-Download **Citadel-Setup.exe** from the [latest release](https://github.com/BigsmokeLondon/Citadel-Network-Firewall/releases/latest)
+Download **Citadel-Setup.exe** from the [latest release](https://github.com/0x-stdout/Citadel-Network-Firewall/releases/latest)
 and run it. Installing a newer one over an older one upgrades it. Windows may show a SmartScreen
 warning because the installer is not code-signed. Citadel checks GitHub for new versions and tells
 you when one is out (Settings → General → Updates).

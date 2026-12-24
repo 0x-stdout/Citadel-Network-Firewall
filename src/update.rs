@@ -6,7 +6,7 @@
 use serde_json::Value;
 
 /// GitHub "owner/repo" that publishes Citadel's releases.
-pub const REPO: &str = "BigsmokeLondon/Citadel-Network-Firewall";
+pub const REPO: &str = "0x-stdout/Citadel-Network-Firewall";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Release {

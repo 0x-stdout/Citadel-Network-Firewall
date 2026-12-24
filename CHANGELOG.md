@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 — December 2026
+
+- The project moved to a new GitHub address (github.com/0x-stdout/Citadel-Network-Firewall). The update check, the About-window links, the installer and the README now use it. Old links keep forwarding.
+
 ## 1.7.0 — December 2026
 
 - Right-click any program on the Apps, Connections, Packets log or Traffic tab for "🔎 What is this program? (web search)" and "🛡 Check on VirusTotal", the same checks as in the blocked-connection pop-up. VirusTotal uses only the file's SHA-256 fingerprint, worked out on this PC; the file itself is never uploaded.
