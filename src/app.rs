@@ -1312,6 +1312,7 @@ impl CitadelApp {
                     .inner_margin(egui::Margin::symmetric(16, 10)),
             )
             .show(ui, |ui| {
+                let narrow = ui.available_width() < 880.0;
                 ui.horizontal(|ui| {
                     theme::draw_shield(ui, 34.0, p.accent);
                     ui.add_space(2.0);
@@ -1329,7 +1330,7 @@ impl CitadelApp {
                         ("Filters are disabled", p.bad)
                     };
                     theme::pill(ui, &crate::i18n::t(text), color);
-                    if !self.filters_known {
+                    if !self.filters_known && !narrow {
                         ui.label(RichText::new(crate::i18n::t("(last known)")).small().color(p.muted))
                             .on_hover_text("Windows reports the real state only to administrators.");
                     }
@@ -1359,7 +1360,10 @@ impl CitadelApp {
                             theme::tag(ui, &crate::i18n::t("Administrator"), p.ok);
                         } else {
                             let r = ui.add(
-                                egui::Button::new(RichText::new(crate::i18n::t("Run as administrator")).color(p.warn))
+                                egui::Button::new(
+                                    RichText::new(if narrow { crate::i18n::t("Run as admin") } else { crate::i18n::t("Run as administrator") })
+                                        .color(p.warn),
+                                )
                                     .fill(p.warn.gamma_multiply(0.1))
                                     .stroke(Stroke::new(1.0, p.warn.gamma_multiply(0.5))),
                             );
@@ -1489,6 +1493,7 @@ impl CitadelApp {
                     .inner_margin(egui::Margin::symmetric(14, 5)),
             )
             .show(ui, |ui| {
+                let narrow = ui.available_width() < 900.0;
                 ui.horizontal(|ui| {
                     let (dot, text) = if self.busy {
                         (p.warn, "Applying filters")
@@ -1516,13 +1521,15 @@ impl CitadelApp {
                         (false, false) => "Rules only",
                     };
                     ui.label(RichText::new(crate::i18n::t(mode)).small().color(p.muted));
-                    ui.separator();
-                    let monitor = if self.monitor.is_some() {
-                        crate::i18n::t("Watching for blocked packets")
-                    } else {
-                        format!("Packet watch off: {}", self.monitor_error.clone().unwrap_or_default())
-                    };
-                    ui.label(RichText::new(monitor).small().color(p.muted));
+                    if !narrow {
+                        ui.separator();
+                        let monitor = if self.monitor.is_some() {
+                            crate::i18n::t("Watching for blocked packets")
+                        } else {
+                            format!("Packet watch off: {}", self.monitor_error.clone().unwrap_or_default())
+                        };
+                        ui.label(RichText::new(monitor).small().color(p.muted));
+                    }
                     if let Some(e) = self.fx.apply_error.clone() {
                         ui.separator();
                         let r = ui.add(

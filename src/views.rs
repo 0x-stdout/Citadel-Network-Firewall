@@ -386,7 +386,7 @@ impl CitadelApp {
 
     /// The panel on the right of the Apps tab: details of the one selected app.
     pub(crate) fn app_detail(&mut self, ui: &mut Ui, p: &Pal) {
-        if self.selected.len() != 1 {
+        if self.selected.len() != 1 || ui.max_rect().width() < 1000.0 {
             return;
         }
         let Some(path) = self.selected.iter().next().cloned() else { return };

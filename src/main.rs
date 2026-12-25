@@ -62,7 +62,7 @@ fn main() -> eframe::Result<()> {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Citadel")
         .with_inner_size(size)
-        .with_min_inner_size([960.0, 560.0])
+        .with_min_inner_size([1000.0, 560.0])
         .with_icon(Arc::new(theme::icon()));
     if shot_path.is_some() {
         // Checks run in the background: don't take focus, stay behind other windows.
