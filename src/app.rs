@@ -1178,9 +1178,9 @@ impl CitadelApp {
                     ui.menu_button("View", |ui| {
                         let s = &mut self.profile.settings;
                         let mut ch = false;
-                        ch |= ui.checkbox(&mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
-                        ch |= ui.checkbox(&mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
-                        ch |= ui.checkbox(&mut s.always_on_top, crate::i18n::t("Always on top")).changed();
+                        ch |= crate::theme::check(ui, &mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
+                        ch |= crate::theme::check(ui, &mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
+                        ch |= crate::theme::check(ui, &mut s.always_on_top, crate::i18n::t("Always on top")).changed();
                         ui.separator();
                         ui.label(RichText::new(crate::i18n::t("Theme")).small().color(p.muted));
                         ch |= ui.radio_value(&mut s.dark_theme, None, "Follow Windows").changed();
@@ -1219,10 +1219,10 @@ impl CitadelApp {
                         }
                         let s = &mut self.profile.settings;
                         let mut ch = false;
-                        ch |= ui.checkbox(&mut s.block_outbound, crate::i18n::t("Block outbound connections for all")).changed();
-                        ch |= ui.checkbox(&mut s.block_inbound, crate::i18n::t("Block inbound connections for all")).changed();
-                        ch |= ui.checkbox(&mut s.allow_loopback, crate::i18n::t("Allow loopback connections for all")).changed();
-                        ch |= ui.checkbox(&mut s.allow_ipv6, crate::i18n::t("Allow IPv6 for all")).changed();
+                        ch |= crate::theme::check(ui, &mut s.block_outbound, crate::i18n::t("Block outbound connections for all")).changed();
+                        ch |= crate::theme::check(ui, &mut s.block_inbound, crate::i18n::t("Block inbound connections for all")).changed();
+                        ch |= crate::theme::check(ui, &mut s.allow_loopback, crate::i18n::t("Allow loopback connections for all")).changed();
+                        ch |= crate::theme::check(ui, &mut s.allow_ipv6, crate::i18n::t("Allow IPv6 for all")).changed();
                         ui.separator();
                         for g in BlockGroup::ALL {
                             ui.menu_button(g.label(), |ui| {
@@ -1236,9 +1236,9 @@ impl CitadelApp {
                             });
                         }
                         ui.separator();
-                        ch |= ui.checkbox(&mut s.internal_rules_disabled, crate::i18n::t("Turn off system rules")).changed();
-                        ch |= ui.checkbox(&mut s.notifications, crate::i18n::t("Enable notifications")).changed();
-                        ch |= ui.checkbox(&mut s.log_enabled, crate::i18n::t("Log blocked packets to a file")).changed();
+                        ch |= crate::theme::check(ui, &mut s.internal_rules_disabled, crate::i18n::t("Turn off system rules")).changed();
+                        ch |= crate::theme::check(ui, &mut s.notifications, crate::i18n::t("Enable notifications")).changed();
+                        ch |= crate::theme::check(ui, &mut s.log_enabled, crate::i18n::t("Log blocked packets to a file")).changed();
                         if ch {
                             self.changed(true);
                         }

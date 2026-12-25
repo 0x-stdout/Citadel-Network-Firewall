@@ -1843,26 +1843,26 @@ impl CitadelApp {
         let mut reapply = false;
         {
             let s = &mut self.profile.settings;
-            if ui.checkbox(&mut s.tamper_protection, crate::i18n::t("Tamper protection")).changed() {
+            if crate::theme::check(ui, &mut s.tamper_protection, crate::i18n::t("Tamper protection")).changed() {
                 changed = true;
             }
             hint(ui, p, "If something removes Citadel's filters, they are put back within 15 seconds.");
-            if ui.checkbox(&mut s.boottime, crate::i18n::t("Start-up protection")).changed() {
+            if crate::theme::check(ui, &mut s.boottime, crate::i18n::t("Start-up protection")).changed() {
                 changed = true;
                 reapply = true;
             }
             hint(ui, p, "Blocks the network while Windows starts, until Citadel's filters are loaded.");
-            if ui.checkbox(&mut s.stealth, crate::i18n::t("Port-scan protection")).changed() {
+            if crate::theme::check(ui, &mut s.stealth, crate::i18n::t("Port-scan protection")).changed() {
                 changed = true;
                 reapply = true;
             }
             hint(ui, p, "Closed ports stay silent, so scanners can't map this PC.");
-            if ui.checkbox(&mut s.hosts_protect, crate::i18n::t("Hosts-file protection")).changed() {
+            if crate::theme::check(ui, &mut s.hosts_protect, crate::i18n::t("Hosts-file protection")).changed() {
                 changed = true;
                 self.profile.hosts_hash = None;
             }
             hint(ui, p, "Warns you when something changes the hosts file, and can put the old one back.");
-            if ui.checkbox(&mut s.close_to_tray, crate::i18n::t("Closing the window keeps Citadel in the tray")).changed() {
+            if crate::theme::check(ui, &mut s.close_to_tray, crate::i18n::t("Closing the window keeps Citadel in the tray")).changed() {
                 changed = true;
             }
         }

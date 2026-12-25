@@ -296,7 +296,7 @@ impl CitadelApp {
                     );
                     ui.end_row();
                     ui.label(crate::i18n::t("Enabled"));
-                    ui.checkbox(&mut ed.rule.enabled, crate::i18n::t("Enable rule"));
+                    crate::theme::check(ui, &mut ed.rule.enabled, crate::i18n::t("Enable rule"));
                     ui.end_row();
                 });
                 ui.label(
@@ -332,7 +332,7 @@ impl CitadelApp {
                         }
                         let mut on = ed.rule.apps.iter().any(|a| a.eq_ignore_ascii_case(&path));
                         let label = if name == path { name.clone() } else { format!("{name}   —   {path}") };
-                        if ui.checkbox(&mut on, label).changed() {
+                        if crate::theme::check(ui, &mut on, label).changed() {
                             if on {
                                 ed.rule.apps.push(path.clone());
                             } else {
@@ -493,17 +493,16 @@ impl CitadelApp {
                                         changed = true;
                                     }
                                 });
-                                changed |= ui
-                                    .checkbox(&mut s.encrypt_profile, crate::i18n::t("Encrypt the saved profile (recommended)"))
+                                changed |= crate::theme::check(ui, &mut s.encrypt_profile, crate::i18n::t("Encrypt the saved profile (recommended)"))
                                     .changed();
                                 hint(
                                     ui,
                                     p,
                                     "Your apps, rules and settings are stored encrypted; only your Windows account on this PC can read them.",
                                 );
-                                changed |= ui.checkbox(&mut s.always_on_top, crate::i18n::t("Always on top")).changed();
-                                changed |= ui.checkbox(&mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
-                                changed |= ui.checkbox(&mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
+                                changed |= crate::theme::check(ui, &mut s.always_on_top, crate::i18n::t("Always on top")).changed();
+                                changed |= crate::theme::check(ui, &mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
+                                changed |= crate::theme::check(ui, &mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
                                 ui.horizontal(|ui| {
                                     ui.label(crate::i18n::t("Theme"));
                                     egui::ComboBox::from_id_salt("theme")
@@ -530,7 +529,7 @@ impl CitadelApp {
                                 ui.add_space(8.0);
                                 ui.label(RichText::new(crate::i18n::t("Startup")).font(semibold(13.5)));
                                 let mut on = *self.fx.autostart.get_or_insert_with(crate::extras::autostart_on);
-                                if ui.checkbox(&mut on, crate::i18n::t("Start Citadel when Windows starts")).changed() {
+                                if crate::theme::check(ui, &mut on, crate::i18n::t("Start Citadel when Windows starts")).changed() {
                                     match crate::extras::set_autostart(on) {
                                         Ok(()) => {
                                             self.fx.autostart = Some(on);
@@ -549,7 +548,7 @@ impl CitadelApp {
                                 );
                                 ui.add_space(8.0);
                                 ui.label(RichText::new(crate::i18n::t("Program signatures")).font(semibold(13.5)));
-                                changed |= ui.checkbox(&mut s.check_signatures, crate::i18n::t("Warn about unsigned or disguised programs")).changed();
+                                changed |= crate::theme::check(ui, &mut s.check_signatures, crate::i18n::t("Warn about unsigned or disguised programs")).changed();
                                 hint(
                                     ui,
                                     p,
@@ -557,7 +556,7 @@ impl CitadelApp {
                                 );
                                 ui.add_space(8.0);
                                 ui.label(RichText::new(crate::i18n::t("Updates")).font(semibold(13.5)));
-                                changed |= ui.checkbox(&mut s.check_updates, crate::i18n::t("Check for a new version of Citadel")).changed();
+                                changed |= crate::theme::check(ui, &mut s.check_updates, crate::i18n::t("Check for a new version of Citadel")).changed();
                                 hint(
                                     ui,
                                     p,
@@ -572,23 +571,22 @@ impl CitadelApp {
                                 });
                                 ui.add_space(8.0);
                                 ui.label(RichText::new(crate::i18n::t("Confirmations")).font(semibold(13.5)));
-                                changed |= ui.checkbox(&mut s.confirm_exit, crate::i18n::t("Show confirmation dialog on exit")).changed();
-                                changed |= ui
-                                    .checkbox(&mut s.confirm_exit_timer, crate::i18n::t("Show confirmation dialog on exit when timers are active"))
+                                changed |= crate::theme::check(ui, &mut s.confirm_exit, crate::i18n::t("Show confirmation dialog on exit")).changed();
+                                changed |= crate::theme::check(ui, &mut s.confirm_exit_timer, crate::i18n::t("Show confirmation dialog on exit when timers are active"))
                                     .changed();
-                                changed |= ui.checkbox(&mut s.confirm_log_clear, crate::i18n::t("Confirm when clearing the log")).changed();
-                                changed |= ui.checkbox(&mut s.confirm_allow, crate::i18n::t("Confirm when allowing an app")).changed();
+                                changed |= crate::theme::check(ui, &mut s.confirm_log_clear, crate::i18n::t("Confirm when clearing the log")).changed();
+                                changed |= crate::theme::check(ui, &mut s.confirm_allow, crate::i18n::t("Confirm when allowing an app")).changed();
                             }
                             1 => {
                                 let mut r = false;
-                                r |= ui.checkbox(&mut s.block_outbound, crate::i18n::t("Block outbound connections for all")).changed();
+                                r |= crate::theme::check(ui, &mut s.block_outbound, crate::i18n::t("Block outbound connections for all")).changed();
                                 hint(ui, p, "Only apps you allow (and rules) can connect out. Recommended.");
-                                r |= ui.checkbox(&mut s.block_inbound, crate::i18n::t("Block inbound connections for all")).changed();
+                                r |= crate::theme::check(ui, &mut s.block_inbound, crate::i18n::t("Block inbound connections for all")).changed();
                                 hint(ui, p, "Nothing can connect in unless a rule allows it.");
-                                r |= ui.checkbox(&mut s.allow_loopback, crate::i18n::t("Allow loopback connections for all")).changed();
+                                r |= crate::theme::check(ui, &mut s.allow_loopback, crate::i18n::t("Allow loopback connections for all")).changed();
                                 hint(ui, p, "Allows this computer and the local network (127.x, 10.x, 192.168.x ...).");
-                                r |= ui.checkbox(&mut s.allow_ipv6, crate::i18n::t("Allow IPv6 for all")).changed();
-                                r |= ui.checkbox(&mut s.internal_rules_disabled, crate::i18n::t("Turn off system rules")).changed();
+                                r |= crate::theme::check(ui, &mut s.allow_ipv6, crate::i18n::t("Allow IPv6 for all")).changed();
+                                r |= crate::theme::check(ui, &mut s.internal_rules_disabled, crate::i18n::t("Turn off system rules")).changed();
                                 hint(ui, p, "System rules keep DNS, DHCP and Windows services working.");
                                 ui.add_space(6.0);
                                 ui.label(RichText::new(crate::i18n::t("After Citadel closes")).font(semibold(13.5)));
@@ -620,13 +618,11 @@ impl CitadelApp {
                                 }
                             }
                             3 => {
-                                changed |= ui.checkbox(&mut s.notifications, crate::i18n::t("Enable notifications")).changed();
-                                changed |= ui.checkbox(&mut s.notifications_sound, crate::i18n::t("Enable notifications sound")).changed();
-                                changed |= ui
-                                    .checkbox(&mut s.notifications_fullscreen_silent, crate::i18n::t("Stay quiet when a full screen app is in front"))
+                                changed |= crate::theme::check(ui, &mut s.notifications, crate::i18n::t("Enable notifications")).changed();
+                                changed |= crate::theme::check(ui, &mut s.notifications_sound, crate::i18n::t("Enable notifications sound")).changed();
+                                changed |= crate::theme::check(ui, &mut s.notifications_fullscreen_silent, crate::i18n::t("Stay quiet when a full screen app is in front"))
                                     .changed();
-                                changed |= ui
-                                    .checkbox(&mut s.notifications_raise, "Show Citadel when a new app is blocked while it is minimised or in the tray")
+                                changed |= crate::theme::check(ui, &mut s.notifications_raise, "Show Citadel when a new app is blocked while it is minimised or in the tray")
                                     .changed();
                                 ui.horizontal(|ui| {
                                     ui.label(crate::i18n::t("Time between similar notifications (sec.):"));
@@ -641,15 +637,15 @@ impl CitadelApp {
                                 reapply |= r;
                             }
                             _ => {
-                                changed |= ui.checkbox(&mut s.log_enabled, crate::i18n::t("Write blocked packets to a log file")).changed();
-                                changed |= ui.checkbox(&mut s.encrypt_log, crate::i18n::t("Encrypt the log file (recommended)")).changed();
+                                changed |= crate::theme::check(ui, &mut s.log_enabled, crate::i18n::t("Write blocked packets to a log file")).changed();
+                                changed |= crate::theme::check(ui, &mut s.encrypt_log, crate::i18n::t("Encrypt the log file (recommended)")).changed();
                                 hint(
                                     ui,
                                     p,
                                     "Encrypted with Windows data protection: only your Windows account on this PC can read it. \
                                      Use Export log… on the Packets log tab for a readable copy.",
                                 );
-                                if ui.checkbox(&mut s.log_allowed, crate::i18n::t("Also list allowed connections (not this PC talking to itself)")).changed() {
+                                if crate::theme::check(ui, &mut s.log_allowed, crate::i18n::t("Also list allowed connections (not this PC talking to itself)")).changed() {
                                     changed = true;
                                     allowed_changed = true;
                                 }
@@ -739,7 +735,7 @@ impl CitadelApp {
                             ui.end_row();
                         }
                         ui.label("");
-                        ui.checkbox(&mut t.show, crate::i18n::t("Show password"));
+                        crate::theme::check(ui, &mut t.show, crate::i18n::t("Show password"));
                         ui.end_row();
                     });
                     if t.export {

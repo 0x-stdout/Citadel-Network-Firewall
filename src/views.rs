@@ -318,8 +318,7 @@ impl CitadelApp {
                             }
                             timer_menu(ui, &mut acts, &path, has_timer);
                             let mut lan = lan_only;
-                            if ui
-                                .checkbox(&mut lan, crate::i18n::t("Local network only"))
+                            if crate::theme::check(ui, &mut lan, crate::i18n::t("Local network only"))
                                 .on_hover_text("Allowed to this PC and your local network (printer, NAS…), never the internet")
                                 .clicked()
                             {
@@ -1003,7 +1002,7 @@ impl CitadelApp {
                 me.refresh_connections();
             }
             ui.label(RichText::new(crate::i18n::t("Updates every 3 seconds")).small().color(muted));
-            ui.checkbox(&mut me.fx.listen_only, crate::i18n::t("Open ports only"))
+            crate::theme::check(ui, &mut me.fx.listen_only, crate::i18n::t("Open ports only"))
                 .on_hover_text("Show only ports on this PC that are waiting for incoming connections");
         });
         // An open port: a TCP port listening, or a UDP port bound to this PC.
@@ -1168,18 +1167,17 @@ impl CitadelApp {
                     me.say("There is no log file yet. Turn on \"Write to a file\" first.", false);
                 }
             }
-            if ui.checkbox(&mut me.profile.settings.log_enabled, crate::i18n::t("Write to a file")).changed() {
+            if crate::theme::check(ui, &mut me.profile.settings.log_enabled, crate::i18n::t("Write to a file")).changed() {
                 me.changed(false);
             }
-            if ui
-                .checkbox(&mut me.profile.settings.log_allowed, crate::i18n::t("Show allowed connections"))
+            if crate::theme::check(ui, &mut me.profile.settings.log_allowed, crate::i18n::t("Show allowed connections"))
                 .on_hover_text("Also list connections Windows let through (not this PC talking to itself)")
                 .changed()
             {
                 me.changed(false);
                 me.apply_log_allowed();
             }
-            ui.checkbox(&mut me.fx.only_citadel, crate::i18n::t("Only Citadel's blocks"))
+            crate::theme::check(ui, &mut me.fx.only_citadel, crate::i18n::t("Only Citadel's blocks"))
                 .on_hover_text("Hide packets blocked by Windows Firewall or other filters");
         });
         if self.monitor.is_none() {

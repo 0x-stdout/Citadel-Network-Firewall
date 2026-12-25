@@ -324,6 +324,10 @@ pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
 
 /// A tick box: a rounded square, filled with the accent colour when on.
 pub fn tick(ui: &mut Ui, p: &Pal, on: &mut bool) -> egui::Response {
+    tick_with(ui, p.accent, p.muted, on)
+}
+
+fn tick_with(ui: &mut Ui, accent: Color32, edge_color: Color32, on: &mut bool) -> egui::Response {
     let (rect, mut resp) = ui.allocate_exact_size(Vec2::splat(18.0), egui::Sense::click());
     if resp.clicked() {
         *on = !*on;
@@ -331,16 +335,33 @@ pub fn tick(ui: &mut Ui, p: &Pal, on: &mut bool) -> egui::Response {
     }
     let r = CornerRadius::same(5);
     if *on {
-        ui.painter().rect_filled(rect, r, p.accent);
+        ui.painter().rect_filled(rect, r, accent);
         let c = rect.center();
-        let ink = Stroke::new(2.0, on_color(p.accent));
+        let ink = Stroke::new(2.0, on_color(accent));
         ui.painter().line_segment([Pos2::new(c.x - 4.5, c.y + 0.5), Pos2::new(c.x - 1.5, c.y + 3.5)], ink);
         ui.painter().line_segment([Pos2::new(c.x - 1.5, c.y + 3.5), Pos2::new(c.x + 4.5, c.y - 3.5)], ink);
     } else {
-        let edge = if resp.hovered() { p.accent } else { p.muted };
+        let edge = if resp.hovered() { accent } else { edge_color };
         ui.painter().rect_stroke(rect.shrink(0.75), r, Stroke::new(1.5, edge), egui::StrokeKind::Inside);
     }
     resp
+}
+
+/// A labelled check box in the same style (a drop-in for `ui.checkbox`). Clicking the label toggles it too.
+pub fn check(ui: &mut Ui, on: &mut bool, label: impl Into<egui::WidgetText>) -> egui::Response {
+    let accent = ui.visuals().selection.stroke.color;
+    let edge = mix(ui.visuals().text_color(), ui.visuals().window_fill, 0.45);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let mut r = tick_with(ui, accent, edge, on);
+        let l = ui.add(egui::Label::new(label).sense(egui::Sense::click()));
+        if l.clicked() {
+            *on = !*on;
+            r.mark_changed();
+        }
+        r | l
+    })
+    .inner
 }
 
 /// The header shield: a navy shield with a padlock, drawn with lines so it stays sharp at any size.
