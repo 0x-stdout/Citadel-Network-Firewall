@@ -7,6 +7,8 @@ use eframe::egui::{self, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, 
 #[derive(Clone, Copy)]
 pub struct Pal {
     pub bg: Color32,
+    /// Header, side list, status bar and detail panel (a shade darker than cards).
+    pub chrome: Color32,
     pub surface: Color32,
     pub surface2: Color32,
     pub border: Color32,
@@ -21,21 +23,22 @@ pub struct Pal {
 pub fn pal(dark: bool) -> Pal {
     if dark {
         Pal {
-            // Citadel navy (#050b1a / #14213d in the brand pack).
-            bg: Color32::from_rgb(0x08, 0x10, 0x20),
-            surface: Color32::from_rgb(0x0f, 0x19, 0x2e),
-            surface2: Color32::from_rgb(0x15, 0x22, 0x3c),
-            border: Color32::from_rgb(0x22, 0x33, 0x52),
-            text: Color32::from_rgb(0xe6, 0xed, 0xf5),
-            muted: Color32::from_rgb(0x8b, 0x98, 0xa9),
-            accent: Color32::from_rgb(0x2f, 0xa8, 0xe0), // brand mid blue
-            ok: Color32::from_rgb(0x22, 0xc5, 0x5e),
-            bad: Color32::from_rgb(0xf0, 0x52, 0x52),
-            warn: Color32::from_rgb(0xf5, 0x9e, 0x0b),
+            bg: Color32::from_rgb(0x0b, 0x12, 0x20),
+            chrome: Color32::from_rgb(0x0e, 0x16, 0x28),
+            surface: Color32::from_rgb(0x11, 0x1a, 0x2c),
+            surface2: Color32::from_rgb(0x17, 0x23, 0x3a),
+            border: Color32::from_rgb(0x1f, 0x2b, 0x42),
+            text: Color32::from_rgb(0xe6, 0xed, 0xf7),
+            muted: Color32::from_rgb(0x9a, 0xa8, 0xbe),
+            accent: Color32::from_rgb(0x38, 0xbd, 0xf8),
+            ok: Color32::from_rgb(0x34, 0xd3, 0x99),
+            bad: Color32::from_rgb(0xf8, 0x71, 0x71),
+            warn: Color32::from_rgb(0xfb, 0xbf, 0x24),
         }
     } else {
         Pal {
             bg: Color32::from_rgb(0xf3, 0xf5, 0xf8),
+            chrome: Color32::WHITE,
             surface: Color32::WHITE,
             surface2: Color32::from_rgb(0xf7, 0xf9, 0xfc),
             border: Color32::from_rgb(0xe1, 0xe6, 0xee),
@@ -52,6 +55,11 @@ pub fn pal(dark: bool) -> Pal {
 pub fn semibold(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("semibold".into()))
 }
+
+/// Inter (SIL Open Font License) is built in; Windows' Segoe UI stays as the fallback for
+/// anything Inter doesn't have.
+const INTER_REGULAR: &[u8] = include_bytes!("../assets/fonts/Inter-Regular.otf");
+const INTER_SEMIBOLD: &[u8] = include_bytes!("../assets/fonts/Inter-SemiBold.otf");
 
 pub fn install_fonts(ctx: &egui::Context) {
     let mut defs = egui::FontDefinitions::default();
@@ -73,7 +81,7 @@ pub fn install_fonts(ctx: &egui::Context) {
             .or_default()
             .insert(0, "segoe".into());
     }
-    let mut semi_family = vec![];
+    let mut semi_family = vec!["inter-sb".to_string()];
     if let Some(s) = semi {
         defs.font_data
             .insert("segoe-sb".into(), std::sync::Arc::new(egui::FontData::from_owned(s)));
@@ -94,6 +102,11 @@ pub fn install_fonts(ctx: &egui::Context) {
             semi_family.push(key.into());
         }
     }
+    defs.font_data
+        .insert("inter".into(), std::sync::Arc::new(egui::FontData::from_static(INTER_REGULAR)));
+    defs.font_data
+        .insert("inter-sb".into(), std::sync::Arc::new(egui::FontData::from_static(INTER_SEMIBOLD)));
+    defs.families.entry(FontFamily::Proportional).or_default().insert(0, "inter".into());
     defs.families.insert(FontFamily::Name("semibold".into()), semi_family);
     ctx.set_fonts(defs);
 }
@@ -108,7 +121,7 @@ fn visuals(dark: bool) -> egui::Visuals {
     v.window_stroke = Stroke::new(1.0, p.border);
     v.window_corner_radius = CornerRadius::same(10);
     v.menu_corner_radius = CornerRadius::same(8);
-    v.selection.bg_fill = p.accent.gamma_multiply(if dark { 0.45 } else { 0.22 });
+    v.selection.bg_fill = p.accent.gamma_multiply(0.22);
     v.selection.stroke = Stroke::new(1.0, p.accent);
     v.hyperlink_color = p.accent;
     v.override_text_color = Some(p.text);
@@ -137,13 +150,13 @@ pub fn apply_style(ctx: &egui::Context) {
     ctx.set_visuals_of(egui::Theme::Dark, visuals(true));
     ctx.all_styles_mut(|s| {
         s.spacing.item_spacing = Vec2::new(8.0, 6.0);
-        s.spacing.button_padding = Vec2::new(10.0, 4.0);
-        s.spacing.interact_size.y = 26.0;
+        s.spacing.button_padding = Vec2::new(12.0, 5.0);
+        s.spacing.interact_size.y = 30.0;
         // Text in lists must not swallow clicks: right-click opens the row's menu anywhere.
         s.interaction.selectable_labels = false;
-        s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(13.5));
-        s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(13.5));
-        s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.5));
+        s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(14.0));
+        s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(14.0));
+        s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(12.0));
         s.text_styles.insert(egui::TextStyle::Heading, semibold(18.0));
     });
 }
@@ -285,12 +298,88 @@ pub fn tag(ui: &mut Ui, text: &str, color: Color32) {
 
 pub fn primary_button(ui: &mut Ui, text: &str, color: Color32) -> egui::Response {
     ui.add(
-        egui::Button::new(RichText::new(text).font(semibold(13.5)).color(Color32::WHITE))
+        egui::Button::new(RichText::new(text).font(semibold(13.5)).color(on_color(color)))
             .fill(color)
             .stroke(Stroke::NONE)
             .corner_radius(CornerRadius::same(7))
             .min_size(Vec2::new(140.0, 32.0)),
     )
+}
+
+/// Dark text on light colours, white text on dark ones.
+pub fn on_color(c: Color32) -> Color32 {
+    let l = 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
+    if l > 140.0 {
+        Color32::from_rgb(0x06, 0x20, 0x2e)
+    } else {
+        Color32::WHITE
+    }
+}
+
+/// `a` mixed with `b`: t = 0 is a, t = 1 is b.
+pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round().clamp(0.0, 255.0) as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// A tick box: a rounded square, filled with the accent colour when on.
+pub fn tick(ui: &mut Ui, p: &Pal, on: &mut bool) -> egui::Response {
+    let (rect, mut resp) = ui.allocate_exact_size(Vec2::splat(18.0), egui::Sense::click());
+    if resp.clicked() {
+        *on = !*on;
+        resp.mark_changed();
+    }
+    let r = CornerRadius::same(5);
+    if *on {
+        ui.painter().rect_filled(rect, r, p.accent);
+        let c = rect.center();
+        let ink = Stroke::new(2.0, on_color(p.accent));
+        ui.painter().line_segment([Pos2::new(c.x - 4.5, c.y + 0.5), Pos2::new(c.x - 1.5, c.y + 3.5)], ink);
+        ui.painter().line_segment([Pos2::new(c.x - 1.5, c.y + 3.5), Pos2::new(c.x + 4.5, c.y - 3.5)], ink);
+    } else {
+        let edge = if resp.hovered() { p.accent } else { p.muted };
+        ui.painter().rect_stroke(rect.shrink(0.75), r, Stroke::new(1.5, edge), egui::StrokeKind::Inside);
+    }
+    resp
+}
+
+/// The header shield: a navy shield with a padlock, drawn with lines so it stays sharp at any size.
+pub fn draw_shield(ui: &mut Ui, h: f32, accent: Color32) -> egui::Response {
+    let s = h / 34.0;
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(30.0 * s, h), egui::Sense::hover());
+    let at = |x: f32, y: f32| Pos2::new(rect.left() + x * s, rect.top() + y * s);
+    let cubic = |a: (f32, f32), b: (f32, f32), c: (f32, f32), d: (f32, f32), t: f32| {
+        let u = 1.0 - t;
+        (
+            u * u * u * a.0 + 3.0 * u * u * t * b.0 + 3.0 * u * t * t * c.0 + t * t * t * d.0,
+            u * u * u * a.1 + 3.0 * u * u * t * b.1 + 3.0 * u * t * t * c.1 + t * t * t * d.1,
+        )
+    };
+    let mut pts = vec![at(15.0, 1.0), at(28.0, 6.0), at(28.0, 17.0)];
+    for i in 1..=10 {
+        let (x, y) = cubic((28.0, 17.0), (28.0, 25.0), (22.0, 30.5), (15.0, 33.0), i as f32 / 10.0);
+        pts.push(at(x, y));
+    }
+    for i in 1..=10 {
+        let (x, y) = cubic((15.0, 33.0), (8.0, 30.5), (2.0, 25.0), (2.0, 17.0), i as f32 / 10.0);
+        pts.push(at(x, y));
+    }
+    pts.push(at(2.0, 6.0));
+    ui.painter().add(egui::Shape::convex_polygon(
+        pts,
+        Color32::from_rgb(0x1e, 0x3a, 0x5f),
+        Stroke::new(2.0 * s, accent),
+    ));
+    let body = Rect::from_min_max(at(10.0, 13.0), at(20.0, 22.0));
+    ui.painter().rect_filled(body, CornerRadius::same((2.0 * s).round() as u8), accent);
+    let mut shackle = vec![at(12.0, 13.0)];
+    for i in 0..=12 {
+        let a = std::f32::consts::PI * (1.0 - i as f32 / 12.0);
+        shackle.push(at(15.0 + 3.0 * a.cos(), 11.0 - 3.0 * a.sin()));
+    }
+    shackle.push(at(18.0, 13.0));
+    ui.painter().add(egui::Shape::line(shackle, Stroke::new(2.0 * s, accent)));
+    resp
 }
 
 pub fn card<R>(ui: &mut Ui, p: &Pal, add: impl FnOnce(&mut Ui) -> R) -> R {

@@ -71,4 +71,9 @@ you redistribute Citadel.
 
 ## Fonts
 
-Citadel uses the Segoe UI fonts installed with Windows at run time; they are not redistributed.
+Citadel's text is set in **Inter** (Regular and SemiBold), built into the program. Inter is
+Copyright The Inter Project Authors, licensed under the SIL Open Font License 1.1
+(https://github.com/rsms/inter); the licence text is in `assets/fonts/Inter-LICENSE.txt`.
+
+The Segoe UI fonts installed with Windows are read at run time as a fallback for any characters
+Inter doesn't have; they are not redistributed.

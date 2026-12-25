@@ -16,7 +16,7 @@ use crate::sys;
 use crate::theme::{self, semibold, Pal};
 use crate::wfp;
 
-pub(crate) const ROW_H: f32 = 26.0;
+pub(crate) const ROW_H: f32 = 34.0;
 const ZOOM_MIN: f32 = 0.75;
 const ZOOM_MAX: f32 = 2.5;
 const ZOOM_STEP: f32 = 0.1;
@@ -820,6 +820,16 @@ pub(crate) fn fmt_time(t: i64) -> String {
         .unwrap_or_default()
 }
 
+/// "18 Dec 2026, 21:57"
+pub(crate) fn fmt_long(t: i64) -> String {
+    use chrono::TimeZone;
+    chrono::Local
+        .timestamp_opt(t, 0)
+        .single()
+        .map(|d| d.format("%-d %b %Y, %H:%M").to_string())
+        .unwrap_or_default()
+}
+
 pub(crate) fn fmt_left(secs: i64) -> String {
     if secs <= 0 {
         return "—".into();
@@ -1079,7 +1089,7 @@ impl CitadelApp {
     fn menu_bar(&mut self, ui: &mut Ui, p: &Pal) {
         let locked = self.locked();
         egui::Panel::top("menu")
-            .frame(egui::Frame::new().fill(p.surface).inner_margin(egui::Margin::symmetric(8, 2)))
+            .frame(egui::Frame::new().fill(p.chrome).inner_margin(egui::Margin::symmetric(8, 2)))
             .show(ui, |ui| {
                 egui::MenuBar::new().ui(ui, |ui| {
                     ui.menu_button("File", |ui| {
@@ -1275,13 +1285,13 @@ impl CitadelApp {
         egui::Panel::top("header")
             .frame(
                 egui::Frame::new()
-                    .fill(p.surface)
+                    .fill(p.chrome)
                     .stroke(Stroke::new(1.0, p.border))
                     .inner_margin(egui::Margin::symmetric(16, 10)),
             )
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    theme::draw_logo(ui, 34.0, p.accent);
+                    theme::draw_shield(ui, 34.0, p.accent);
                     ui.add_space(2.0);
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 0.0;
@@ -1306,7 +1316,7 @@ impl CitadelApp {
                     ui.add_enabled_ui(!locked, |ui| self.mode_picker(ui, p));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let (label, color) = if self.filters_on {
-                            ("Disable filters", p.bad)
+                            ("Disable filters", Color32::from_rgb(0xdc, 0x26, 0x26))
                         } else {
                             ("Enable filters", p.ok)
                         };
@@ -1386,7 +1396,7 @@ impl CitadelApp {
             .resizable(false)
             .frame(
                 egui::Frame::new()
-                    .fill(p.surface)
+                    .fill(p.chrome)
                     .stroke(Stroke::new(1.0, p.border))
                     .inner_margin(egui::Margin { left: 10, right: 10, top: 12, bottom: 10 }),
             )
@@ -1403,24 +1413,27 @@ impl CitadelApp {
                     }
                     let sel = self.tab == tab;
                     let count = counts.get(&tab).copied().unwrap_or(0);
-                    let name_g = ui.painter().layout_no_wrap(crate::i18n::t(label), semibold(13.5), p.text);
+                    let name_g = ui.painter().layout_no_wrap(
+                        crate::i18n::t(label),
+                        if sel { semibold(14.0) } else { egui::FontId::proportional(14.0) },
+                        if sel { p.text } else { theme::mix(p.text, p.muted, 0.25) },
+                    );
                     let count_g = ui.painter().layout_no_wrap(
                         count.to_string(),
                         semibold(11.0),
-                        if sel { p.text } else { p.muted },
+                        if sel { theme::on_color(p.accent) } else { p.muted },
                     );
                     let ns = name_g.size();
                     let cs = count_g.size();
                     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
                     if sel {
-                        ui.painter().rect_filled(rect, CornerRadius::same(7), p.accent.gamma_multiply(0.16));
-                        let bar = egui::Rect::from_min_max(
-                            egui::pos2(rect.left(), rect.top() + 7.0),
-                            egui::pos2(rect.left() + 3.0, rect.bottom() - 7.0),
-                        );
-                        ui.painter().rect_filled(bar, CornerRadius::same(2), p.accent);
+                        // An accent edge that follows the rounded corner: the accent shape, then the
+                        // tinted fill drawn 3 px to the right of its left edge.
+                        ui.painter().rect_filled(rect, CornerRadius::same(8), p.accent);
+                        let inner = egui::Rect::from_min_max(egui::pos2(rect.left() + 3.0, rect.top()), rect.max);
+                        ui.painter().rect_filled(inner, CornerRadius::same(8), theme::mix(p.chrome, p.accent, 0.2));
                     } else if resp.hovered() {
-                        ui.painter().rect_filled(rect, CornerRadius::same(7), p.surface2);
+                        ui.painter().rect_filled(rect, CornerRadius::same(8), p.surface2);
                     }
                     let y = rect.center().y;
                     ui.painter().galley(egui::pos2(rect.left() + 14.0, y - ns.y / 2.0), name_g, p.text);
@@ -1431,7 +1444,7 @@ impl CitadelApp {
                     ui.painter().rect_filled(
                         badge,
                         CornerRadius::same(8),
-                        if sel { p.accent.gamma_multiply(0.30) } else { p.surface2 },
+                        if sel { p.accent } else { p.surface2 },
                     );
                     ui.painter().galley(egui::pos2(badge.left() + 6.0, y - cs.y / 2.0), count_g, p.muted);
                     if resp.clicked() && !sel {
@@ -1449,7 +1462,7 @@ impl CitadelApp {
         egui::Panel::bottom("status")
             .frame(
                 egui::Frame::new()
-                    .fill(p.surface)
+                    .fill(p.chrome)
                     .stroke(Stroke::new(1.0, p.border))
                     .inner_margin(egui::Margin::symmetric(14, 5)),
             )

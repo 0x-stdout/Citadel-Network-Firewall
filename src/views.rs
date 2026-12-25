@@ -6,7 +6,7 @@ use eframe::egui::{self, Color32, RichText, Ui, Vec2};
 use egui_extras::Column;
 
 use crate::app::{
-    app_badge, col, empty, fmt_left, fmt_time, sort_header, table, Act, CitadelApp, Confirm, ROW_H, TIMERS,
+    app_badge, col, empty, fmt_left, fmt_long, fmt_time, sort_header, table, Act, CitadelApp, Confirm, ROW_H, TIMERS,
 };
 use crate::model::{self, AppKind, BlockGroup, Rule};
 use crate::sys;
@@ -17,7 +17,16 @@ impl CitadelApp {
 
     pub(crate) fn apps_view(&mut self, ui: &mut Ui, p: &Pal) {
         self.toolbar(ui, |me, ui| {
-            if ui.button(crate::i18n::t("➕  Add app")).clicked() {
+            if ui
+                .add(
+                    egui::Button::new(
+                        RichText::new(crate::i18n::t("➕  Add app")).font(semibold(13.5)).color(theme::on_color(p.accent)),
+                    )
+                    .fill(p.accent)
+                    .stroke(egui::Stroke::NONE),
+                )
+                .clicked()
+            {
                 me.add_app_dialog();
             }
             if ui
@@ -189,7 +198,7 @@ impl CitadelApp {
                         row.col(|ui| {
                             tint(ui);
                             let mut on = a.enabled;
-                            if ui.checkbox(&mut on, "").changed() {
+                            if theme::tick(ui, p, &mut on).changed() {
                                 acts.push(Act::Toggle(path.clone(), on));
                             }
                         });
@@ -246,7 +255,7 @@ impl CitadelApp {
                         });
                         row.col(|ui| {
                             tint(ui);
-                            ui.label(RichText::new(fmt_time(a.added)).color(p.muted));
+                            ui.label(RichText::new(fmt_long(a.added)).color(p.muted));
                         });
                         row.col(|ui| {
                             tint(ui);
@@ -385,70 +394,86 @@ impl CitadelApp {
         let name = self.display_name(&path);
         let mut acts: Vec<Act> = vec![];
         egui::Panel::right("app_detail")
-            .exact_size(292.0)
+            .exact_size(300.0)
             .resizable(false)
             .frame(
                 egui::Frame::new()
-                    .fill(p.surface)
+                    .fill(p.chrome)
                     .stroke(egui::Stroke::new(1.0, p.border))
-                    .inner_margin(egui::Margin::same(14)),
+                    .inner_margin(egui::Margin::same(16)),
             )
             .show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 6.0;
                 ui.horizontal(|ui| {
                     self.app_icon(ui, p, &path);
-                    ui.label(RichText::new(&name).font(semibold(15.5)));
+                    ui.label(RichText::new(&name).font(semibold(16.0)));
                 });
                 let (state, c) = if allowed { ("Allowed", p.ok) } else { ("Blocked", p.bad) };
                 ui.label(RichText::new(crate::i18n::t(state)).font(semibold(12.5)).color(c));
-                ui.horizontal_wrapped(|ui| {
-                    if timer {
-                        theme::tag(ui, "Timer", p.warn);
+                if timer || lan_only || is_pattern {
+                    ui.horizontal_wrapped(|ui| {
+                        if timer {
+                            theme::tag(ui, "Timer", p.warn);
+                        }
+                        if lan_only {
+                            theme::tag(ui, "LAN only", p.warn);
+                        }
+                        if is_pattern {
+                            theme::tag(ui, "any version", p.ok);
+                        }
+                    });
+                }
+                ui.add_space(8.0);
+                theme::card(ui, p, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    ui.label(RichText::new(crate::i18n::t("Signature")).small().color(p.muted));
+                    if is_file && !is_pattern && std::path::Path::new(&path).exists() {
+                        match crate::sig::status(&path) {
+                            None => {
+                                ui.label(RichText::new("Checking…").color(p.muted));
+                                ui.ctx().request_repaint_after(std::time::Duration::from_millis(400));
+                            }
+                            Some(crate::sig::Trust::Signed(by)) => {
+                                ui.label(RichText::new(format!("Signed by {by}")).font(semibold(13.5)).color(p.ok));
+                            }
+                            Some(crate::sig::Trust::Unsigned) => {
+                                ui.label(RichText::new("Not signed").font(semibold(13.5)).color(p.warn));
+                            }
+                            Some(crate::sig::Trust::Invalid(why)) => {
+                                ui.label(RichText::new(format!("Invalid signature: {why}")).color(p.bad));
+                            }
+                        }
+                    } else {
+                        ui.label(RichText::new("—").color(p.muted));
                     }
-                    if lan_only {
-                        theme::tag(ui, "LAN only", p.warn);
-                    }
-                    if is_pattern {
-                        theme::tag(ui, "any version", p.ok);
-                    }
+                    ui.add_space(6.0);
+                    ui.label(RichText::new(crate::i18n::t("Location")).small().color(p.muted));
+                    ui.label(RichText::new(&path).size(12.0).color(p.text));
+                    ui.add_space(6.0);
+                    ui.label(RichText::new(crate::i18n::t("Added")).small().color(p.muted));
+                    ui.label(RichText::new(fmt_long(added)).font(semibold(13.5)));
                 });
-                ui.add_space(12.0);
-                ui.label(RichText::new(crate::i18n::t("Signature")).small().color(p.muted));
-                if is_file && !is_pattern && std::path::Path::new(&path).exists() {
-                    match crate::sig::status(&path) {
-                        None => {
-                            ui.label(RichText::new("Checking…").color(p.muted));
-                            ui.ctx().request_repaint_after(std::time::Duration::from_millis(400));
-                        }
-                        Some(crate::sig::Trust::Signed(by)) => {
-                            ui.label(RichText::new(format!("Signed by {by}")).color(p.ok));
-                        }
-                        Some(crate::sig::Trust::Unsigned) => {
-                            ui.label(RichText::new("Not signed").color(p.warn));
-                        }
-                        Some(crate::sig::Trust::Invalid(why)) => {
-                            ui.label(RichText::new(format!("Invalid signature: {why}")).color(p.bad));
-                        }
-                    }
-                } else {
-                    ui.label(RichText::new("—").color(p.muted));
-                }
-                ui.add_space(8.0);
-                ui.label(RichText::new(crate::i18n::t("Path")).small().color(p.muted));
-                ui.label(RichText::new(&path).small());
-                ui.add_space(8.0);
-                ui.label(RichText::new(crate::i18n::t("Added")).small().color(p.muted));
-                ui.label(fmt_time(added));
-                ui.add_space(8.0);
-                ui.label(RichText::new(crate::i18n::t("Speed limit")).small().color(p.muted));
-                if upload > 0 {
-                    ui.label(format!("Upload {upload} KB/s"));
-                } else {
-                    ui.label(RichText::new("No limit").color(p.muted));
-                }
+                theme::card(ui, p, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    ui.label(RichText::new(crate::i18n::t("Speed limit")).font(semibold(13.5)));
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(crate::i18n::t("Upload")).color(p.muted));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if upload > 0 {
+                                ui.label(RichText::new(format!("{upload} KB/s")).font(semibold(13.5)));
+                            } else {
+                                ui.label(RichText::new("No limit").color(p.muted));
+                            }
+                        });
+                    });
+                });
                 if path.contains('\\') {
-                    ui.add_space(14.0);
+                    ui.add_space(6.0);
+                    let wide = Vec2::new(ui.available_width(), 34.0);
                     if ui
-                        .button(crate::i18n::t("🔎 What is this program? (web search)"))
+                        .add(egui::Button::new(crate::i18n::t("🔎 What is this program? (web search)")).min_size(wide))
                         .on_hover_text("Opens a web search for this file's name in your browser")
                         .clicked()
                     {
@@ -457,7 +482,7 @@ impl CitadelApp {
                     match crate::about::file_hash(&path) {
                         Some(Some(h)) => {
                             if ui
-                                .button(crate::i18n::t("🛡 Check on VirusTotal"))
+                                .add(egui::Button::new(crate::i18n::t("🛡 Check on VirusTotal")).min_size(wide))
                                 .on_hover_text("Opens VirusTotal in your browser with this file's fingerprint (SHA-256). Only the fingerprint is used, not the file.")
                                 .clicked()
                             {
@@ -466,22 +491,42 @@ impl CitadelApp {
                         }
                         Some(None) => {}
                         None => {
-                            ui.add_enabled(false, egui::Button::new("🛡 Check on VirusTotal (preparing fingerprint…)"));
+                            ui.add_enabled(
+                                false,
+                                egui::Button::new("🛡 Check on VirusTotal (preparing fingerprint…)").min_size(wide),
+                            );
                             ui.ctx().request_repaint_after(std::time::Duration::from_millis(400));
                         }
                     }
                 }
-                ui.add_space(14.0);
-                ui.separator();
-                ui.horizontal_wrapped(|ui| {
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
                     let toggle = if enabled { crate::i18n::t("Block") } else { crate::i18n::t("Allow") };
-                    if ui.button(toggle).clicked() {
+                    if ui
+                        .add(
+                            egui::Button::new(RichText::new(toggle).font(semibold(13.5)))
+                                .fill(theme::mix(p.surface2, p.accent, 0.2))
+                                .min_size(Vec2::new(70.0, 34.0)),
+                        )
+                        .clicked()
+                    {
                         acts.push(Act::Toggle(path.clone(), !enabled));
                     }
-                    if ui.button(crate::i18n::t("Check access…")).clicked() {
+                    if ui
+                        .add(egui::Button::new(crate::i18n::t("Check access…")).min_size(Vec2::new(0.0, 34.0)))
+                        .clicked()
+                    {
                         acts.push(Act::CheckAccess(path.clone()));
                     }
-                    if ui.add_enabled(!undeletable, egui::Button::new(crate::i18n::t("Delete"))).clicked() {
+                    if ui
+                        .add_enabled(
+                            !undeletable,
+                            egui::Button::new(RichText::new(crate::i18n::t("Delete")).color(p.bad))
+                                .stroke(egui::Stroke::new(1.0, p.bad.gamma_multiply(0.5)))
+                                .min_size(Vec2::new(0.0, 34.0)),
+                        )
+                        .clicked()
+                    {
                         acts.push(Act::Delete(vec![path.clone()]));
                     }
                 });
@@ -544,7 +589,7 @@ impl CitadelApp {
                         row.set_selected(self.selected.contains(&s.name));
                         row.col(|ui| {
                             let mut on = enabled;
-                            if ui.checkbox(&mut on, "").changed() {
+                            if theme::tick(ui, p, &mut on).changed() {
                                 acts.push(Act::Toggle(s.name.clone(), on));
                             }
                         });
@@ -647,7 +692,7 @@ impl CitadelApp {
                         row.set_selected(self.selected.contains(&u.sid));
                         row.col(|ui| {
                             let mut on = enabled;
-                            if ui.checkbox(&mut on, "").changed() {
+                            if theme::tick(ui, p, &mut on).changed() {
                                 acts.push(Act::Toggle(u.sid.clone(), on));
                             }
                         });
@@ -767,7 +812,7 @@ impl CitadelApp {
                         row.set_selected(self.selected.contains(&r.name));
                         row.col(|ui| {
                             let mut on = r.enabled;
-                            if ui.checkbox(&mut on, "").changed() {
+                            if theme::tick(ui, p, &mut on).changed() {
                                 acts.push(Act::ToggleRule(r.name.clone(), system, on));
                             }
                         });
