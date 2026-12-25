@@ -153,7 +153,7 @@ impl CitadelApp {
             let win_w = ctx.content_rect().width();
             let tight = win_w < 900.0 || (self.selected.len() == 1 && win_w < 1300.0);
             let tid = if tight { "apps2_t" } else { "apps2" };
-            let (w_name, w_added, w_left, w_rules) = if tight { (150.0, 128.0, 64.0, 46.0) } else { (190.0, 140.0, 70.0, 50.0) };
+            let (w_name, w_added, w_left, w_rules) = if tight { (160.0, 144.0, 64.0, 46.0) } else { (190.0, 140.0, 70.0, 50.0) };
             table(ui, tid, true)
                 .column(Column::exact(30.0))
                 .column(col(w_name))
