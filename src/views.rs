@@ -153,7 +153,7 @@ impl CitadelApp {
             table(ui, tid, true)
                 .column(Column::exact(30.0))
                 .column(col(190.0))
-                .column(Column::remainder().at_least(80.0).clip(true))
+                .column(Column::remainder().at_least(80.0).clip(true).resizable(false))
                 .column(col(140.0))
                 .column(col(70.0))
                 .column(col(50.0))
@@ -402,7 +402,7 @@ impl CitadelApp {
         let name = self.display_name(&path);
         let mut acts: Vec<Act> = vec![];
         egui::Panel::right("app_detail")
-            .exact_size(300.0)
+            .exact_size(280.0)
             .resizable(false)
             .frame(
                 egui::Frame::new()
