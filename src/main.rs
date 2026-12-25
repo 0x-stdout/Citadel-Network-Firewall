@@ -50,9 +50,18 @@ fn main() -> eframe::Result<()> {
         }
     }
 
+    // Testing aid: CITADEL_SIZE=1000x700 sets the window size for a screenshot.
+    let size = std::env::var("CITADEL_SIZE")
+        .ok()
+        .filter(|_| shot_path.is_some())
+        .and_then(|s| {
+            let (w, h) = s.split_once('x')?;
+            Some([w.trim().parse::<f32>().ok()?, h.trim().parse::<f32>().ok()?])
+        })
+        .unwrap_or([1400.0, 800.0]);
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Citadel")
-        .with_inner_size([1400.0, 800.0])
+        .with_inner_size(size)
         .with_min_inner_size([960.0, 560.0])
         .with_icon(Arc::new(theme::icon()));
     if shot_path.is_some() {

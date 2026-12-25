@@ -263,6 +263,28 @@ impl CitadelApp {
                     app.tab = *tab;
                 }
             }
+            // CITADEL_SELECT=first (or part of a path) selects one app, so the detail panel shows.
+            if let Ok(q) = std::env::var("CITADEL_SELECT") {
+                let q = q.trim().to_lowercase();
+                if !q.is_empty() {
+                    let mut names: Vec<(String, String)> = app
+                        .profile
+                        .apps
+                        .iter()
+                        .filter(|a| a.kind() == AppKind::File)
+                        .map(|a| (a.file_name().to_lowercase(), a.path.clone()))
+                        .collect();
+                    names.sort();
+                    let pick = if q == "first" {
+                        names.first()
+                    } else {
+                        names.iter().find(|(_, p)| p.to_lowercase().contains(&q))
+                    };
+                    if let Some((_, path)) = pick {
+                        app.selected.insert(path.clone());
+                    }
+                }
+            }
         }
         if app.shot.is_none() {
             let _ = app.profile.save();
