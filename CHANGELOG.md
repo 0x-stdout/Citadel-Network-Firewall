@@ -4,7 +4,7 @@
 
 - New layout: the tabs are now a list down the left side, in two groups (Apps and rules, Network), each with its count.
 - Apps tab: All / Allowed / Blocked filter buttons above the list, and a panel on the right for the selected app. It shows the app's icon, its state, who signed it, its path, when it was added, its upload limit, the web search and VirusTotal checks, and Block/Allow, Check access and Delete buttons.
-- New look: a deeper blue palette, the Inter font (built in; licence in THIRD_PARTY_NOTICES.md), rounded tick boxes, a redrawn shield in the header and the About window, a curved marker on the selected tab, a red Disable filters button, and a little more room in tables and buttons.
+- New look: a deeper blue palette, the Inter font (built in; licence in THIRD_PARTY_NOTICES.md), rounded tick boxes, a new shield-and-padlock icon (program icon, tray, header, About window, pop-up and the logo in the docs), a curved marker on the selected tab, a red Disable filters button, and a little more room in tables and buttons.
 - Dates in the Apps tab read like "18 Dec 2026, 21:57".
 - The Apps table fits the window (the Path column takes the space that is left), the toolbar wraps on a narrow window, and the window opens larger (1400 x 800).
 - The app panel puts Check access, Block/Allow and Delete at the top; the details below it scroll on a short window.

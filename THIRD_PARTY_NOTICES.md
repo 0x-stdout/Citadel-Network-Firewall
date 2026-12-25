@@ -47,8 +47,8 @@ IPsum (stamparm), malware-filter (curbengh, gitlab.io), Phishing Army (phishing.
 
 ## Icons
 
-The Citadel icon set (`assets/citadel-*.png`, `assets/citadel.ico`) was supplied by the
-project owner.
+The Citadel icon set (`assets/citadel-*.png`, `assets/citadel.ico`) is an original shield-and-padlock
+design made for this project, the same shape as the shield in the program's header.
 
 ## Rust libraries
 
