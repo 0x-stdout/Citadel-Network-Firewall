@@ -37,8 +37,9 @@ every part of the window.
 | Area | What it shows |
 |---|---|
 | Header | Filter state (green = on), the quick-mode picker, **Enable/Disable filters**. |
-| Tabs | Apps · Services · UWP apps · System rules · User rules · Blocklist · Connections · Traffic · Packets log. The number is how many items each holds. |
+| Sidebar | The tabs, as a list down the left side, in two groups. **Apps and rules**: Apps · Services · UWP apps · System rules · User rules · Blocklist. **Network**: Connections · Traffic · Packets log. The number beside each name is how many items it holds. |
 | Search | Filters the list in the current tab. |
+| App panel | On the Apps tab, click one app and a panel opens on the right with its details and buttons (section 4). |
 | Status bar | Filter state, blocking mode, packet watch, and **Text size** (A- / A+). |
 
 Text size: **A- / A+** in the status bar, **View → Text size**, or **Ctrl +**, **Ctrl −**, **Ctrl 0**.
@@ -57,7 +58,22 @@ Pick a mode in the header or from the tray icon.
 
 ## 4. Allowing and blocking apps
 
-The **Apps** tab groups programs:
+The **Apps** tab has three buttons above the list: **All**, **Allowed** and **Blocked**, each with a count. Click one to show only those apps.
+
+Click an app once and a **panel opens on the right**. It shows the app's icon and name, whether it is
+**Allowed** or **Blocked**, and tags (timer, LAN only, any version). Under that:
+
+- **Check access…**, **Block** / **Allow** and **Delete** (Delete is greyed out for entries Windows or Citadel needs).
+- **Signature** — who signed the program, *Not signed*, or why the signature is invalid.
+- **Location** and **Added** (for example *18 Dec 2026, 21:57*).
+- **Speed limit** — the upload limit, or *No limit*.
+- **Search the web for this app** and **Check on VirusTotal**.
+
+The panel shows only while exactly one app is selected, so **Ctrl + click** a second app and it closes.
+It also needs a window wide enough for it (Citadel's default size is); on a narrow window it stays hidden and the list gets the room.
+The toolbar above the list wraps onto a second line when there isn't space.
+
+The list groups programs:
 
 - **Apps with internet access** (ticked)
 - **Apps with timer** (yellow) — allowed for a limited time
@@ -80,7 +96,7 @@ Tick or untick an app, or double-click it. Right-click for more:
 | Disable notifications | Stop pop-ups for this app. |
 | Open containing folder · Copy path · Delete | As named. Entries with a 🔒 are needed by Windows or Citadel. |
 
-Tags next to the name: **any version · N matches**, **LAN only**, **↑ KB/s** (upload limit).
+Tags next to the name: **any version · N matches**, **LAN only**, **↑ KB/s** (upload limit). The same tags appear in the panel.
 
 **Sorting.** Click a column heading on any tab to sort: A–Z, click again for Z–A, a third time for the normal order. The ✔ heading puts allowed items first. On the Apps tab the order applies inside each group.
 

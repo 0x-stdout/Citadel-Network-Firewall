@@ -5,7 +5,7 @@
 
 | Project | GitHub | Stars | License | How it filters | Interface |
 |---|---|---|---|---|---|
-| **Citadel 1.7.1** | (this project) | — | GPL-3.0 | Windows Filtering Platform, no driver | Rust / egui, Windows installer |
+| **Citadel 1.8.0** | (this project) | — | GPL-3.0 | Windows Filtering Platform, no driver | Rust / egui, Windows installer |
 | **TinyWall** | [pylorak/TinyWall](https://github.com/pylorak/TinyWall) | ~840 | GPL-3.0 | Windows Filtering Platform, no driver | .NET, tray-centred |
 | **Fort Firewall** | [tnodir/fort](https://github.com/tnodir/fort) | ~3 800 | GPL-3.0 | Own kernel driver | Qt |
 | **Portmaster** | [safing/portmaster](https://github.com/safing/portmaster) | ~14 300 | GPL-3.0 | Own kernel driver (WFP) + system service | Electron |

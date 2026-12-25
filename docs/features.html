@@ -73,7 +73,8 @@
 <tr><td>Enable / Disable filters</td><td>Installs or removes all filters (with confirmation).</td></tr>
 <tr><td>Lock bar</td><td><i>Citadel is locked — Unlock…</i> or <i>Unlocked — Lock now</i>.</td></tr>
 <tr><td>Status bar</td><td>Filter state · blocking mode · packet watch · Text size <kbd>A-</kbd> 115 % <kbd>A+</kbd> (click % to reset) · version.</td></tr>
-</table></section>
+</table>
+<p>On a narrow window the header and status bar shorten instead of overlapping: the header shows <i>Run as admin</i> in place of <i>Run as administrator</i> and drops <i>(last known)</i>, and the status bar drops the packet-watch text. Citadel opens at 1400 × 800 pixels; the smallest window is 1000 × 560.</p></section>
 
 <section id="modes"><h2><span class="n">3</span>Quick modes</h2>
 <table>
@@ -107,11 +108,23 @@
 <h3>Help</h3><p>Open data folder · About Citadel.</p></section>
 
 <section id="tabs"><h2><span class="n">5</span>Tabs</h2>
+<p>The tabs are a list down the <b>left side</b> of the window, in two groups: <b>Apps and rules</b> (Apps, Services, UWP apps, System rules, User rules, Blocklist) and <b>Network</b> (Connections, Traffic, Packets log). Each name has its count beside it, and the selected tab has a curved accent marker. Every tab has a <b>Search</b> box (when shown).</p>
 <h3>Apps</h3>
+<p>Above the list, three buttons — <b>All</b>, <b>Allowed</b>, <b>Blocked</b> — each with a count, show only those apps. The toolbar wraps onto a second line when the window is narrow.</p>
 <p>Groups: <span class="tag ok">with internet access</span> <span class="tag warn">with timer</span> <span class="tag acc">with user rules</span> <span class="tag bad">without internet access</span>, each with <i>n/total</i>.</p>
 <table><tr><td>Tick box / double-click</td><td>Allow or block.</td></tr>
 <tr><td>Name</td><td>Program icon; 🔒 needed by Windows/Citadel; 🔕 muted; tags <span class="tag ok">any version · N matches</span> <span class="tag warn">LAN only</span> <span class="tag acc">↑ N KB/s</span>. Hover: path, or the files an "any version" pattern matches now. Red = file not found.</td></tr>
+<tr><td>Added · Path</td><td>Added reads like <i>18 Dec 2026, 21:57</i>. The Path column takes whatever width is left, so the table fits the window.</td></tr>
 <tr><td>Toolbar</td><td>Allow selected · Block selected · Delete · Allow an open app… · Add app.</td></tr></table>
+<h4>App panel</h4>
+<p>Select exactly one app and a panel opens on the right:</p>
+<table><tr><td>Icon, name, state</td><td><span class="tag ok">Allowed</span> or <span class="tag bad">Blocked</span>. Tags: Timer, LAN only, any version.</td></tr>
+<tr><td>Check access… · Block / Allow · Delete</td><td>Same as the right-click menu. Delete is greyed out for entries Windows or Citadel needs (🔒).</td></tr>
+<tr><td>Signature</td><td><i>Signed by …</i>, <i>Not signed</i>, or <i>Invalid signature: reason</i>; <i>Checking…</i> while it is looked up.</td></tr>
+<tr><td>Location · Added</td><td>Full path and the date it was added.</td></tr>
+<tr><td>Speed limit</td><td>The upload limit in KB/s, or <i>No limit</i>.</td></tr>
+<tr><td>🔎 Search the web for this app · 🛡 Check on VirusTotal</td><td>Same as the right-click items; only the file's SHA-256 fingerprint is used, never the file.</td></tr></table>
+<p>The panel is hidden when two or more apps are selected (<kbd>Ctrl</kbd>+click) and when the window is too narrow for it. It fits in Citadel's default window size; a larger text size needs a wider window. The details below the buttons scroll on a short window.</p>
 <h3>Services · UWP apps</h3><p>Windows services (name, service name, Running/Stopped) and Store apps (name, package) — tick to allow; Refresh.</p>
 <h3>System rules</h3><p>26 built-in rules that keep Windows working (DNS, DHCP, NTP, NCSI, certificate checks, sign-in, mDNS, LLMNR, SSDP, UPnP, WS-Discovery… on; Windows Update, Microsoft account, SMB, NetBIOS, RDP, SNMP, VPN tunnelling, printing, KMS off). Tick to enable; double-click to add apps.</p>
 <h3>User rules</h3><p>Your rules; 9 ready-made ones start off (Web, QUIC, DNS, Email, FTP, SSH, Telnet, Ping IPv4, Ping IPv6). Add rule · Edit · Delete.</p>
@@ -205,6 +218,6 @@ citadel.exe --tray             open hidden in the tray (Start with Windows)</pre
 <li>Upload limits use Windows QoS; downloads can't be limited.</li>
 <li>Timers and Learning advance only while Citadel runs (window or tray).</li></ul></section>
 </main>
-<footer>Citadel 1.7.1 · <a href="index.html">User guide</a> · <a href="comparison.html">Comparison</a> · <a href="FEATURES.md">Markdown version</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+<footer>Citadel 1.8.0 · <a href="index.html">User guide</a> · <a href="comparison.html">Comparison</a> · <a href="FEATURES.md">Markdown version</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
 </body>
 </html>

@@ -100,8 +100,9 @@
   <table>
     <tr><th>Area</th><th>What it shows</th></tr>
     <tr><td>Header</td><td>Filter state, quick-mode picker, <b>Enable / Disable filters</b>.</td></tr>
-    <tr><td>Tabs</td><td>Apps · Services · UWP apps · System rules · User rules · Blocklist · Connections · Traffic · Packets log.</td></tr>
+    <tr><td>Sidebar</td><td>The tabs, as a list down the left side, in two groups. <b>Apps and rules</b>: Apps · Services · UWP apps · System rules · User rules · Blocklist. <b>Network</b>: Connections · Traffic · Packets log. The number beside each name is how many items it holds.</td></tr>
     <tr><td>Search</td><td>Filters the current list.</td></tr>
+    <tr><td>App panel</td><td>On the Apps tab, click one app and a panel opens on the right with its details and buttons (section 4).</td></tr>
     <tr><td>Status bar</td><td>Filter state, blocking mode, packet watch, text size <kbd>A-</kbd> <kbd>A+</kbd>.</td></tr>
   </table>
   <p>Text size: <kbd>Ctrl</kbd>+<kbd>+</kbd>, <kbd>Ctrl</kbd>+<kbd>−</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd> or <b>View → Text size</b>. Theme: <b>View → Theme</b>.</p>
@@ -120,7 +121,17 @@
 
 <section id="apps">
   <h2><span class="n">4</span>Allowing and blocking apps</h2>
-  <p>Apps are grouped: <span class="tag ok">with internet access</span> <span class="tag warn">with timer</span>
+  <p>Three buttons above the list, <b>All</b>, <b>Allowed</b> and <b>Blocked</b>, each with a count, show only those apps.</p>
+  <p>Click an app once and a <b>panel opens on the right</b>: its icon and name, whether it is <span class="tag ok">Allowed</span> or <span class="tag bad">Blocked</span>, and its tags (timer, LAN only, any version). Under that:</p>
+  <ul>
+    <li><b>Check access…</b>, <b>Block</b> / <b>Allow</b> and <b>Delete</b> (Delete is greyed out for entries Windows or Citadel needs).</li>
+    <li><b>Signature</b> — who signed the program, <i>Not signed</i>, or why the signature is invalid.</li>
+    <li><b>Location</b> and <b>Added</b> (for example <i>18 Dec 2026, 21:57</i>).</li>
+    <li><b>Speed limit</b> — the upload limit, or <i>No limit</i>.</li>
+    <li><b>Search the web for this app</b> and <b>Check on VirusTotal</b>.</li>
+  </ul>
+  <p>The panel shows only while exactly one app is selected, so <kbd>Ctrl</kbd> + click a second app and it closes. It also needs a window wide enough for it (Citadel's default size is); on a narrow window it stays hidden and the list gets the room. The toolbar above the list wraps onto a second line when there isn't space.</p>
+  <p>The list groups programs: <span class="tag ok">with internet access</span> <span class="tag warn">with timer</span>
   <span class="tag acc">with your own rules (allowed)</span> <span class="tag acc">with your own rules (blocked)</span> <span class="tag bad">without internet access</span>. Tick an app or double-click it. Click any column heading to sort.
   Right-click for more:</p>
   <table>
@@ -236,6 +247,6 @@ citadel.exe -uninstall        remove all of Citadel's filters</pre>
 </section>
 </main>
 
-<footer>Citadel 1.7.1 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+<footer>Citadel 1.8.0 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
 </body>
 </html>

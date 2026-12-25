@@ -15,14 +15,14 @@ Rust, single executable, Windows 10/11 x64. UI with eframe/egui 0.37; Windows AP
 | `src/extras.rs` | Traffic counters (GetIfTable2, TCP extended stats), open windows, hosts file (watch, restore, Citadel's marked blocklist section), list downloads (**WinHTTP**, in-process), Windows Defender Firewall on/off (`netsh advfirewall`) and Control Panel/Windows Security pages, QoS upload limits (PowerShell). |
 | `src/features.rs` | Quick modes, learning, lock, tamper protection, periodic re-resolution, hosts watch, threat lists (both panels, update pop-up, restore pop-up), Check access, Traffic tab, extra dialogs, Protection settings page. |
 | `src/tray.rs` | Tray icon and menu (tray-icon crate). |
-| `src/app.rs` | App state, background ticks, header, tabs, status bar, menus, actions. |
-| `src/views.rs` | The list tabs. |
+| `src/app.rs` | App state, background ticks, header, sidebar (the tab list), status bar, menus, actions. |
+| `src/views.rs` | The list tabs, including the Apps filter buttons and the app panel. |
 | `src/dialogs.rs` | Notification card, rule editor, settings, about, confirmations, export/import. |
 | `src/sig.rs` | Program digital-signature checks (`WinVerifyTrust` with catalog fallback), in the background; unsigned / invalid / impostor warnings. |
 | `src/about.rs` | "What is this program?": version-resource info (description, company, version), program kind, reverse-DNS name of a remote IPv4 address, SHA-256 fingerprint (CNG), web-search and VirusTotal addresses. |
 | `src/i18n.rs`, `assets/lang/*.txt` | Translations: the English text is the key (`i18n::t`), one tab-separated file per language (11 languages); a unit test keeps every file's keys identical. |
 | `src/update.rs` | Update check against the GitHub releases API and the update bar. |
-| `src/theme.rs` | Colours (Citadel navy/blue), fonts, logo, small widgets. |
+| `src/theme.rs` | Colours (Citadel navy/blue), the bundled Inter fonts, logo, and the rounded check box and radio button widgets used everywhere. |
 | `build.rs`, `citadel.rc` | Embeds `assets/citadel.ico` as the program icon. |
 
 ## Filter model
@@ -76,11 +76,12 @@ Live checks (`cargo test <name> -- --ignored --nocapture`): `claude_pattern_on_t
 ## Build size
 
 Release profile: `opt-level = "s"`, fat LTO, one codegen unit, `panic = "abort"`, stripped; eframe with
-only wgpu's Direct3D 12 backend (no Vulkan/GL/Metal/WebGL) → about 8 MB. Symbol glyphs come from
+only wgpu's Direct3D 12 backend (no Vulkan/GL/Metal/WebGL) → about 8 MB. The Inter Regular and
+SemiBold fonts are built into the program (`assets/fonts/`, SIL OFL licence); symbol glyphs come from
 Windows' `seguisym.ttf` / `seguiemj.ttf` at run time.
 
 ## Craft Anything hooks
 
 `--screenshot <file.png>` draws ~120 frames, saves the window to a PNG and exits (no filters
-touched, profile not saved). `CITADEL_TAB=<tab>` (e.g. `blocklist`) starts the screenshot on that tab. `mechanics.json` lists the values and their sources; the detailed
+touched, profile not saved). Environment variables steer it: `CITADEL_TAB=<tab>` (e.g. `blocklist`) starts on that tab, `CITADEL_SELECT=first` (or part of a path) selects one app so the app panel shows, `CITADEL_SIZE=1000x700` sets the window size, and `CITADEL_SETTINGS=<page>` (e.g. `filtering`) opens the Settings window on that page. `mechanics.json` lists the values and their sources; the detailed
 derivation is in [MECHANICS.md](MECHANICS.md).

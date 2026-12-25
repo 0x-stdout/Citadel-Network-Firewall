@@ -5,7 +5,7 @@ adding its own filters to the **Windows Filtering Platform (WFP)**, the filterin
 Windows. Blocking is enforced by Windows itself, works alongside Windows Firewall, and — with
 permanent rules — keeps working after Citadel is closed.
 
-This document lists **every option** in Citadel 1.7, where to find it, and what it does.
+This document lists **every option** in Citadel 1.8, where to find it, and what it does.
 For a guided walk-through, see the [User guide](USER_GUIDE.md).
 
 **Contents**
@@ -52,6 +52,8 @@ For a guided walk-through, see the [User guide](USER_GUIDE.md).
 | **Enable filters / Disable filters** | Installs or removes all filters (asks to confirm). |
 | **Lock bar** | When a password lock is set: *Citadel is locked — Unlock…* or *Unlocked — Lock now*. |
 | **Status bar** | Filter state · blocking mode · packet watch state · **Text size A- 115% A+** (click the % to reset) · version. |
+
+On a narrow window the header and status bar shorten instead of overlapping: the header shows *Run as admin* in place of *Run as administrator* and drops *(last known)*, and the status bar drops the packet-watch text. Citadel opens at 1400 × 800 pixels; the smallest window is 1000 × 560.
 
 ## 3. Quick modes
 
@@ -105,19 +107,34 @@ Open data folder · About Citadel (what it does, the feature list, and links to 
 
 ## 5. Tabs
 
-Every tab has a **Search** box (when shown) and a count in its title.
+The tabs are a list down the **left side** of the window, in two groups: **Apps and rules** (Apps, Services, UWP apps, System rules, User rules, Blocklist) and **Network** (Connections, Traffic, Packets log). Each name has its count beside it, and the selected tab has a curved accent marker. Every tab has a **Search** box (when shown).
 
 **Sorting.** Click any table heading to sort: first click A–Z (or smallest first), second Z–A, third back to the normal order. The ✔ heading sorts allowed items first. Works on Apps (inside each group), Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic and the Packets log.
 
 ### Apps
+Above the list, three buttons — **All**, **Allowed**, **Blocked** — each with a count, show only those apps. The toolbar wraps onto a second line when the window is narrow.
+
 Groups: **Apps with internet access**, **Apps with timer** (yellow rows, time left), **Apps with your own rules (allowed)**, **Apps with your own rules (blocked)**, **Apps without internet access** — each with *n/total*.
 
 | Column / control | Meaning |
 |---|---|
 | Tick box | Allowed or not. Double-click a row does the same. |
 | Name | App icon (from the program), name; 🔒 = needed by Windows/Citadel (can't delete); 🔕 = notifications off; tags **any version · N matches** (red when no match), **LAN only**, **↑ N KB/s**. Hover: full path, or the files an "any version" pattern matches right now. Red name = file not found. |
-| Path · Added · Time left · Rules | As named. |
+| Path · Added · Time left · Rules | As named. Added reads like *18 Dec 2026, 21:57*. The Path column takes whatever width is left, so the table fits the window. |
 | Toolbar | Allow selected · Block selected · Delete · **Allow an open app…** · Add app. |
+
+**App panel.** Select exactly one app and a panel opens on the right:
+
+| Part | Meaning |
+|---|---|
+| Icon, name, state | **Allowed** (green) or **Blocked** (red). Tags: **Timer**, **LAN only**, **any version**. |
+| **Check access…** · **Block** / **Allow** · **Delete** | Same as the right-click menu. Delete is greyed out for entries Windows or Citadel needs (🔒). |
+| Signature | *Signed by …*, *Not signed*, or *Invalid signature: reason*; *Checking…* while it is looked up. |
+| Location · Added | Full path and the date it was added. |
+| Speed limit | The upload limit in KB/s, or *No limit*. |
+| 🔎 Search the web for this app · 🛡 Check on VirusTotal | Same as the right-click items; only the file's SHA-256 fingerprint is used, never the file. |
+
+The panel is hidden when two or more apps are selected (**Ctrl + click**) and when the window is too narrow for it. It fits in Citadel's default window size; a larger text size needs a wider window. The details below the buttons scroll on a short window.
 
 ### Services
 All Windows services: tick to allow, display name, service name, Running/Stopped, rules. Toolbar: Refresh.

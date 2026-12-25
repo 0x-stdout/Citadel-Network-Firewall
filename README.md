@@ -27,6 +27,7 @@ It does not change or replace Windows Firewall; both run side by side.
 | **Local network only** | Let an app reach your printer or NAS, never the internet. |
 | **Blocklists** | Built-in telemetry / update / app server lists. |
 | **Threat lists** | One-click lists of **bad IP addresses** (Spamhaus DROP, Feodo Tracker, Emerging Threats, FireHOL, CINS Army, IPsum) and **scam / phishing / malware websites** (malware-filter, Phishing Army) — updated daily, with an update pop-up to pause Citadel's filters and Windows Defender Firewall. |
+| **App panel** | Click an app and a panel shows its icon, state, who signed it, where it lives, when it was added and its upload limit, with **Check access**, **Block / Allow** and **Delete** at the top. Filter the list with **All / Allowed / Blocked**. |
 | **Check access** | Right-click any app to see why it can or can't connect — including what Windows really has installed — and fix out-of-date filters. |
 | **System rules** | DNS, DHCP and other Windows essentials keep working out of the box. |
 | **Services & Store apps** | Control Windows services and Microsoft Store (UWP) apps, not just programs. |
@@ -40,7 +41,7 @@ It does not change or replace Windows Firewall; both run side by side.
 | **Block whole countries** | One click adds a country's address ranges to the blocklist (40 countries, refreshed daily). |
 | **Sortable tables** | Click any column heading on any tab to sort. |
 | **Start with Windows** | Optional: opens quietly in the tray at sign-in, with full rights and no prompt. |
-| **Comfortable** | Dark theme by default (or light), adjustable text size, **11 languages**, IPv4 and IPv6. |
+| **Comfortable** | Tabs in a sidebar with counts, dark theme by default (or light), adjustable text size, **11 languages**, IPv4 and IPv6. |
 
 ## Getting started
 
