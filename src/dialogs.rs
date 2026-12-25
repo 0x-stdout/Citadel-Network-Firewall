@@ -237,8 +237,8 @@ impl CitadelApp {
                     ui.label(crate::i18n::t("Action"));
                     ui.add_enabled_ui(!ro, |ui| {
                         ui.horizontal(|ui| {
-                            ui.radio_value(&mut ed.rule.block, false, "Allow");
-                            ui.radio_value(&mut ed.rule.block, true, "Block");
+                            crate::theme::radio_value(ui, &mut ed.rule.block, false, "Allow");
+                            crate::theme::radio_value(ui, &mut ed.rule.block, true, "Block");
                         });
                     });
                     ui.end_row();
@@ -475,7 +475,7 @@ impl CitadelApp {
                         ui.label(RichText::new(pages[self.settings_page]).font(semibold(16.0)));
                         ui.add_space(6.0);
                         egui::ScrollArea::vertical()
-                            .id_salt("settings_scroll")
+                            .id_salt(("settings_scroll", self.settings_page))
                             .auto_shrink([false, false])
                             .max_height(395.0)
                             .show(ui, |ui| {
@@ -590,11 +590,9 @@ impl CitadelApp {
                                 hint(ui, p, "System rules keep DNS, DHCP and Windows services working.");
                                 ui.add_space(6.0);
                                 ui.label(RichText::new(crate::i18n::t("After Citadel closes")).font(semibold(13.5)));
-                                r |= ui
-                                    .radio_value(&mut s.permanent, true, "Permanent rules: they keep working until you disable them.")
+                                r |= crate::theme::radio_value(ui, &mut s.permanent, true, "Permanent rules: they keep working until you disable them.")
                                     .changed();
-                                r |= ui
-                                    .radio_value(&mut s.permanent, false, "Temporary rules: they are reset at the next restart.")
+                                r |= crate::theme::radio_value(ui, &mut s.permanent, false, "Temporary rules: they are reset at the next restart.")
                                     .changed();
                                 if r {
                                     changed = true;
@@ -607,7 +605,7 @@ impl CitadelApp {
                                     let mut v = s.block_state(g);
                                     ui.horizontal(|ui| {
                                         for st in [0u8, 1, 2] {
-                                            if ui.radio_value(&mut v, st, model::block_state_label(st)).changed() {
+                                            if crate::theme::radio_value(ui, &mut v, st, model::block_state_label(st)).changed() {
                                                 changed = true;
                                                 reapply = true;
                                             }
@@ -709,8 +707,8 @@ impl CitadelApp {
                 if t.export {
                     ui.label(crate::i18n::t("Saves your apps, rules and settings to a file, for example to move them to another PC."));
                     ui.add_space(6.0);
-                    ui.radio_value(&mut t.readable, false, RichText::new(crate::i18n::t("Protect with a password (recommended)")).strong());
-                    ui.radio_value(&mut t.readable, true, "Readable file (not encrypted)");
+                    crate::theme::radio_value(ui, &mut t.readable, false, RichText::new(crate::i18n::t("Protect with a password (recommended)")).strong());
+                    crate::theme::radio_value(ui, &mut t.readable, true, "Readable file (not encrypted)");
                     if t.readable {
                         ui.colored_label(
                             p.warn,

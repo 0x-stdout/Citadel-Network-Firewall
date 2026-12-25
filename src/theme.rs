@@ -351,28 +351,69 @@ fn tick_with(ui: &mut Ui, accent: Color32, edge_color: Color32, on: &mut bool) -
     resp
 }
 
-/// A labelled check box in the same style (a drop-in for `ui.checkbox`).
-/// One widget, so it lines up the same way in left-to-right and right-to-left rows.
-pub fn check(ui: &mut Ui, on: &mut bool, label: impl Into<egui::WidgetText>) -> egui::Response {
+fn paint_radio(ui: &Ui, rect: Rect, accent: Color32, edge_color: Color32, on: bool, hovered: bool) {
+    let c = rect.center();
+    let r = rect.width() / 2.0;
+    if on {
+        ui.painter().circle_filled(c, r, accent);
+        ui.painter().circle_filled(c, r * 0.38, on_color(accent));
+    } else {
+        let edge = if hovered { accent } else { edge_color };
+        ui.painter().circle_stroke(c, r - 0.75, Stroke::new(1.5, edge));
+    }
+}
+
+/// A small icon plus a text label as one widget, so it lays out the same in left-to-right and
+/// right-to-left rows. `paint` draws the icon: (ui, icon rect, accent, edge colour, hovered).
+fn labelled(
+    ui: &mut Ui,
+    label: impl Into<egui::WidgetText>,
+    paint: impl FnOnce(&Ui, Rect, Color32, Color32, bool),
+) -> egui::Response {
     const ICON: f32 = 18.0;
     const GAP: f32 = 8.0;
     let accent = ui.visuals().selection.stroke.color;
     let edge = mix(ui.visuals().text_color(), ui.visuals().window_fill, 0.45);
     let wrap_w = (ui.available_width() - ICON - GAP).max(60.0);
     // Long labels wrap on a page; in a row of buttons they stay on one line.
-    let mode = if ui.layout().is_vertical() { egui::TextWrapMode::Wrap } else { egui::TextWrapMode::Extend };
+    let vertical = ui.layout().is_vertical();
+    let mode = if vertical { egui::TextWrapMode::Wrap } else { egui::TextWrapMode::Extend };
     let galley = label.into().into_galley(ui, Some(mode), wrap_w, egui::TextStyle::Body);
-    let h = galley.size().y.max(ICON).max(ui.spacing().interact_size.y);
-    let (rect, mut resp) = ui.allocate_exact_size(Vec2::new(ICON + GAP + galley.size().x, h), egui::Sense::click());
+    let min_h = if vertical { ICON + 6.0 } else { ui.spacing().interact_size.y };
+    let h = galley.size().y.max(min_h);
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(ICON + GAP + galley.size().x, h), egui::Sense::click());
+    if ui.is_rect_visible(rect) {
+        let top = if galley.size().y > ICON { rect.top() + 2.0 } else { rect.center().y - ICON / 2.0 };
+        let box_rect = Rect::from_min_size(Pos2::new(rect.left(), top), Vec2::splat(ICON));
+        paint(ui, box_rect, accent, edge, resp.hovered());
+        let at = Pos2::new(rect.left() + ICON + GAP, rect.center().y - galley.size().y / 2.0);
+        ui.painter().galley(at, galley, ui.visuals().text_color());
+    }
+    resp
+}
+
+/// A labelled check box in the same style (a drop-in for `ui.checkbox`).
+pub fn check(ui: &mut Ui, on: &mut bool, label: impl Into<egui::WidgetText>) -> egui::Response {
+    let state = *on;
+    let mut resp = labelled(ui, label, |ui, rect, accent, edge, hov| paint_tick(ui, rect, accent, edge, state, hov));
     if resp.clicked() {
         *on = !*on;
         resp.mark_changed();
     }
-    if ui.is_rect_visible(rect) {
-        let box_rect = Rect::from_min_size(Pos2::new(rect.left(), rect.center().y - ICON / 2.0), Vec2::splat(ICON));
-        paint_tick(ui, box_rect, accent, edge, *on, resp.hovered());
-        let at = Pos2::new(rect.left() + ICON + GAP, rect.center().y - galley.size().y / 2.0);
-        ui.painter().galley(at, galley, ui.visuals().text_color());
+    resp
+}
+
+/// A labelled radio button in the same style (a drop-in for `ui.radio`).
+pub fn radio(ui: &mut Ui, selected: bool, label: impl Into<egui::WidgetText>) -> egui::Response {
+    labelled(ui, label, |ui, rect, accent, edge, hov| paint_radio(ui, rect, accent, edge, selected, hov))
+}
+
+/// A drop-in for `ui.radio_value`.
+pub fn radio_value<T: PartialEq>(ui: &mut Ui, current: &mut T, value: T, label: impl Into<egui::WidgetText>) -> egui::Response {
+    let mut resp = radio(ui, *current == value, label);
+    if resp.clicked() && *current != value {
+        *current = value;
+        resp.mark_changed();
     }
     resp
 }

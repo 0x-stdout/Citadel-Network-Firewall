@@ -1183,9 +1183,9 @@ impl CitadelApp {
                         ch |= crate::theme::check(ui, &mut s.always_on_top, crate::i18n::t("Always on top")).changed();
                         ui.separator();
                         ui.label(RichText::new(crate::i18n::t("Theme")).small().color(p.muted));
-                        ch |= ui.radio_value(&mut s.dark_theme, None, "Follow Windows").changed();
-                        ch |= ui.radio_value(&mut s.dark_theme, Some(false), "Light").changed();
-                        ch |= ui.radio_value(&mut s.dark_theme, Some(true), "Dark").changed();
+                        ch |= crate::theme::radio_value(ui, &mut s.dark_theme, None, "Follow Windows").changed();
+                        ch |= crate::theme::radio_value(ui, &mut s.dark_theme, Some(false), "Light").changed();
+                        ch |= crate::theme::radio_value(ui, &mut s.dark_theme, Some(true), "Dark").changed();
                         if ch {
                             self.apply_theme(ui.ctx());
                             self.changed(false);
@@ -1206,7 +1206,7 @@ impl CitadelApp {
                             ui.separator();
                             for pct in [90, 100, 115, 130, 150, 175, 200] {
                                 let v = pct as f32 / 100.0;
-                                if ui.radio((z - v).abs() < 0.01, format!("{pct}%")).clicked() {
+                                if crate::theme::radio(ui, (z - v).abs() < 0.01, format!("{pct}%")).clicked() {
                                     self.set_zoom(&ctx, v);
                                     ui.close();
                                 }
@@ -1228,7 +1228,7 @@ impl CitadelApp {
                             ui.menu_button(g.label(), |ui| {
                                 let mut v = s.block_state(g);
                                 for st in [0u8, 1, 2] {
-                                    if ui.radio_value(&mut v, st, model::block_state_label(st)).clicked() {
+                                    if crate::theme::radio_value(ui, &mut v, st, model::block_state_label(st)).clicked() {
                                         ch = true;
                                     }
                                 }
@@ -1711,10 +1711,10 @@ pub(crate) fn stat(ui: &mut Ui, p: &Pal, label: &str, n: usize) {
 }
 
 pub(crate) fn hint(ui: &mut Ui, p: &Pal, text: &str) {
-    // Wraps inside the window instead of running off its edge.
-    ui.horizontal_wrapped(|ui| {
-        ui.add_space(26.0);
-        ui.label(RichText::new(crate::i18n::t(text)).small().color(p.muted));
+    // Indented under the label above, and every wrapped line keeps the indent.
+    ui.add_space(-3.0);
+    egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 0, top: 0, bottom: 0 }).show(ui, |ui| {
+        ui.add(egui::Label::new(RichText::new(crate::i18n::t(text)).small().color(p.muted)).wrap());
     });
 }
 

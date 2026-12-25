@@ -1437,7 +1437,7 @@ impl CitadelApp {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for (v, l) in [(0u32, "No limit"), (64, "64 KB/s"), (256, "256 KB/s"), (1024, "1 MB/s"), (5120, "5 MB/s")] {
-                        ui.radio_value(&mut kbps, v, l);
+                        crate::theme::radio_value(ui, &mut kbps, v, l);
                     }
                 });
                 ui.horizontal(|ui| {

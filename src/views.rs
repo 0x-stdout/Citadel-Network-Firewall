@@ -1377,7 +1377,7 @@ pub(crate) fn research_menu(ui: &mut Ui, path: &str) {
 /// The Timer submenu: allow an app for a while; when it runs out the app is blocked again.
 fn timer_menu(ui: &mut Ui, acts: &mut Vec<Act>, path: &str, has_timer: bool) {
     ui.menu_button("Timer", |ui| {
-        if ui.radio(!has_timer, "Disable timer").clicked() {
+        if crate::theme::radio(ui, !has_timer, "Disable timer").clicked() {
             if has_timer {
                 acts.push(Act::Timer(path.to_string(), 0));
             }
