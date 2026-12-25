@@ -1539,6 +1539,7 @@ impl CitadelApp {
     pub(crate) fn toolbar(&mut self, ui: &mut Ui, extra: impl FnOnce(&mut Self, &mut Ui)) {
         // On a narrow window the buttons go on a row of their own and wrap.
         let narrow = ui.available_width() < 980.0;
+        let mut extra = Some(extra);
         ui.horizontal(|ui| {
             if self.profile.settings.show_search_bar {
                 let w = if narrow { 260.0 } else { (ui.available_width() - 620.0).clamp(110.0, 260.0) };
@@ -1553,12 +1554,16 @@ impl CitadelApp {
                 }
             }
             if !narrow {
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| extra(self, ui));
+                if let Some(f) = extra.take() {
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| f(self, ui));
+                }
             }
         });
         if narrow {
             ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| extra(self, ui));
+            if let Some(f) = extra.take() {
+                ui.horizontal_wrapped(|ui| f(self, ui));
+            }
         }
         ui.add_space(8.0);
     }
