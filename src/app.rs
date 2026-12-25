@@ -1538,7 +1538,7 @@ impl CitadelApp {
 
     pub(crate) fn toolbar(&mut self, ui: &mut Ui, extra: impl FnOnce(&mut Self, &mut Ui)) {
         // On a narrow window the buttons go on a row of their own and wrap.
-        let narrow = ui.available_width() < 980.0;
+        let narrow = ui.available_width() < 900.0;
         let mut extra = Some(extra);
         ui.horizontal(|ui| {
             if self.profile.settings.show_search_bar {

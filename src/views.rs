@@ -149,14 +149,14 @@ impl CitadelApp {
         let mut acts = vec![];
         theme::card(ui, p, |ui| {
             // The Path column takes the space that is left, so the table always fits.
-            let tid = if self.selected.len() == 1 { "apps_d" } else { "apps" };
+            let tid = if self.selected.len() == 1 { "apps2_d" } else { "apps2" };
             table(ui, tid, true)
                 .column(Column::exact(30.0))
-                .column(col(210.0))
-                .column(Column::remainder().at_least(100.0).clip(true))
-                .column(col(150.0))
-                .column(col(80.0))
-                .column(col(60.0))
+                .column(col(190.0))
+                .column(Column::remainder().at_least(80.0).clip(true))
+                .column(col(140.0))
+                .column(col(70.0))
+                .column(col(50.0))
                 .header(28.0, |mut h| sort_header(&mut h, p, &["", "Name", "Path", "Added", "Time left", "Rules"], &[5], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H, flat.len(), |mut row| {
