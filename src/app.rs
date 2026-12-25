@@ -1537,20 +1537,29 @@ impl CitadelApp {
     }
 
     pub(crate) fn toolbar(&mut self, ui: &mut Ui, extra: impl FnOnce(&mut Self, &mut Ui)) {
+        // On a narrow window the buttons go on a row of their own and wrap.
+        let narrow = ui.available_width() < 980.0;
         ui.horizontal(|ui| {
             if self.profile.settings.show_search_bar {
+                let w = if narrow { 260.0 } else { (ui.available_width() - 620.0).clamp(110.0, 260.0) };
                 ui.add(
                     egui::TextEdit::singleline(&mut self.search)
                         .hint_text(crate::i18n::t("Search"))
-                        .desired_width((ui.available_width() - 620.0).clamp(110.0, 260.0))
+                        .desired_width(w)
                         .margin(egui::Margin::symmetric(8, 5)),
                 );
                 if !self.search.is_empty() && ui.small_button("✕").clicked() {
                     self.search.clear();
                 }
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| extra(self, ui));
+            if !narrow {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| extra(self, ui));
+            }
         });
+        if narrow {
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| extra(self, ui));
+        }
         ui.add_space(8.0);
     }
 

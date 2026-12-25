@@ -148,18 +148,15 @@ impl CitadelApp {
         }
         let mut acts = vec![];
         theme::card(ui, p, |ui| {
-            // Fit the columns to the space left (the detail panel narrows it).
-            let rest = (ui.available_width() - 350.0).max(240.0);
-            let name_w = (rest * 0.42).clamp(140.0, 260.0);
-            let path_w = (rest - name_w).clamp(100.0, 520.0);
+            // The Path column takes the space that is left, so the table always fits.
             let tid = if self.selected.len() == 1 { "apps_d" } else { "apps" };
             table(ui, tid, true)
                 .column(Column::exact(30.0))
-                .column(col(name_w))
-                .column(col(path_w))
-                .column(col(130.0))
+                .column(col(210.0))
+                .column(Column::remainder().at_least(100.0).clip(true))
+                .column(col(150.0))
                 .column(col(80.0))
-                .column(Column::remainder().at_least(60.0).clip(true))
+                .column(col(60.0))
                 .header(28.0, |mut h| sort_header(&mut h, p, &["", "Name", "Path", "Added", "Time left", "Rules"], &[5], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H, flat.len(), |mut row| {
@@ -484,7 +481,7 @@ impl CitadelApp {
                     ui.add_space(6.0);
                     let wide = Vec2::new(ui.available_width(), 34.0);
                     if ui
-                        .add(egui::Button::new(crate::i18n::t("🔎 What is this program? (web search)")).min_size(wide))
+                        .add(egui::Button::new(crate::i18n::t("🔎 Search the web for this app")).min_size(wide))
                         .on_hover_text("Opens a web search for this file's name in your browser")
                         .clicked()
                     {
