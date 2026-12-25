@@ -8,6 +8,9 @@
 - Dates in the Apps tab read like "18 Dec 2026, 21:57".
 - The Apps table fits the window (the Path column takes the space that is left), the toolbar wraps on a narrow window, and the window opens larger (1400 x 800).
 - The app panel puts Check access, Block/Allow and Delete at the top; the details below it scroll on a short window.
+- Every check box and radio button in the program now uses the new rounded style (Settings, the rule editor, the Protection page, the toolbars). Clicking the label toggles a check box too.
+- On a narrow window the header and status bar shorten instead of overlapping, the Apps table uses tighter columns, and the app panel hides until the window is wide enough for it. The smallest window is now 1000 pixels wide.
+- Settings: each page keeps its own scroll position (a page could open scrolled down with its first row hidden), and the explanatory notes keep their indent on every wrapped line.
 
 ## 1.7.1 — December 2026
 
