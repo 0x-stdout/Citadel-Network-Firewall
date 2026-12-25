@@ -431,7 +431,36 @@ impl CitadelApp {
                         }
                     });
                 }
+                ui.add_space(6.0);
+                if ui.add(egui::Button::new(crate::i18n::t("Check access…")).min_size(Vec2::new(ui.available_width(), 34.0))).clicked() {
+                    acts.push(Act::CheckAccess(path.clone()));
+                }
+                let half = (ui.available_width() - ui.spacing().item_spacing.x) / 2.0;
+                ui.horizontal(|ui| {
+                    let toggle = if enabled { crate::i18n::t("Block") } else { crate::i18n::t("Allow") };
+                    if ui
+                        .add_sized(
+                            [half, 34.0],
+                            egui::Button::new(RichText::new(toggle).font(semibold(13.5))).fill(theme::mix(p.surface2, p.accent, 0.2)),
+                        )
+                        .clicked()
+                    {
+                        acts.push(Act::Toggle(path.clone(), !enabled));
+                    }
+                    if ui
+                        .add_enabled(
+                            !undeletable,
+                            egui::Button::new(RichText::new(crate::i18n::t("Delete")).color(p.bad))
+                                .stroke(egui::Stroke::new(1.0, p.bad.gamma_multiply(0.5)))
+                                .min_size(Vec2::new(half, 34.0)),
+                        )
+                        .clicked()
+                    {
+                        acts.push(Act::Delete(vec![path.clone()]));
+                    }
+                });
                 ui.add_space(8.0);
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 theme::card(ui, p, |ui| {
                     ui.set_width(ui.available_width());
                     ui.spacing_mut().item_spacing.y = 3.0;
@@ -507,33 +536,6 @@ impl CitadelApp {
                         }
                     }
                 }
-                ui.add_space(10.0);
-                if ui.add(egui::Button::new(crate::i18n::t("Check access…")).min_size(Vec2::new(ui.available_width(), 34.0))).clicked() {
-                    acts.push(Act::CheckAccess(path.clone()));
-                }
-                let half = (ui.available_width() - ui.spacing().item_spacing.x) / 2.0;
-                ui.horizontal(|ui| {
-                    let toggle = if enabled { crate::i18n::t("Block") } else { crate::i18n::t("Allow") };
-                    if ui
-                        .add_sized(
-                            [half, 34.0],
-                            egui::Button::new(RichText::new(toggle).font(semibold(13.5))).fill(theme::mix(p.surface2, p.accent, 0.2)),
-                        )
-                        .clicked()
-                    {
-                        acts.push(Act::Toggle(path.clone(), !enabled));
-                    }
-                    if ui
-                        .add_enabled(
-                            !undeletable,
-                            egui::Button::new(RichText::new(crate::i18n::t("Delete")).color(p.bad))
-                                .stroke(egui::Stroke::new(1.0, p.bad.gamma_multiply(0.5)))
-                                .min_size(Vec2::new(half, 34.0)),
-                        )
-                        .clicked()
-                    {
-                        acts.push(Act::Delete(vec![path.clone()]));
-                    }
                 });
             });
         let ctx = ui.ctx().clone();
