@@ -96,6 +96,8 @@ pub struct Features {
     pub settings_backup: Option<crate::model::Settings>,
     /// Sort order of each tab's table: tab name -> (column, ascending).
     pub sorts: HashMap<&'static str, (usize, bool)>,
+    /// Apps tab filter: 0 all, 1 allowed, 2 blocked.
+    pub apps_filter: u8,
     /// Is the "Citadel" start-up task set? (None until first looked up.)
     pub autostart: Option<bool>,
     pub autostart_err: Option<String>,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 — December 2026
+
+- New layout: the tabs are now a list down the left side, in two groups (Apps and rules, Network), each with its count.
+- Apps tab: All / Allowed / Blocked filter buttons above the list, and a panel on the right for the selected app. It shows the app's icon, its state, who signed it, its path, when it was added, its upload limit, the web search and VirusTotal checks, and Block/Allow, Check access and Delete buttons.
+
 ## 1.7.1 — December 2026
 
 - The project moved to a new GitHub address (github.com/0x-stdout/Citadel-Network-Firewall). The update check, the About-window links, the installer and the README now use it. Old links keep forwarding.

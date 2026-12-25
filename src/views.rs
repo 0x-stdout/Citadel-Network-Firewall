@@ -93,7 +93,25 @@ impl CitadelApp {
                 o.then(by_name)
             })
         });
-        let total = rows.len();
+        let n_all = rows.len();
+        let n_allowed = rows.iter().filter(|r| r.0 <= 2).count();
+        let mut filter = self.fx.apps_filter;
+        rows.retain(|r| match filter {
+            1 => r.0 <= 2,
+            2 => r.0 >= 3,
+            _ => true,
+        });
+        ui.horizontal(|ui| {
+            for (v, label, n) in [(0u8, "All", n_all), (1, "Allowed", n_allowed), (2, "Blocked", n_all - n_allowed)] {
+                let txt = format!("{}  {}", crate::i18n::t(label), n);
+                if ui.selectable_label(filter == v, RichText::new(txt).font(semibold(12.5))).clicked() {
+                    filter = v;
+                }
+            }
+        });
+        ui.add_space(6.0);
+        self.fx.apps_filter = filter;
+        let total = n_all;
         let counts: Vec<usize> = (0..5u8).map(|g| rows.iter().filter(|r| r.0 == g).count()).collect();
         // Group headers (Err) followed by their rows.
         let mut flat: Vec<Result<usize, u8>> = vec![];
@@ -346,6 +364,129 @@ impl CitadelApp {
             }
         }
         self.set_sort("apps", sort);
+        self.run_acts(acts, &ctx);
+    }
+
+    /// The panel on the right of the Apps tab: details of the one selected app.
+    pub(crate) fn app_detail(&mut self, ui: &mut Ui, p: &Pal) {
+        if self.selected.len() != 1 {
+            return;
+        }
+        let Some(path) = self.selected.iter().next().cloned() else { return };
+        let Some(i) = self.profile.find_app(&path) else { return };
+        if !matches!(self.profile.apps[i].kind(), AppKind::File | AppKind::System) {
+            return;
+        }
+        let allowed = self.profile.app_allowed(&self.profile.apps[i]);
+        let (enabled, added, upload, lan_only, timer, undeletable, is_file, is_pattern) = {
+            let a = &self.profile.apps[i];
+            (a.enabled, a.added, a.upload_kbps, a.lan_only, a.timer_end.is_some(), a.undeletable, a.kind() == AppKind::File, a.is_pattern())
+        };
+        let name = self.display_name(&path);
+        let mut acts: Vec<Act> = vec![];
+        egui::Panel::right("app_detail")
+            .exact_size(292.0)
+            .resizable(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(p.surface)
+                    .stroke(egui::Stroke::new(1.0, p.border))
+                    .inner_margin(egui::Margin::same(14)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    self.app_icon(ui, p, &path);
+                    ui.label(RichText::new(&name).font(semibold(15.5)));
+                });
+                let (state, c) = if allowed { ("Allowed", p.ok) } else { ("Blocked", p.bad) };
+                ui.label(RichText::new(crate::i18n::t(state)).font(semibold(12.5)).color(c));
+                ui.horizontal_wrapped(|ui| {
+                    if timer {
+                        theme::tag(ui, "Timer", p.warn);
+                    }
+                    if lan_only {
+                        theme::tag(ui, "LAN only", p.warn);
+                    }
+                    if is_pattern {
+                        theme::tag(ui, "any version", p.ok);
+                    }
+                });
+                ui.add_space(12.0);
+                ui.label(RichText::new(crate::i18n::t("Signature")).small().color(p.muted));
+                if is_file && !is_pattern && std::path::Path::new(&path).exists() {
+                    match crate::sig::status(&path) {
+                        None => {
+                            ui.label(RichText::new("Checking…").color(p.muted));
+                            ui.ctx().request_repaint_after(std::time::Duration::from_millis(400));
+                        }
+                        Some(crate::sig::Trust::Signed(by)) => {
+                            ui.label(RichText::new(format!("Signed by {by}")).color(p.ok));
+                        }
+                        Some(crate::sig::Trust::Unsigned) => {
+                            ui.label(RichText::new("Not signed").color(p.warn));
+                        }
+                        Some(crate::sig::Trust::Invalid(why)) => {
+                            ui.label(RichText::new(format!("Invalid signature: {why}")).color(p.bad));
+                        }
+                    }
+                } else {
+                    ui.label(RichText::new("—").color(p.muted));
+                }
+                ui.add_space(8.0);
+                ui.label(RichText::new(crate::i18n::t("Path")).small().color(p.muted));
+                ui.label(RichText::new(&path).small());
+                ui.add_space(8.0);
+                ui.label(RichText::new(crate::i18n::t("Added")).small().color(p.muted));
+                ui.label(fmt_time(added));
+                ui.add_space(8.0);
+                ui.label(RichText::new(crate::i18n::t("Speed limit")).small().color(p.muted));
+                if upload > 0 {
+                    ui.label(format!("Upload {upload} KB/s"));
+                } else {
+                    ui.label(RichText::new("No limit").color(p.muted));
+                }
+                if path.contains('\\') {
+                    ui.add_space(14.0);
+                    if ui
+                        .button(crate::i18n::t("🔎 What is this program? (web search)"))
+                        .on_hover_text("Opens a web search for this file's name in your browser")
+                        .clicked()
+                    {
+                        sys::open_file(&crate::about::search_url(&path));
+                    }
+                    match crate::about::file_hash(&path) {
+                        Some(Some(h)) => {
+                            if ui
+                                .button(crate::i18n::t("🛡 Check on VirusTotal"))
+                                .on_hover_text("Opens VirusTotal in your browser with this file's fingerprint (SHA-256). Only the fingerprint is used, not the file.")
+                                .clicked()
+                            {
+                                sys::open_file(&crate::about::virustotal_url(&h));
+                            }
+                        }
+                        Some(None) => {}
+                        None => {
+                            ui.add_enabled(false, egui::Button::new("🛡 Check on VirusTotal (preparing fingerprint…)"));
+                            ui.ctx().request_repaint_after(std::time::Duration::from_millis(400));
+                        }
+                    }
+                }
+                ui.add_space(14.0);
+                ui.separator();
+                ui.horizontal_wrapped(|ui| {
+                    let toggle = if enabled { crate::i18n::t("Block") } else { crate::i18n::t("Allow") };
+                    if ui.button(toggle).clicked() {
+                        acts.push(Act::Toggle(path.clone(), !enabled));
+                    }
+                    if ui.button(crate::i18n::t("Check access…")).clicked() {
+                        acts.push(Act::CheckAccess(path.clone()));
+                    }
+                    if ui.add_enabled(!undeletable, egui::Button::new(crate::i18n::t("Delete"))).clicked() {
+                        acts.push(Act::Delete(vec![path.clone()]));
+                    }
+                });
+            });
+        let ctx = ui.ctx().clone();
         self.run_acts(acts, &ctx);
     }
 

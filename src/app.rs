@@ -1001,8 +1001,11 @@ impl eframe::App for CitadelApp {
         self.lock_banner(ui, &p);
         crate::i18n::set(&self.profile.settings.language);
         self.update_banner(ui, &p);
-        self.tab_bar(ui, &p);
         self.status_bar(ui, &p);
+        self.tab_bar(ui, &p);
+        if self.tab == Tab::Apps {
+            self.app_detail(ui, &p);
+        }
         let locked = self.locked();
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(14, 10)))
@@ -1378,67 +1381,67 @@ impl CitadelApp {
         ]
         .into_iter()
         .collect();
-        egui::Panel::top("tabs")
+        egui::Panel::left("nav")
+            .exact_size(206.0)
+            .resizable(false)
             .frame(
                 egui::Frame::new()
                     .fill(p.surface)
                     .stroke(Stroke::new(1.0, p.border))
-                    .inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: 0 }),
+                    .inner_margin(egui::Margin { left: 10, right: 10, top: 12, bottom: 10 }),
             )
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 2.0;
-                    for (tab, label) in TABS {
-                        let label_s = crate::i18n::t(label);
-                        let label = label_s.as_str();
-                        let sel = self.tab == tab;
-                        let count = counts.get(&tab).copied().unwrap_or(0);
-                        let name_g = ui.painter().layout_no_wrap(
-                            label.to_string(),
-                            semibold(13.0),
-                            if sel { p.accent } else { p.text },
-                        );
-                        let count_g = ui.painter().layout_no_wrap(
-                            count.to_string(),
-                            semibold(11.0),
-                            if sel { p.accent } else { p.muted },
-                        );
-                        let ns = name_g.size();
-                        let cs = count_g.size();
-                        let w = ns.x + cs.x + 14.0 + 24.0;
-                        let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 40.0), Sense::click());
-                        if resp.hovered() && !sel {
-                            ui.painter().rect_filled(rect.shrink2(Vec2::new(0.0, 6.0)), CornerRadius::same(6), p.surface2);
+                ui.spacing_mut().item_spacing.y = 2.0;
+                for (n, &(tab, label)) in TABS.iter().enumerate() {
+                    if n == 0 || n == 5 {
+                        if n == 5 {
+                            ui.add_space(14.0);
                         }
-                        let x = rect.left() + 12.0;
-                        let y = rect.center().y;
-                        ui.painter().galley(egui::pos2(x, y - ns.y / 2.0), name_g, p.text);
-                        let badge = egui::Rect::from_min_size(
-                            egui::pos2(x + ns.x + 6.0, y - cs.y / 2.0 - 1.0),
-                            Vec2::new(cs.x + 8.0, cs.y + 2.0),
+                        let head = if n == 0 { "APPS AND RULES" } else { "NETWORK" };
+                        ui.label(RichText::new(crate::i18n::t(head)).font(semibold(10.5)).color(p.muted));
+                        ui.add_space(4.0);
+                    }
+                    let sel = self.tab == tab;
+                    let count = counts.get(&tab).copied().unwrap_or(0);
+                    let name_g = ui.painter().layout_no_wrap(crate::i18n::t(label), semibold(13.5), p.text);
+                    let count_g = ui.painter().layout_no_wrap(
+                        count.to_string(),
+                        semibold(11.0),
+                        if sel { p.text } else { p.muted },
+                    );
+                    let ns = name_g.size();
+                    let cs = count_g.size();
+                    let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
+                    if sel {
+                        ui.painter().rect_filled(rect, CornerRadius::same(7), p.accent.gamma_multiply(0.16));
+                        let bar = egui::Rect::from_min_max(
+                            egui::pos2(rect.left(), rect.top() + 7.0),
+                            egui::pos2(rect.left() + 3.0, rect.bottom() - 7.0),
                         );
-                        ui.painter().rect_filled(
-                            badge,
-                            CornerRadius::same(8),
-                            if sel { p.accent.gamma_multiply(0.14) } else { p.surface2 },
-                        );
-                        ui.painter().galley(egui::pos2(badge.left() + 4.0, y - cs.y / 2.0), count_g, p.muted);
-                        if sel {
-                            let r = egui::Rect::from_min_max(
-                                egui::pos2(rect.left() + 8.0, rect.bottom() - 3.0),
-                                egui::pos2(rect.right() - 8.0, rect.bottom()),
-                            );
-                            ui.painter().rect_filled(r, CornerRadius::same(2), p.accent);
-                        }
-                        if resp.clicked() && !sel {
-                            self.tab = tab;
-                            self.selected.clear();
-                            if tab == Tab::Connections {
-                                self.refresh_connections();
-                            }
+                        ui.painter().rect_filled(bar, CornerRadius::same(2), p.accent);
+                    } else if resp.hovered() {
+                        ui.painter().rect_filled(rect, CornerRadius::same(7), p.surface2);
+                    }
+                    let y = rect.center().y;
+                    ui.painter().galley(egui::pos2(rect.left() + 14.0, y - ns.y / 2.0), name_g, p.text);
+                    let badge = egui::Rect::from_min_size(
+                        egui::pos2(rect.right() - cs.x - 20.0, y - cs.y / 2.0 - 1.0),
+                        Vec2::new(cs.x + 12.0, cs.y + 2.0),
+                    );
+                    ui.painter().rect_filled(
+                        badge,
+                        CornerRadius::same(8),
+                        if sel { p.accent.gamma_multiply(0.30) } else { p.surface2 },
+                    );
+                    ui.painter().galley(egui::pos2(badge.left() + 6.0, y - cs.y / 2.0), count_g, p.muted);
+                    if resp.clicked() && !sel {
+                        self.tab = tab;
+                        self.selected.clear();
+                        if tab == Tab::Connections {
+                            self.refresh_connections();
                         }
                     }
-                });
+                }
             });
     }
 
