@@ -327,41 +327,52 @@ pub fn tick(ui: &mut Ui, p: &Pal, on: &mut bool) -> egui::Response {
     tick_with(ui, p.accent, p.muted, on)
 }
 
-fn tick_with(ui: &mut Ui, accent: Color32, edge_color: Color32, on: &mut bool) -> egui::Response {
-    let (rect, mut resp) = ui.allocate_exact_size(Vec2::splat(18.0), egui::Sense::click());
-    if resp.clicked() {
-        *on = !*on;
-        resp.mark_changed();
-    }
+fn paint_tick(ui: &Ui, rect: Rect, accent: Color32, edge_color: Color32, on: bool, hovered: bool) {
     let r = CornerRadius::same(5);
-    if *on {
+    if on {
         ui.painter().rect_filled(rect, r, accent);
         let c = rect.center();
         let ink = Stroke::new(2.0, on_color(accent));
         ui.painter().line_segment([Pos2::new(c.x - 4.5, c.y + 0.5), Pos2::new(c.x - 1.5, c.y + 3.5)], ink);
         ui.painter().line_segment([Pos2::new(c.x - 1.5, c.y + 3.5), Pos2::new(c.x + 4.5, c.y - 3.5)], ink);
     } else {
-        let edge = if resp.hovered() { accent } else { edge_color };
+        let edge = if hovered { accent } else { edge_color };
         ui.painter().rect_stroke(rect.shrink(0.75), r, Stroke::new(1.5, edge), egui::StrokeKind::Inside);
     }
+}
+
+fn tick_with(ui: &mut Ui, accent: Color32, edge_color: Color32, on: &mut bool) -> egui::Response {
+    let (rect, mut resp) = ui.allocate_exact_size(Vec2::splat(18.0), egui::Sense::click());
+    if resp.clicked() {
+        *on = !*on;
+        resp.mark_changed();
+    }
+    paint_tick(ui, rect, accent, edge_color, *on, resp.hovered());
     resp
 }
 
-/// A labelled check box in the same style (a drop-in for `ui.checkbox`). Clicking the label toggles it too.
+/// A labelled check box in the same style (a drop-in for `ui.checkbox`).
+/// One widget, so it lines up the same way in left-to-right and right-to-left rows.
 pub fn check(ui: &mut Ui, on: &mut bool, label: impl Into<egui::WidgetText>) -> egui::Response {
+    const ICON: f32 = 18.0;
+    const GAP: f32 = 8.0;
     let accent = ui.visuals().selection.stroke.color;
     let edge = mix(ui.visuals().text_color(), ui.visuals().window_fill, 0.45);
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
-        let mut r = tick_with(ui, accent, edge, on);
-        let l = ui.add(egui::Label::new(label).sense(egui::Sense::click()));
-        if l.clicked() {
-            *on = !*on;
-            r.mark_changed();
-        }
-        r | l
-    })
-    .inner
+    let wrap_w = (ui.available_width() - ICON - GAP).max(60.0);
+    let galley = label.into().into_galley(ui, Some(egui::TextWrapMode::Wrap), wrap_w, egui::TextStyle::Body);
+    let h = galley.size().y.max(ICON).max(ui.spacing().interact_size.y);
+    let (rect, mut resp) = ui.allocate_exact_size(Vec2::new(ICON + GAP + galley.size().x, h), egui::Sense::click());
+    if resp.clicked() {
+        *on = !*on;
+        resp.mark_changed();
+    }
+    if ui.is_rect_visible(rect) {
+        let box_rect = Rect::from_min_size(Pos2::new(rect.left(), rect.center().y - ICON / 2.0), Vec2::splat(ICON));
+        paint_tick(ui, box_rect, accent, edge, *on, resp.hovered());
+        let at = Pos2::new(rect.left() + ICON + GAP, rect.center().y - galley.size().y / 2.0);
+        ui.painter().galley(at, galley, ui.visuals().text_color());
+    }
+    resp
 }
 
 /// The header shield: a navy shield with a padlock, drawn with lines so it stays sharp at any size.
