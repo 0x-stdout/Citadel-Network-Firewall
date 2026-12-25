@@ -6,7 +6,7 @@ A fast, modern firewall for Windows 10 and 11, built on the Windows Filtering Pl
 
 ![Citadel main window](docs/images/main-window.png)
 
-**[Watch the 70-second promo video](docs/videos/Citadel-Promo.mp4)**
+**[Watch the 70-second promo video](https://github.com/0x-stdout/Citadel-Network-Firewall/raw/main/docs/videos/Citadel-Promo.mp4)**
 
 Citadel decides which apps on your PC may use the network. It adds its own filters to the
 **Windows Filtering Platform (WFP)** — the filtering engine built into Windows — so the blocking is
