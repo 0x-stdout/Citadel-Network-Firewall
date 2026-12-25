@@ -359,7 +359,9 @@ pub fn check(ui: &mut Ui, on: &mut bool, label: impl Into<egui::WidgetText>) -> 
     let accent = ui.visuals().selection.stroke.color;
     let edge = mix(ui.visuals().text_color(), ui.visuals().window_fill, 0.45);
     let wrap_w = (ui.available_width() - ICON - GAP).max(60.0);
-    let galley = label.into().into_galley(ui, Some(egui::TextWrapMode::Wrap), wrap_w, egui::TextStyle::Body);
+    // Long labels wrap on a page; in a row of buttons they stay on one line.
+    let mode = if ui.layout().is_vertical() { egui::TextWrapMode::Wrap } else { egui::TextWrapMode::Extend };
+    let galley = label.into().into_galley(ui, Some(mode), wrap_w, egui::TextStyle::Body);
     let h = galley.size().y.max(ICON).max(ui.spacing().interact_size.y);
     let (rect, mut resp) = ui.allocate_exact_size(Vec2::new(ICON + GAP + galley.size().x, h), egui::Sense::click());
     if resp.clicked() {

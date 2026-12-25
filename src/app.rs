@@ -1571,7 +1571,7 @@ impl CitadelApp {
         let mut extra = Some(extra);
         ui.horizontal(|ui| {
             if self.profile.settings.show_search_bar {
-                let w = if narrow { 260.0 } else { (ui.available_width() - 620.0).clamp(110.0, 260.0) };
+                let w = if narrow { 260.0 } else { (ui.available_width() - 690.0).clamp(110.0, 260.0) };
                 ui.add(
                     egui::TextEdit::singleline(&mut self.search)
                         .hint_text(crate::i18n::t("Search"))
