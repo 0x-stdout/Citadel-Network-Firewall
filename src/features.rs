@@ -1531,17 +1531,32 @@ impl CitadelApp {
         let total_tip = crate::i18n::t("All network adapters, counted by Windows since they started.");
         theme::card(ui, p, |ui| {
             ui.horizontal(|ui| {
+                // Every speed and total sits in a slot as wide as its longest possible text, so the
+                // numbers can change without pushing anything else sideways.
+                let body = egui::TextStyle::Body.resolve(ui.style());
+                let (rate_w, total_w, slot_h) = {
+                    let r = ui.painter().layout_no_wrap("000.0 MB/s".into(), semibold(18.0), egui::Color32::WHITE);
+                    let t = ui.painter().layout_no_wrap(format!("{total} 0000.00 GB"), body, egui::Color32::WHITE);
+                    (r.size().x + 6.0, t.size().x + 6.0, r.size().y)
+                };
+                let slot = |ui: &mut Ui, w: f32, text: RichText, tip: Option<&str>| {
+                    ui.allocate_ui_with_layout(Vec2::new(w, slot_h), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.set_min_size(Vec2::new(w, slot_h));
+                        let r = ui.label(text);
+                        if let Some(t) = tip {
+                            r.on_hover_text(t);
+                        }
+                    });
+                };
                 theme::draw_arrow(ui, false, p.accent);
                 ui.label(RichText::new(crate::i18n::t("Download")).color(p.accent));
-                ui.label(RichText::new(human_rate(down)).font(semibold(18.0)));
-                ui.label(RichText::new(format!("{total} {}", human_bytes(rx_total))).color(p.accent))
-                    .on_hover_text(total_tip.as_str());
+                slot(ui, rate_w, RichText::new(human_rate(down)).font(semibold(18.0)), None);
+                slot(ui, total_w, RichText::new(format!("{total} {}", human_bytes(rx_total))).color(p.accent), Some(total_tip.as_str()));
                 ui.add_space(20.0);
                 theme::draw_arrow(ui, true, p.warn);
                 ui.label(RichText::new(crate::i18n::t("Upload")).color(p.warn));
-                ui.label(RichText::new(human_rate(up)).font(semibold(18.0)));
-                ui.label(RichText::new(format!("{total} {}", human_bytes(tx_total))).color(p.warn))
-                    .on_hover_text(total_tip.as_str());
+                slot(ui, rate_w, RichText::new(human_rate(up)).font(semibold(18.0)), None);
+                slot(ui, total_w, RichText::new(format!("{total} {}", human_bytes(tx_total))).color(p.warn), Some(total_tip.as_str()));
                 // The note on the right only shows when there is room, so it never crowds the totals.
                 if ui.available_width() > 240.0 {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
