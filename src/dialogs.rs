@@ -852,7 +852,7 @@ impl CitadelApp {
             .default_size(Vec2::new(620.0, 560.0))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    theme::draw_logo(ui, 64.0, p.accent);
+                    theme::draw_shield(ui, 64.0, p.accent);
                     ui.add_space(4.0);
                     ui.vertical(|ui| {
                         ui.label(RichText::new("Citadel").font(semibold(26.0)));
