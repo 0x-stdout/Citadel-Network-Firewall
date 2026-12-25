@@ -149,14 +149,18 @@ impl CitadelApp {
         let mut acts = vec![];
         theme::card(ui, p, |ui| {
             // The Path column takes the space that is left, so the table always fits.
-            let tid = if self.selected.len() == 1 { "apps2_d" } else { "apps2" };
+            // Tighter columns when the window is small or the side panel is open.
+            let win_w = ctx.content_rect().width();
+            let tight = win_w < 900.0 || (self.selected.len() == 1 && win_w < 1300.0);
+            let tid = if tight { "apps2_t" } else { "apps2" };
+            let (w_name, w_added, w_left, w_rules) = if tight { (150.0, 128.0, 64.0, 46.0) } else { (190.0, 140.0, 70.0, 50.0) };
             table(ui, tid, true)
                 .column(Column::exact(30.0))
-                .column(col(190.0))
+                .column(col(w_name))
                 .column(Column::remainder().at_least(80.0).clip(true).resizable(false))
-                .column(col(140.0))
-                .column(col(70.0))
-                .column(col(50.0))
+                .column(col(w_added))
+                .column(col(w_left))
+                .column(col(w_rules))
                 .header(28.0, |mut h| sort_header(&mut h, p, &["", "Name", "Path", "Added", "Time left", "Rules"], &[5], &mut sort))
                 .body(|body| {
                     body.rows(ROW_H, flat.len(), |mut row| {
@@ -386,7 +390,7 @@ impl CitadelApp {
 
     /// The panel on the right of the Apps tab: details of the one selected app.
     pub(crate) fn app_detail(&mut self, ui: &mut Ui, p: &Pal) {
-        if self.selected.len() != 1 || ui.max_rect().width() < 1000.0 {
+        if self.selected.len() != 1 || ui.max_rect().width() < 1090.0 {
             return;
         }
         let Some(path) = self.selected.iter().next().cloned() else { return };
