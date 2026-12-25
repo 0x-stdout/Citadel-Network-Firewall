@@ -1527,10 +1527,12 @@ impl CitadelApp {
         let (down, up) = self.fx.traffic.hist.back().copied().unwrap_or((0.0, 0.0));
         theme::card(ui, p, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new(crate::i18n::t("⬇ Download")).color(p.accent));
+                theme::draw_arrow(ui, false, p.accent);
+                ui.label(RichText::new(crate::i18n::t("Download")).color(p.accent));
                 ui.label(RichText::new(human_rate(down)).font(semibold(18.0)));
                 ui.add_space(20.0);
-                ui.label(RichText::new(crate::i18n::t("⬆ Upload")).color(p.warn));
+                theme::draw_arrow(ui, true, p.warn);
+                ui.label(RichText::new(crate::i18n::t("Upload")).color(p.warn));
                 ui.label(RichText::new(human_rate(up)).font(semibold(18.0)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(RichText::new(crate::i18n::t("All network adapters · last 2 minutes")).small().color(p.muted));

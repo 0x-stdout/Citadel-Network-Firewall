@@ -418,6 +418,24 @@ pub fn radio_value<T: PartialEq>(ui: &mut Ui, current: &mut T, value: T, label: 
     resp
 }
 
+/// A small arrow (up or down) drawn with shapes, so both directions are the same size and
+/// shape whatever fonts are installed. It reserves its own space, so it never covers text.
+pub fn draw_arrow(ui: &mut Ui, up: bool, color: Color32) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(14.0, 16.0), egui::Sense::hover());
+    let c = rect.center();
+    let d = if up { -1.0_f32 } else { 1.0_f32 };
+    let tip = Pos2::new(c.x, c.y + d * 7.0);
+    let tail = Pos2::new(c.x, c.y - d * 7.0);
+    let neck = c.y - d * 0.5;
+    let painter = ui.painter();
+    painter.line_segment([tail, Pos2::new(c.x, neck)], Stroke::new(2.4, color));
+    painter.add(egui::Shape::convex_polygon(
+        vec![tip, Pos2::new(c.x - 6.0, neck), Pos2::new(c.x + 6.0, neck)],
+        color,
+        Stroke::NONE,
+    ));
+}
+
 /// The header shield: a navy shield with a padlock, drawn with lines so it stays sharp at any size.
 pub fn draw_shield(ui: &mut Ui, h: f32, accent: Color32) -> egui::Response {
     let s = h / 34.0;
