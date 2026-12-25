@@ -76,7 +76,7 @@ Live checks (`cargo test <name> -- --ignored --nocapture`): `claude_pattern_on_t
 ## Build size
 
 Release profile: `opt-level = "s"`, fat LTO, one codegen unit, `panic = "abort"`, stripped; eframe with
-only wgpu's Direct3D 12 backend (no Vulkan/GL/Metal/WebGL) → about 8 MB. The Inter Regular and
+only wgpu's Direct3D 12 backend (no Vulkan/GL/Metal/WebGL) → about 10 MB. The Inter Regular and
 SemiBold fonts are built into the program (`assets/fonts/`, SIL OFL licence); symbol glyphs come from
 Windows' `seguisym.ttf` / `seguiemj.ttf` at run time.
 

@@ -100,12 +100,12 @@ Windows 10/11 SDK (for the program icon resource).
 cargo build --release
 ```
 
-The program is written to `target\release\citadel.exe` (about **8 MB**, a single file — that's the one
+The program is written to `target\release\citadel.exe` (about **10 MB**, a single file — that's the one
 to use and share). `cargo build` without `--release` makes a ~40 MB *test* build in `target\debug`,
 unoptimized and full of developer information. Run the tests with `cargo test`.
 
-Why about 8 MB? Citadel carries its own modern interface and Direct3D 12 renderer, PNG and icon handling, tray support and encryption
-code. Size settings: `opt-level = "s"`, full LTO, one codegen unit, `panic = "abort"`, stripped, and
+Why about 10 MB? Citadel carries its own modern interface and Direct3D 12 renderer, PNG and icon handling, tray support, encryption
+code and the two built-in Inter fonts (about 1.2 MB). Size settings: `opt-level = "s"`, full LTO, one codegen unit, `panic = "abort"`, stripped, and
 only the Direct3D 12 graphics backend.
 Developer notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MECHANICS.md](docs/MECHANICS.md).
 

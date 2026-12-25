@@ -351,7 +351,7 @@ A profile from the earlier "Bulwark" name is carried over automatically, and the
 ## 16. Requirements and limits
 
 - Windows 10 or 11, 64-bit, Direct3D 12 graphics (any PC that runs Windows 10/11). Administrator rights to change filters.
-- One program file, about 8 MB, no installer needed.
+- One program file, about 10 MB, no installer needed.
 - Website-name rules use exact names; wildcards (`*.example.com`) aren't possible with Windows filters.
 - Traffic per app counts TCP over IPv4; the overall graph counts everything.
 - Upload limits use Windows QoS policies; downloads can't be limited.
