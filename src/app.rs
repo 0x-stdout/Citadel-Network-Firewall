@@ -285,6 +285,14 @@ impl CitadelApp {
                     }
                 }
             }
+            // CITADEL_SETTINGS=filtering (a page name, or its first letters) opens the Settings window on that page.
+            if let Ok(q) = std::env::var("CITADEL_SETTINGS") {
+                let pages = ["general", "filtering", "blocklist", "notifications", "packets log", "protection"];
+                if let Some(i) = pages.iter().position(|n| n.starts_with(&q.trim().to_lowercase())) {
+                    app.settings_page = i;
+                    app.settings_open = true;
+                }
+            }
         }
         if app.shot.is_none() {
             let _ = app.profile.save();
