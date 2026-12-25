@@ -1542,7 +1542,7 @@ impl CitadelApp {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.search)
                         .hint_text(crate::i18n::t("Search"))
-                        .desired_width(260.0)
+                        .desired_width((ui.available_width() - 620.0).clamp(110.0, 260.0))
                         .margin(egui::Margin::symmetric(8, 5)),
                 );
                 if !self.search.is_empty() && ui.small_button("✕").clicked() {

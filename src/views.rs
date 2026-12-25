@@ -2,7 +2,7 @@
 // Licensed under the GNU General Public License, version 3 only. See LICENSE.
 //! The eight tabs of Citadel's main window.
 
-use eframe::egui::{self, Color32, RichText, Ui, Vec2};
+use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Ui, Vec2};
 use egui_extras::Column;
 
 use crate::app::{
@@ -113,7 +113,13 @@ impl CitadelApp {
         ui.horizontal(|ui| {
             for (v, label, n) in [(0u8, "All", n_all), (1, "Allowed", n_allowed), (2, "Blocked", n_all - n_allowed)] {
                 let txt = format!("{}  {}", crate::i18n::t(label), n);
-                if ui.selectable_label(filter == v, RichText::new(txt).font(semibold(12.5))).clicked() {
+                let on = filter == v;
+                let (fill, fg) = if on { (theme::mix(p.surface, p.accent, 0.25), p.accent) } else { (p.surface2, p.text) };
+                let b = egui::Button::new(RichText::new(txt).font(semibold(13.0)).color(fg))
+                    .fill(fill)
+                    .stroke(Stroke::new(1.0, if on { p.accent } else { p.border }))
+                    .corner_radius(CornerRadius::same(14));
+                if ui.add(b).clicked() {
                     filter = v;
                 }
             }
