@@ -1312,7 +1312,7 @@ impl CitadelApp {
                     .inner_margin(egui::Margin::symmetric(16, 10)),
             )
             .show(ui, |ui| {
-                let narrow = ui.available_width() < 880.0;
+                let narrow = ui.available_width() < 950.0;
                 ui.horizontal(|ui| {
                     theme::draw_shield(ui, 34.0, p.accent);
                     ui.add_space(2.0);
@@ -1493,7 +1493,7 @@ impl CitadelApp {
                     .inner_margin(egui::Margin::symmetric(14, 5)),
             )
             .show(ui, |ui| {
-                let narrow = ui.available_width() < 900.0;
+                let narrow = ui.available_width() < 940.0;
                 ui.horizontal(|ui| {
                     let (dot, text) = if self.busy {
                         (p.warn, "Applying filters")
@@ -1567,7 +1567,7 @@ impl CitadelApp {
 
     pub(crate) fn toolbar(&mut self, ui: &mut Ui, extra: impl FnOnce(&mut Self, &mut Ui)) {
         // On a narrow window the buttons go on a row of their own and wrap.
-        let narrow = ui.available_width() < 900.0;
+        let narrow = ui.available_width() < 940.0;
         let mut extra = Some(extra);
         ui.horizontal(|ui| {
             if self.profile.settings.show_search_bar {
