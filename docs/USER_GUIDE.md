@@ -143,6 +143,8 @@ like `*.example.com` aren't supported (Windows filters work on addresses).
 
 ## 7. Blocklists
 
+![The Blocklist tab: the three built-in lists, bad IP addresses and bad websites](images/blocklist.png)
+
 Three built-in lists, each **Disable / Allow / Block**:
 Microsoft spying and telemetry (blocked by default), Microsoft update, Microsoft applications.
 
@@ -204,7 +206,11 @@ you had when you opened the window. In **General** you can also pick the **langu
 the theme (dark by default), turn on **Start Citadel when Windows starts**, and switch off program
 signature checks or update checks.
 
+![Settings, Filtering page](images/settings-filtering.png)
+
 Settings → **Protection**:
+
+![Settings, Protection page](images/settings-protection.png)
 
 | Setting | What it does |
 |---|---|
