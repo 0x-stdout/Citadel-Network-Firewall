@@ -221,3 +221,5 @@ Learning	Обучение
 Enable filters	Включить фильтры
 Startup	Запуск
 Start Citadel when Windows starts	Запускать Citadel при запуске Windows
+total	всего
+All network adapters, counted by Windows since they started.	Все сетевые адаптеры, счётчик Windows с момента их запуска.

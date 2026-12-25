@@ -221,3 +221,5 @@ Learning	Öğrenme
 Enable filters	Filtreleri etkinleştir
 Startup	Başlangıç
 Start Citadel when Windows starts	Windows başlarken Citadel'i başlat
+total	toplam
+All network adapters, counted by Windows since they started.	Tüm ağ bağdaştırıcıları, başladıklarından beri Windows tarafından sayılan.

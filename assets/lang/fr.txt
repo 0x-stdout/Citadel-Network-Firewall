@@ -221,3 +221,5 @@ Learning	Apprentissage
 Enable filters	Activer les filtres
 Startup	Démarrage
 Start Citadel when Windows starts	Lancer Citadel au démarrage de Windows
+total	total
+All network adapters, counted by Windows since they started.	Toutes les cartes réseau, comptées par Windows depuis leur démarrage.

@@ -179,7 +179,7 @@ secure DNS (DNS over HTTPS) may not use the hosts file.
 
 - **Connections** — every open connection with its app, addresses and state. Tick
   **Open ports only** to see ports waiting for incoming connections. Right-click to allow or block.
-- **Traffic** — live download/upload graph for all adapters; per-app download, upload and totals
+- **Traffic** — live download/upload graph for all adapters, with the running total beside each speed; per-app download, upload and totals
   (administrator, TCP IPv4). Right-click an app for an upload speed limit.
 - **Packets log** — every blocked connection (administrator). Right-click → **Show in list**,
   **Timer**, **Create rule for this address**. Tick **Write to a file** to keep a log

@@ -221,3 +221,5 @@ Learning	Lernen
 Enable filters	Filter aktivieren
 Startup	Start
 Start Citadel when Windows starts	Citadel beim Start von Windows starten
+total	gesamt
+All network adapters, counted by Windows since they started.	Alle Netzwerkadapter, von Windows gezählt, seit sie gestartet wurden.

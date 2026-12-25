@@ -1525,18 +1525,29 @@ impl CitadelApp {
 
     pub(crate) fn traffic_view(&mut self, ui: &mut Ui, p: &Pal) {
         let (down, up) = self.fx.traffic.hist.back().copied().unwrap_or((0.0, 0.0));
+        // Windows' own running totals for all adapters (counted since they started, usually at boot).
+        let (rx_total, tx_total) = self.fx.traffic.last_total.map(|(_, r, t)| (r, t)).unwrap_or((0, 0));
+        let total = crate::i18n::t("total");
+        let total_tip = crate::i18n::t("All network adapters, counted by Windows since they started.");
         theme::card(ui, p, |ui| {
             ui.horizontal(|ui| {
                 theme::draw_arrow(ui, false, p.accent);
                 ui.label(RichText::new(crate::i18n::t("Download")).color(p.accent));
                 ui.label(RichText::new(human_rate(down)).font(semibold(18.0)));
+                ui.label(RichText::new(format!("{total} {}", human_bytes(rx_total))).color(p.accent))
+                    .on_hover_text(total_tip.as_str());
                 ui.add_space(20.0);
                 theme::draw_arrow(ui, true, p.warn);
                 ui.label(RichText::new(crate::i18n::t("Upload")).color(p.warn));
                 ui.label(RichText::new(human_rate(up)).font(semibold(18.0)));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new(crate::i18n::t("All network adapters · last 2 minutes")).small().color(p.muted));
-                });
+                ui.label(RichText::new(format!("{total} {}", human_bytes(tx_total))).color(p.warn))
+                    .on_hover_text(total_tip.as_str());
+                // The note on the right only shows when there is room, so it never crowds the totals.
+                if ui.available_width() > 240.0 {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.label(RichText::new(crate::i18n::t("All network adapters · last 2 minutes")).small().color(p.muted));
+                    });
+                }
             });
             // The graph shrinks in a short window so the app table below keeps room to scroll.
             let graph_h = (ui.available_height() * 0.3).clamp(70.0, 130.0);

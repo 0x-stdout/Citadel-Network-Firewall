@@ -178,7 +178,7 @@ The whole tab scrolls (scroll bar always shown); the table of built-in addresses
 Every TCP/UDP connection (IPv4 and IPv6): app icon, protocol, local, remote, state, **Access** (Allowed · Allowed · any version · Blocked · —), path. Updates every 3 s. **Open ports only** shows listening TCP ports and bound UDP ports.
 
 ### Traffic
-- Live **download/upload graph** (all physical adapters, last 2 minutes) with current speeds.
+- Live **download/upload graph** (all physical adapters, last 2 minutes) with current speeds and, beside each, the **total** downloaded and uploaded (Windows' own counter for all adapters, since they started — usually at boot).
 - **Per-app table** (administrator): download and upload speed, received, sent, number of connections, upload limit. Counting starts when the tab first sees a connection.
 
 ### Packets log

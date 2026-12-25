@@ -221,3 +221,5 @@ Learning	Uczenie
 Enable filters	Włącz filtry
 Startup	Uruchamianie
 Start Citadel when Windows starts	Uruchamiaj Citadel przy starcie systemu Windows
+total	łącznie
+All network adapters, counted by Windows since they started.	Wszystkie karty sieciowe, liczone przez Windows od ich uruchomienia.

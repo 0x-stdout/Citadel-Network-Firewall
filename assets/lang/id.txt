@@ -221,3 +221,5 @@ Learning	Pembelajaran
 Enable filters	Aktifkan filter
 Startup	Mulai otomatis
 Start Citadel when Windows starts	Jalankan Citadel saat Windows dimulai
+total	total
+All network adapters, counted by Windows since they started.	Semua adaptor jaringan, dihitung Windows sejak adaptor dimulai.

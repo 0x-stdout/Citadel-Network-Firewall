@@ -10,6 +10,7 @@
 - The app panel puts Check access, Block/Allow and Delete at the top; the details below it scroll on a short window.
 - Every check box and radio button in the program now uses the new rounded style (Settings, the rule editor, the Protection page, the toolbars). Clicking the label toggles a check box too.
 - On a narrow window the header and status bar shorten instead of overlapping, the Apps table uses tighter columns, and the app panel hides until the window is wide enough for it. The smallest window is now 1000 pixels wide.
+- Traffic tab: the Download and Upload arrows are now drawn as matching shapes (the Download arrow was small and covered the first letter), and the running total downloaded and uploaded is shown beside each speed.
 - Settings: each page keeps its own scroll position (a page could open scrolled down with its first row hidden), and the explanatory notes keep their indent on every wrapped line.
 
 ## 1.7.1 — December 2026
