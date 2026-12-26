@@ -73,6 +73,7 @@ Documentation:
 | **Comparison** with TinyWall, Fort, Portmaster, WFN | [docs/COMPARISON.md](docs/COMPARISON.md) | [docs/comparison.html](docs/comparison.html) |
 | Release notes | [CHANGELOG.md](CHANGELOG.md) | |
 | Security & privacy | [SECURITY.md](SECURITY.md) | |
+| **Map** — how Citadel works on one page | [docs/images/citadel-map.png](docs/images/citadel-map.png) | |
 | Developer notes | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/MECHANICS.md](docs/MECHANICS.md) | |
 
 ## Command line

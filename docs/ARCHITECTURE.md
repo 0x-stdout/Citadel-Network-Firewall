@@ -3,6 +3,10 @@
 Rust, single executable, Windows 10/11 x64. UI with eframe/egui 0.37; Windows APIs through
 `windows-sys` 0.61.
 
+## Map
+
+![Map of how Citadel works: your choices become Windows filters and blocked attempts come back as pop-ups; filter weights; background timers; protection; where the lists come from; how a new version reaches you](images/citadel-map.png)
+
 ## Source files
 
 | File | Responsibility |
