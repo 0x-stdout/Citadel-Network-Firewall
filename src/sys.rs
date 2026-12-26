@@ -434,24 +434,72 @@ pub fn process_path(pid: u32) -> Option<String> {
     }
 }
 
-/// "\device\harddiskvolume3\x\y.exe" -> "C:\x\y.exe".
-pub fn device_to_dos(path: &str) -> String {
+/// The drive letters and the device names behind them ("\device\harddiskvolume3" -> "C:").
+/// They are read once and refreshed every 30 seconds. Looking them up again for every blocked
+/// packet cost 26 system calls each time, which added up when thousands of packets were blocked
+/// every second.
+struct DriveMap {
+    read_at: Option<std::time::Instant>,
+    list: Vec<(String, String)>,
+}
+
+static DRIVES: std::sync::Mutex<DriveMap> = std::sync::Mutex::new(DriveMap { read_at: None, list: Vec::new() });
+
+fn read_drives() -> Vec<(String, String)> {
     use windows_sys::Win32::Storage::FileSystem::QueryDosDeviceW;
-    let lower = path.to_lowercase();
-    if !lower.starts_with("\\device\\") {
-        return path.to_string();
-    }
+    let mut out = vec![];
+    let mut buf = vec![0u16; 512];
     for letter in b'A'..=b'Z' {
         let drive = format!("{}:", letter as char);
         let w = wide(&drive);
-        let mut buf = vec![0u16; 512];
+        buf.fill(0);
         let n = unsafe { QueryDosDeviceW(w.as_ptr(), buf.as_mut_ptr(), buf.len() as u32) };
         if n == 0 {
             continue;
         }
         let dev = from_wide_buf(&buf).to_lowercase();
-        if !dev.is_empty() && lower.starts_with(&dev) && lower[dev.len()..].starts_with('\\') {
-            return format!("{drive}{}", &path[dev.len()..]);
+        if !dev.is_empty() {
+            out.push((dev, drive));
+        }
+    }
+    out
+}
+
+/// Swaps a "\Device\HarddiskVolumeN\..." start for its drive letter, if one matches.
+fn dos_from_device(path: &str, drives: &[(String, String)]) -> Option<String> {
+    let lower = path.to_lowercase();
+    for (dev, drive) in drives {
+        if lower.starts_with(dev.as_str()) && lower[dev.len()..].starts_with('\\') {
+            return Some(format!("{drive}{}", &path[dev.len()..]));
+        }
+    }
+    None
+}
+
+/// "\device\harddiskvolume3\x\y.exe" -> "C:\x\y.exe".
+pub fn device_to_dos(path: &str) -> String {
+    use std::time::{Duration, Instant};
+    if !path.to_lowercase().starts_with("\\device\\") {
+        return path.to_string();
+    }
+    let mut g = match DRIVES.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    let age = g.read_at.map(|t| t.elapsed());
+    if age.map(|a| a > Duration::from_secs(30)).unwrap_or(true) {
+        g.list = read_drives();
+        g.read_at = Some(Instant::now());
+    }
+    if let Some(found) = dos_from_device(path, &g.list) {
+        return found;
+    }
+    // A drive that was plugged in a moment ago: look again, but not more than once every 3 seconds.
+    if g.read_at.map(|t| t.elapsed() > Duration::from_secs(3)).unwrap_or(true) {
+        g.list = read_drives();
+        g.read_at = Some(Instant::now());
+        if let Some(found) = dos_from_device(path, &g.list) {
+            return found;
         }
     }
     path.to_string()
@@ -855,5 +903,26 @@ pub fn file_icon(path: &str) -> Option<(usize, usize, Vec<u8>)> {
             }
         }
         Some((bw, bh, px))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn device_paths_become_drive_paths() {
+        let d = vec![
+            ("\\device\\harddiskvolume3".to_string(), "C:".to_string()),
+            ("\\device\\harddiskvolume31".to_string(), "D:".to_string()),
+        ];
+        assert_eq!(
+            dos_from_device("\\Device\\HarddiskVolume3\\Windows\\System32\\svchost.exe", &d).as_deref(),
+            Some("C:\\Windows\\System32\\svchost.exe")
+        );
+        // Volume 31 must not be taken for volume 3.
+        assert_eq!(dos_from_device("\\Device\\HarddiskVolume31\\a.exe", &d).as_deref(), Some("D:\\a.exe"));
+        assert_eq!(dos_from_device("\\Device\\Mup\\server\\share", &d), None);
+        assert_eq!(dos_from_device("C:\\already\\fine.exe", &d), None);
     }
 }

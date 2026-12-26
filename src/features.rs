@@ -45,6 +45,9 @@ pub struct Traffic {
 
 #[derive(Default)]
 pub struct Features {
+    /// Skipped-event count last seen, and when the "very many blocked connections" note was shown.
+    pub skipped_seen: u64,
+    pub skipped_note_at: Option<Instant>,
     pub tray: Option<Tray>,
     tray_state: Option<(bool, u8)>,
     pub quit: bool,

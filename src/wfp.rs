@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::ptr::{null, null_mut};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use windows_sys::core::GUID;
@@ -629,6 +630,30 @@ pub fn set_waker(f: impl Fn() + Send + Sync + 'static) {
     let _ = WAKE.set(Box::new(f));
 }
 
+/// Most blocked-connection events handled in one second. A busy PC, or programs that try again
+/// at once after every block, can produce thousands a second. Past this number the extra events
+/// are counted and skipped before any work is done on them, so watching the packets can't use up
+/// the processor. The ones that are kept still show which apps and addresses are involved.
+const MAX_EVENTS_PER_SEC: u32 = 500;
+static SKIPPED: AtomicU64 = AtomicU64::new(0);
+static WINDOW_SEC: AtomicU64 = AtomicU64::new(0);
+static WINDOW_COUNT: AtomicU32 = AtomicU32::new(0);
+static CLOCK: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+
+/// Lets `max` events through in each one-second window; false once the window is full.
+fn admit(window: &AtomicU64, count: &AtomicU32, now_sec: u64, max: u32) -> bool {
+    if window.load(Ordering::Relaxed) != now_sec {
+        window.store(now_sec, Ordering::Relaxed);
+        count.store(0, Ordering::Relaxed);
+    }
+    count.fetch_add(1, Ordering::Relaxed) < max
+}
+
+/// How many events were skipped because of the limit since Citadel started.
+pub fn skipped_events() -> u64 {
+    SKIPPED.load(Ordering::Relaxed)
+}
+
 pub fn take_events() -> Vec<DropEvent> {
     std::mem::take(&mut *EVENTS.lock().unwrap())
 }
@@ -644,6 +669,11 @@ unsafe extern "system" fn on_event(_ctx: *mut c_void, ev: *const FWPM_NET_EVENT2
     }
     let ev = &*ev;
     if ev.r#type != FWPM_NET_EVENT_TYPE_CLASSIFY_DROP {
+        return;
+    }
+    let sec = CLOCK.get_or_init(std::time::Instant::now).elapsed().as_secs();
+    if !admit(&WINDOW_SEC, &WINDOW_COUNT, sec, MAX_EVENTS_PER_SEC) {
+        SKIPPED.fetch_add(1, Ordering::Relaxed);
         return;
     }
     let d = ev.Anonymous.classifyDrop;
@@ -728,5 +758,20 @@ impl Monitor {
 impl Drop for Monitor {
     fn drop(&mut self) {
         unsafe { FwpmNetEventUnsubscribe0(self.engine.0, self.handle) };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn event_limit_lets_a_window_fill_then_resets() {
+        let (w, c) = (AtomicU64::new(0), AtomicU32::new(0));
+        let ok = (0..10).filter(|_| admit(&w, &c, 5, 4)).count();
+        assert_eq!(ok, 4, "only 4 of 10 events fit in one second");
+        // The next second starts again from zero.
+        assert!(admit(&w, &c, 6, 4));
+        assert_eq!((0..10).filter(|_| admit(&w, &c, 6, 4)).count(), 3);
     }
 }

@@ -478,6 +478,22 @@ impl CitadelApp {
                 self.on_drop(e);
             }
         }
+        // Thousands of blocked connections a second: some are skipped (see wfp::MAX_EVENTS_PER_SEC).
+        // Say so now and then, so a log that looks thin isn't taken for a quiet network.
+        if self.monitor.is_some() {
+            let skipped = wfp::skipped_events();
+            if skipped > self.fx.skipped_seen {
+                self.fx.skipped_seen = skipped;
+                let due = self.fx.skipped_note_at.map(|t| t.elapsed() > Duration::from_secs(60)).unwrap_or(true);
+                if due {
+                    self.fx.skipped_note_at = Some(Instant::now());
+                    self.say(
+                        "Very many connections are being blocked every second. Some are skipped and not listed in the log. See which app is behind it in the log.",
+                        true,
+                    );
+                }
+            }
+        }
 
         if let Some(rx) = &self.conns_rx {
             if let Ok(c) = rx.try_recv() {

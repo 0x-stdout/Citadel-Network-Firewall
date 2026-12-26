@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Packet watch: a flood of blocked connections (thousands a second, for example right after start-up when many programs retry at once) could keep the processor busy. Citadel now looks up the drive letters once instead of 26 times per blocked packet, and handles at most 500 blocked-connection events a second. Extra events are skipped, and a note says so. The log still shows which apps and addresses are involved.
+
 ## 1.8.0 — December 2026
 
 - New layout: the tabs are now a list down the left side, in two groups (Apps and rules, Network), each with its count.
