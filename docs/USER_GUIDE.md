@@ -241,7 +241,8 @@ sign in, with full rights and no prompt.
 | Problem | Try |
 |---|---|
 | An allowed app is still blocked | Right-click it → **Check access…**: it shows how the app is allowed, which Citadel filters Windows really has for it, and what blocked it recently — and re-applies the filters if they were out of date. If the app moved to a new folder after an update: **Match any version**. If nothing in Citadel blocks it, the cause is elsewhere (another firewall, VPN/proxy, the app's own settings). |
-| No internet at all | Check the quick mode isn't **Block everything**; or **Disable filters**. |
+| No internet at all | Check the quick mode isn't **Block everything**; or **Disable filters**. If you can't reach Citadel, run `citadel.exe -uninstall` as administrator to remove its filters. |
+| A VPN (for example Proton VPN) won't start or connect once filters are on | Citadel blocks every app you haven't allowed, and that includes a VPN's programs and background service. Before switching filters on, connect the VPN with **Learning** mode running for a few minutes so its programs are allowed, or allow them in the Apps tab. When the pop-ups ask about the VPN after a restart, allow them. |
 | "Administrator rights are needed" | Click **Run as administrator**. |
 | Packets log / Traffic per app empty | They need administrator rights. |
 | Forgot the lock password | Run `citadel.exe -uninstall` as administrator to remove the filters, then delete `%APPDATA%\Citadel\profile.dat` (this resets your apps and rules). |

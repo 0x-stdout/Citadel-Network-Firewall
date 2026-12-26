@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.8.1 — December 2026
 
 - Packet watch: a flood of blocked connections (thousands a second, for example right after start-up when many programs retry at once) could keep the processor busy. Citadel now looks up the drive letters once instead of 26 times per blocked packet, and handles at most 500 blocked-connection events a second. Extra events are skipped, and a note says so. The log still shows which apps and addresses are involved.
+- Troubleshooting (User guide and the guide page): what to do when a VPN such as Proton VPN won't start once filters are on, and how to remove the filters if you are locked out.
 
 ## 1.8.0 — December 2026
 
