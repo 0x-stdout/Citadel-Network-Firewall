@@ -64,8 +64,15 @@ Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags
 Filename: "{app}\citadel.exe"; Description: "Start Citadel"; Flags: nowait postinstall skipifsilent shellexec
 
 [UninstallRun]
-; Citadel's filters are permanent (they outlive the program). Remove them, or this PC would stay blocked.
-Filename: "{app}\citadel.exe"; Parameters: "-uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFilters"
+; Citadel changes more than its own folder: Windows filters (permanent, they outlive the program), a
+; marked section of the hosts file, a start-up task, upload limits and, if Citadel switched it off,
+; Windows Defender Firewall. "-uninstall -purge" puts every one of them back and deletes Citadel's
+; settings, lists and logs, so nothing is left behind.
+Filename: "{app}\citadel.exe"; Parameters: "-uninstall -purge"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveEverything"
+
+[UninstallDelete]
+; Anything else left in the program folder (the program files themselves are removed by the uninstaller).
+Type: filesandordirs; Name: "{app}"
 
 [Code]
 procedure StopCitadel();

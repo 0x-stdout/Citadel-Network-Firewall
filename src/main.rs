@@ -5,6 +5,7 @@
 
 mod activity;
 mod app;
+mod cleanup;
 mod dialogs;
 mod extras;
 mod i18n;
@@ -36,8 +37,10 @@ fn main() -> eframe::Result<()> {
     // Command line: -install / -uninstall (needs administrator rights).
     if shot_path.is_none() {
         if args.iter().any(|a| a.eq_ignore_ascii_case("-uninstall")) {
-            let _ = wfp::uninstall();
-            return Ok(());
+            // Puts back everything Citadel changed; with -purge its settings and logs go too.
+            let purge = args.iter().any(|a| a.eq_ignore_ascii_case("-purge"));
+            let problems = cleanup::remove_everything(purge);
+            std::process::exit(if problems.is_empty() { 0 } else { 1 });
         }
         if args.iter().any(|a| a.eq_ignore_ascii_case("-install")) {
             let mut profile = model::Profile::load();
