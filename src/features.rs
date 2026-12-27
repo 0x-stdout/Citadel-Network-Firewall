@@ -131,6 +131,21 @@ pub struct Features {
     pub update_popup: bool,
     last_update: Option<Instant>,
     update_rx: Option<mpsc::Receiver<Result<Option<crate::update::Release>, String>>>,
+    // safe trial (see trial.rs)
+    /// Switching the filters on is being installed: the trial starts when that is done.
+    pub trial_pending: bool,
+    /// When the countdown in the "is your internet still working?" window started.
+    pub trial_started: Option<Instant>,
+    /// The person pressed Keep once in this run, so later switch-ons are not a trial again.
+    pub trial_kept: bool,
+    /// The trial timer switched the filters off while an update was still running: remove them
+    /// again when it is done.
+    pub trial_remove_after_job: bool,
+    // packet watch safety valve
+    /// When to listen for blocked connections again after a flood.
+    pub watch_resume_at: Option<Instant>,
+    /// How many floods there have been in this run.
+    pub floods: u32,
 }
 
 pub struct AccessReport {

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::ptr::{null, null_mut};
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use windows_sys::core::GUID;
@@ -638,6 +638,18 @@ const MAX_EVENTS_PER_SEC: u32 = 500;
 static SKIPPED: AtomicU64 = AtomicU64::new(0);
 static WINDOW_SEC: AtomicU64 = AtomicU64::new(0);
 static WINDOW_COUNT: AtomicU32 = AtomicU32::new(0);
+
+/// A flood: more than `FLOOD_PER_SEC` events in a second (counted before the limit above skips
+/// any), for `FLOOD_SECONDS` seconds in a row. Skipping events in Citadel does not help Windows'
+/// own firewall service, which still has to produce and deliver every one of them. So Citadel
+/// stops listening for a while (see `flood_tripped`) and switches Windows' collection off.
+const FLOOD_PER_SEC: u32 = 1500;
+const FLOOD_SECONDS: u32 = 5;
+static RATE_SEC: AtomicU64 = AtomicU64::new(0);
+static RATE_COUNT: AtomicU32 = AtomicU32::new(0);
+static RATE_HOT: AtomicU32 = AtomicU32::new(0);
+static RATE_PEAK: AtomicU32 = AtomicU32::new(0);
+static FLOODED: AtomicBool = AtomicBool::new(false);
 static CLOCK: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 
 /// Lets `max` events through in each one-second window; false once the window is full.
@@ -649,9 +661,72 @@ fn admit(window: &AtomicU64, count: &AtomicU32, now_sec: u64, max: u32) -> bool 
     count.fetch_add(1, Ordering::Relaxed) < max
 }
 
+/// Counts every event, also the ones `admit` skips. At the turn of each second, the second that has
+/// just ended adds to `hot` if it had more than `hot_at` events, and sets it back to zero if it
+/// was quieter (or if whole seconds passed with no events). True once `hot` has reached
+/// `trip_after` seconds in a row.
+fn count_rate(
+    window: &AtomicU64,
+    count: &AtomicU32,
+    hot: &AtomicU32,
+    peak: &AtomicU32,
+    now_sec: u64,
+    hot_at: u32,
+    trip_after: u32,
+) -> bool {
+    let before = window.load(Ordering::Relaxed);
+    if before != now_sec {
+        window.store(now_sec, Ordering::Relaxed);
+        let n = count.swap(0, Ordering::Relaxed);
+        peak.fetch_max(n, Ordering::Relaxed);
+        if n > hot_at {
+            hot.fetch_add(1, Ordering::Relaxed);
+        } else {
+            hot.store(0, Ordering::Relaxed);
+        }
+        // A second with no events at all in between ends the run.
+        if now_sec > before + 1 {
+            hot.store(0, Ordering::Relaxed);
+        }
+    }
+    count.fetch_add(1, Ordering::Relaxed);
+    hot.load(Ordering::Relaxed) >= trip_after
+}
+
 /// How many events were skipped because of the limit since Citadel started.
 pub fn skipped_events() -> u64 {
     SKIPPED.load(Ordering::Relaxed)
+}
+
+/// True once blocked connections have come in at a flood rate for several seconds in a row.
+pub fn flood_tripped() -> bool {
+    FLOODED.load(Ordering::Relaxed)
+}
+
+/// Starts the flood count again (before listening is switched back on).
+pub fn reset_flood() {
+    FLOODED.store(false, Ordering::Relaxed);
+    RATE_HOT.store(0, Ordering::Relaxed);
+}
+
+/// The most blocked connections seen in one second since Citadel started.
+pub fn peak_rate() -> u32 {
+    RATE_PEAK.load(Ordering::Relaxed)
+}
+
+/// Switches Windows' collection of network events on or off for the whole PC.
+pub fn set_collect(on: bool) -> Result<(), String> {
+    let engine = Engine::open()?;
+    unsafe {
+        let mut v: FWP_VALUE0 = std::mem::zeroed();
+        v.r#type = FWP_UINT32;
+        v.Anonymous.uint32 = on as u32;
+        let r = FwpmEngineSetOption0(engine.0, FWPM_ENGINE_COLLECT_NET_EVENTS, &v);
+        if r != 0 {
+            return Err(describe(r));
+        }
+    }
+    Ok(())
 }
 
 pub fn take_events() -> Vec<DropEvent> {
@@ -672,6 +747,9 @@ unsafe extern "system" fn on_event(_ctx: *mut c_void, ev: *const FWPM_NET_EVENT2
         return;
     }
     let sec = CLOCK.get_or_init(std::time::Instant::now).elapsed().as_secs();
+    if count_rate(&RATE_SEC, &RATE_COUNT, &RATE_HOT, &RATE_PEAK, sec, FLOOD_PER_SEC, FLOOD_SECONDS) {
+        FLOODED.store(true, Ordering::Relaxed);
+    }
     if !admit(&WINDOW_SEC, &WINDOW_COUNT, sec, MAX_EVENTS_PER_SEC) {
         SKIPPED.fetch_add(1, Ordering::Relaxed);
         return;
@@ -773,5 +851,53 @@ mod tests {
         // The next second starts again from zero.
         assert!(admit(&w, &c, 6, 4));
         assert_eq!((0..10).filter(|_| admit(&w, &c, 6, 4)).count(), 3);
+    }
+
+    fn rate_state() -> (AtomicU64, AtomicU32, AtomicU32, AtomicU32) {
+        (AtomicU64::new(0), AtomicU32::new(0), AtomicU32::new(0), AtomicU32::new(0))
+    }
+
+    #[test]
+    fn five_busy_seconds_in_a_row_are_a_flood() {
+        let (w, c, h, p) = rate_state();
+        for sec in 0..5u64 {
+            for _ in 0..2000 {
+                assert!(!count_rate(&w, &c, &h, &p, sec, 1500, 5), "not yet: second {sec}");
+            }
+        }
+        // The first event of the next second shows that the fifth busy second is complete.
+        assert!(count_rate(&w, &c, &h, &p, 5, 1500, 5));
+        assert!(p.load(Ordering::Relaxed) >= 2000);
+    }
+
+    #[test]
+    fn a_quiet_second_starts_the_count_again() {
+        let (w, c, h, p) = rate_state();
+        for sec in 0..3u64 {
+            for _ in 0..2000 {
+                count_rate(&w, &c, &h, &p, sec, 1500, 5);
+            }
+        }
+        for _ in 0..10 {
+            count_rate(&w, &c, &h, &p, 3, 1500, 5);
+        }
+        for sec in 4..8u64 {
+            for _ in 0..2000 {
+                assert!(!count_rate(&w, &c, &h, &p, sec, 1500, 5), "only {} busy seconds since the quiet one", sec - 3);
+            }
+        }
+        assert!(!count_rate(&w, &c, &h, &p, 8, 1500, 5));
+    }
+
+    #[test]
+    fn a_gap_in_the_events_is_not_a_run() {
+        let (w, c, h, p) = rate_state();
+        // Busy seconds 0, 1 and 2, nothing at all in seconds 3 to 9, then busy seconds again.
+        for sec in [0u64, 1, 2, 10, 11, 12] {
+            for _ in 0..2000 {
+                assert!(!count_rate(&w, &c, &h, &p, sec, 1500, 5));
+            }
+        }
+        assert!(!count_rate(&w, &c, &h, &p, 13, 1500, 5), "three plus three busy seconds are not five in a row");
     }
 }

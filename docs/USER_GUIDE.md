@@ -29,6 +29,12 @@ every part of the window.
    - **Learning** mode — for 30 minutes, every app that connects is allowed and remembered.
 4. Click **Enable filters** and confirm. From now on, apps that aren't allowed are blocked.
 
+> **Safe trial.** The first time you enable filters in a run, they start as a trial: a window asks
+> *Is your internet still working?* and counts down 60 seconds. Open a web page to check, then press
+> **Keep filters**. If you press **Turn off now**, or do nothing, the filters switch off by themselves.
+> During the trial the filters are temporary, so a restart removes them too. After you keep them,
+> they follow your *Permanent rules* setting.
+
 > With **permanent rules** (the default) the filters stay active even after you close Citadel
 > or restart Windows. **Disable filters** removes everything Citadel added.
 

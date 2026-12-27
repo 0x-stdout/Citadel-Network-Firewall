@@ -977,12 +977,67 @@ impl CitadelApp {
         self.about_open = open;
     }
 
+    /// After switching filters on for a trial: "Is your internet still working?" with a countdown.
+    /// Keep makes the filters permanent (when that setting is on); no answer switches them off.
+    pub(crate) fn trial_dialog(&mut self, ctx: &egui::Context, p: &Pal) {
+        let Some(started) = self.fx.trial_started else { return };
+        if !crate::trial::active() {
+            self.fx.trial_started = None;
+            return;
+        }
+        let left = crate::trial::TRIAL_SECS.saturating_sub(started.elapsed().as_secs());
+        let mut answer: Option<bool> = None;
+        let _ = egui::Modal::new(egui::Id::new("trial")).show(ctx, |ui| {
+            ui.set_width(440.0);
+            ui.label(RichText::new(crate::i18n::t("Is your internet still working?")).font(semibold(16.0)));
+            ui.add_space(6.0);
+            ui.label(format!(
+                "Citadel's filters are on as a trial. Open a web page to check. If you do nothing, they switch off by themselves in {left} seconds. A restart removes them too."
+            ));
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                if theme::primary_button(ui, &crate::i18n::t("Keep filters"), p.ok).clicked() {
+                    answer = Some(true);
+                }
+                if theme::primary_button(ui, &crate::i18n::t("Turn off now"), p.bad).clicked() {
+                    answer = Some(false);
+                }
+            });
+        });
+        ctx.request_repaint_after(Duration::from_millis(250));
+        match answer {
+            Some(true) => {
+                crate::trial::end();
+                self.fx.trial_started = None;
+                self.fx.trial_kept = true;
+                // The trial filters were temporary: install them again the way the settings say.
+                if self.profile.settings.permanent || self.profile.settings.boottime {
+                    self.apply();
+                }
+            }
+            Some(false) => {
+                crate::trial::end();
+                self.fx.trial_started = None;
+                self.write_diagnostics("The filters were switched on as a trial and the person pressed Turn off now.");
+                self.remove_filters();
+            }
+            None => {}
+        }
+    }
+
     pub(crate) fn confirm_dialog(&mut self, ctx: &egui::Context, p: &Pal) {
         let Some(c) = self.confirm.clone() else { return };
         let (title, text, yes) = match &c {
             Confirm::Enable => (
                 "Enable filters",
-                "This will deny network access to apps as defined by the current configuration. Continue?".to_string(),
+                if self.profile.settings.permanent && !self.fx.trial_kept {
+                    "This will deny network access to apps as defined by the current configuration. \
+                     The filters start as a trial: you then have 60 seconds to confirm that your internet still works, \
+                     or they switch off by themselves. Continue?"
+                        .to_string()
+                } else {
+                    "This will deny network access to apps as defined by the current configuration. Continue?".to_string()
+                },
                 "Enable filters",
             ),
             Confirm::Disable => (
@@ -992,7 +1047,9 @@ impl CitadelApp {
             ),
             Confirm::Exit => (
                 "Exit",
-                if self.filters_on {
+                if crate::trial::active() {
+                    "The filters are still a trial, so they switch off when you exit. Continue?".to_string()
+                } else if self.filters_on {
                     "Installed filters will continue to work even if you exit. Continue?".to_string()
                 } else {
                     "Timers only work while Citadel is running. Exit?".to_string()

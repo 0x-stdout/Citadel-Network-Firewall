@@ -352,7 +352,16 @@ impl CitadelApp {
             return;
         }
         self.busy = true;
-        let profile = self.profile.clone();
+        let mut profile = self.profile.clone();
+        // The first switch-on in a run is a trial: temporary filters, and no start-up protection
+        // (Windows keeps that across a restart), until the person confirms the network still works.
+        if !self.filters_on && !self.fx.trial_kept && profile.settings.permanent && !crate::trial::active() {
+            self.fx.trial_pending = true;
+        }
+        if self.fx.trial_pending || crate::trial::active() {
+            profile.settings.permanent = false;
+            profile.settings.boottime = false;
+        }
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
             let _ = tx.send(JobResult::Installed(wfp::install(&profile)));
@@ -386,6 +395,13 @@ impl CitadelApp {
                 self.profile.filters_on = true;
                 self.fx.applied_sig.clear();
                 self.fx.apply_error = None;
+                if self.fx.trial_pending {
+                    // Start the countdown, and bring the window forward so the question is seen.
+                    self.fx.trial_pending = false;
+                    crate::trial::begin();
+                    self.fx.trial_started = Some(Instant::now());
+                    self.fx.raise_pending = true;
+                }
                 if rep.skipped.is_empty() {
                     self.say(format!("Filters are enabled ({} filters).", rep.installed), false);
                 } else {
@@ -401,10 +417,13 @@ impl CitadelApp {
                 self.dirty_at = Some(Instant::now());
             }
             JobResult::Installed(Err(e)) => {
+                self.fx.trial_pending = false;
                 self.say(format!("Couldn't apply filters: {e}"), true);
                 self.fx.apply_error = Some(e);
             }
             JobResult::Removed(Ok(())) => {
+                crate::trial::end();
+                self.fx.trial_started = None;
                 self.filters_on = false;
                 self.filters_known = true;
                 self.filter_names.clear();
@@ -413,6 +432,12 @@ impl CitadelApp {
                 self.dirty_at = Some(Instant::now());
             }
             JobResult::Removed(Err(e)) => self.say(format!("Couldn't remove filters: {e}"), true),
+        }
+        // The trial timer switched the filters off while this update was running: undo it.
+        if std::mem::take(&mut self.fx.trial_remove_after_job) && self.filters_on {
+            self.pending_apply = false;
+            self.remove_filters();
+            return;
         }
         if self.pending_apply && self.filters_on {
             self.pending_apply = false;
@@ -449,8 +474,122 @@ impl CitadelApp {
         }
     }
 
+    /// The safe trial ran out of time: the timer itself has already removed the filters.
+    fn trial_tick(&mut self) {
+        if !crate::trial::take_expired() {
+            return;
+        }
+        self.fx.trial_started = None;
+        if self.busy {
+            // An update is still running: it is undone as soon as it is finished.
+            self.fx.trial_remove_after_job = true;
+        }
+        self.filters_on = false;
+        self.filters_known = true;
+        self.filter_names.clear();
+        self.profile.filters_on = false;
+        self.dirty_at = Some(Instant::now());
+        self.write_diagnostics("The filters were switched on as a trial and nobody answered within 60 seconds, so they were switched off again.");
+        self.say("The filters were switched off again: nobody confirmed the trial. Nothing was kept.", true);
+    }
+
+    /// Packet watch safety valve. When blocked connections keep coming at a flood rate, Windows' own
+    /// firewall service is kept busy by the events whether Citadel skips them or not. So Citadel
+    /// stops listening, switches Windows' event collection off, and listens again after a while.
+    fn watch_valve(&mut self) {
+        if self.monitor.is_some() && wfp::flood_tripped() {
+            self.monitor = None;
+            let _ = wfp::set_collect(false);
+            self.fx.floods += 1;
+            let wait = match self.fx.floods {
+                1 => 60,
+                2 => 600,
+                _ => 0,
+            };
+            self.fx.watch_resume_at = if wait > 0 { Some(Instant::now() + Duration::from_secs(wait)) } else { None };
+            let msg = if wait > 0 {
+                format!("Very many connections were blocked every second. Citadel stopped watching packets to keep the PC responsive and listens again in {wait} seconds.")
+            } else {
+                "Very many connections were blocked every second. Citadel stopped watching packets until it is restarted.".to_string()
+            };
+            self.monitor_error = Some(msg.clone());
+            self.write_diagnostics(&format!(
+                "Blocked connections came in at a flood rate for several seconds in a row (busiest second: {}). Packet watch was stopped.",
+                wfp::peak_rate()
+            ));
+            self.say(msg, true);
+            return;
+        }
+        if self.monitor.is_none() {
+            if let Some(t) = self.fx.watch_resume_at {
+                if Instant::now() >= t {
+                    self.fx.watch_resume_at = None;
+                    wfp::reset_flood();
+                    match wfp::Monitor::start() {
+                        Ok(m) => {
+                            self.monitor = Some(m);
+                            self.monitor_error = None;
+                        }
+                        Err(e) => self.monitor_error = Some(e),
+                    }
+                }
+            }
+        }
+    }
+
+    /// Writes what Citadel knows about a problem to `diagnostics.txt` in its data folder, so it can
+    /// be read afterwards (a PC that was too busy to look at is the usual reason).
+    pub(crate) fn write_diagnostics(&self, reason: &str) {
+        use std::fmt::Write as _;
+        let mut t = String::new();
+        let _ = writeln!(t, "=== Citadel {} - {} ===", env!("CARGO_PKG_VERSION"), fmt_time(model::now()));
+        let _ = writeln!(t, "What happened: {reason}");
+        let s = &self.profile.settings;
+        let _ = writeln!(
+            t,
+            "Filters on: {}. Citadel filters installed: {}. Quick mode: {}. Permanent filters: {}. Start-up protection: {}.",
+            self.filters_on,
+            self.filter_names.len(),
+            s.mode,
+            s.permanent,
+            s.boottime
+        );
+        let _ = writeln!(
+            t,
+            "Blocked connections: busiest second {}, skipped because of the limit {}. Packet watch: {}.",
+            wfp::peak_rate(),
+            wfp::skipped_events(),
+            if self.monitor.is_some() { "on" } else { "off" }
+        );
+        let mut count: HashMap<&str, usize> = HashMap::new();
+        for r in self.log.iter().filter(|r| !r.allowed) {
+            *count.entry(r.path.as_str()).or_default() += 1;
+        }
+        let mut top: Vec<(&str, usize)> = count.into_iter().collect();
+        top.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        let _ = writeln!(t, "Programs blocked most in the packets log (the newest {} rows):", self.log.len());
+        for (path, n) in top.into_iter().take(12) {
+            let _ = writeln!(t, "  {n:>5}  {}", if path.is_empty() { "(no program name)" } else { path });
+        }
+        let _ = writeln!(t);
+        let file = model::data_dir().join("diagnostics.txt");
+        let too_big = std::fs::metadata(&file).map(|m| m.len() > 200_000).unwrap_or(false);
+        let mut open = std::fs::OpenOptions::new();
+        open.create(true);
+        if too_big {
+            open.write(true).truncate(true);
+        } else {
+            open.append(true);
+        }
+        if let Ok(mut f) = open.open(&file) {
+            let _ = f.write_all(t.as_bytes());
+        }
+    }
+
     fn tick(&mut self, ctx: &egui::Context) {
         self.poll_jobs();
+        self.trial_tick();
+        self.watch_valve();
         self.zoom_keys(ctx);
 
         if self.last_tick.elapsed() >= Duration::from_secs(1) {
@@ -1076,6 +1215,7 @@ impl eframe::App for CitadelApp {
         self.about_window(&ctx, &p);
         self.transfer_window(&ctx, &p);
         self.confirm_dialog(&ctx, &p);
+        self.trial_dialog(&ctx, &p);
         self.toast_view(&ctx, &p);
         self.screenshot(&ctx);
     }
@@ -1112,6 +1252,11 @@ impl CitadelApp {
     }
 
     fn close_guard(&mut self, ctx: &egui::Context) {
+        // Quitting while the safe trial runs: take the trial filters out first. Nobody would be left
+        // to confirm them, and they would stay until the next restart.
+        if ctx.input(|i| i.viewport().close_requested()) && self.allow_close && crate::trial::end() {
+            let _ = wfp::uninstall();
+        }
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close && self.shot.is_none() {
             // The window's X hides Citadel in the tray; File > Exit or the tray's Exit really quits.
             if !self.fx.quit && self.profile.settings.close_to_tray && self.fx.tray.is_some() {
@@ -1127,6 +1272,9 @@ impl CitadelApp {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.confirm = Some(Confirm::Exit);
             } else {
+                if crate::trial::end() {
+                    let _ = wfp::uninstall();
+                }
                 let _ = self.profile.save();
             }
         }

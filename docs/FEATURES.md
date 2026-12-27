@@ -37,6 +37,8 @@ For a guided walk-through, see the [User guide](USER_GUIDE.md).
 | **Loopback & local network** | *Allow loopback connections for all* (default on) always allows this PC talking to itself and the private ranges (127.x, 10.x, 172.16–31.x, 192.168.x, link-local, multicast). |
 | **Order of strength** | Loopback → blocklists → your block rules → your allow rules → system rules → allowed apps → block-everything-else. A block in a stronger layer always wins. |
 | **Permanent / temporary** | Permanent rules survive closing Citadel and restarting Windows; temporary rules end at the next restart. |
+| **Safe trial** | The first *Enable filters* in a run is a trial: temporary filters and a 60-second *Is your internet still working?* question. *Keep filters* confirms; no answer, *Turn off now* or closing Citadel removes them. |
+| **Flood safety valve** | If blocked connections come in at a flood rate for several seconds, the packet watch stops, Windows' event collection is switched off, and it resumes after a delay. A note goes to `diagnostics.txt`. |
 | **Own provider** | Every filter belongs to Citadel's own WFP provider, so *Disable filters* removes exactly what Citadel added. |
 | **Administrator** | Viewing works for everyone; changing filters, the packets log, per-app traffic and protections need administrator rights. *Run as administrator* restarts Citadel elevated. |
 

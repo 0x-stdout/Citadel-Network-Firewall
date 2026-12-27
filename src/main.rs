@@ -16,6 +16,7 @@ mod about;
 mod sig;
 mod sys;
 mod theme;
+mod trial;
 mod views;
 mod wfp;
 
