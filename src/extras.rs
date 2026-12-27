@@ -422,12 +422,47 @@ pub fn set_defender_firewall(off: bool) -> Result<(), String> {
         .map(|o| o.status.success())
         .unwrap_or(false);
     if ok && defender_firewall_on() == Some(!off) {
+        // Remember that Citadel did this, so uninstalling can switch it back on.
+        let flag = defender_flag();
+        if off {
+            if let Some(dir) = flag.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let _ = std::fs::write(&flag, "Citadel turned Windows Defender Firewall off.\r\n");
+        } else {
+            let _ = std::fs::remove_file(&flag);
+        }
         Ok(())
     } else {
         open_firewall_panel();
         Err("Windows didn't allow it from here (run Citadel as administrator) — the Windows Defender Firewall \
              page is open: use \"Turn Windows Defender Firewall on or off\"."
             .into())
+    }
+}
+
+/// A marker kept while Citadel is the one that switched Defender Firewall off.
+fn defender_flag() -> PathBuf {
+    crate::model::data_dir().join("defender-off.flag")
+}
+
+/// Turns Windows Defender Firewall back on when the marker says Citadel switched it off (used by
+/// the uninstall). Returns whether it did. Without administrator rights this fails and keeps the marker.
+pub fn restore_defender_if_ours(flag: &std::path::Path) -> Result<bool, String> {
+    if !flag.exists() {
+        return Ok(false);
+    }
+    let ok = Command::new("netsh")
+        .args(["advfirewall", "set", "allprofiles", "state", "on"])
+        .creation_flags_no_window()
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+    if ok && defender_firewall_on() == Some(true) {
+        let _ = std::fs::remove_file(flag);
+        Ok(true)
+    } else {
+        Err("couldn't turn Windows Defender Firewall back on".into())
     }
 }
 
@@ -528,6 +563,12 @@ mod tests {
     }
 
     #[test]
+    fn defender_is_left_alone_without_the_marker() {
+        // No marker file: nothing is switched, and no command is run.
+        assert_eq!(restore_defender_if_ours(std::path::Path::new("Z:\\no\\such\\folder\\defender-off.flag")), Ok(false));
+    }
+
+    #[test]
     fn hosts_section_is_replaced_and_removed() {
         let original = "# Copyright (c) Microsoft\r\n127.0.0.1 my.dev\r\n";
         let with = format!("{original}\r\n{HOSTS_START}\r\n0.0.0.0 bad.com\r\n{HOSTS_END}\r\n");
@@ -552,6 +593,15 @@ pub fn hosts_section_count() -> usize {
         }
     }
     n
+}
+
+/// Removes Citadel's website-blocklist section from the hosts file, when there is one. Returns
+/// whether the file was changed.
+pub fn remove_hosts_section() -> Result<bool, String> {
+    match read_hosts() {
+        Some(t) if t.contains(HOSTS_START) => write_hosts_section(&[]).map(|_| true),
+        _ => Ok(false),
+    }
 }
 
 /// Writes Citadel's website blocklist into the hosts file (each name sent to 0.0.0.0, i.e.
@@ -615,6 +665,21 @@ pub fn set_upload_limit(app_path: &str, kbps: u32) -> Result<(), String> {
     }
     let out = Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &script])
+        .creation_flags_no_window()
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or("Windows refused").to_string())
+    }
+}
+
+/// Removes every upload-speed limit Citadel made (all QoS policies named "Citadel limit ...").
+pub fn remove_all_limits() -> Result<(), String> {
+    let script = "Get-NetQosPolicy -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith('Citadel limit') } | Remove-NetQosPolicy -Confirm:$false -ErrorAction SilentlyContinue";
+    let out = Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script])
         .creation_flags_no_window()
         .output()
         .map_err(|e| e.to_string())?;

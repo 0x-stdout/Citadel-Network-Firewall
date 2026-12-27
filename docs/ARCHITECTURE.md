@@ -11,7 +11,8 @@ Rust, single executable, Windows 10/11 x64. UI with eframe/egui 0.37; Windows AP
 
 | File | Responsibility |
 |---|---|
-| `src/main.rs` | Command line (`-install`, `-uninstall`, `--screenshot`), window options. |
+| `src/main.rs` | Command line (`-install`, `-uninstall [-purge]`, `--screenshot`), window options. |
+| `src/cleanup.rs` | Everything Citadel changes on a PC and the code that undoes it (filters, hosts section, start-up task, QoS limits, Defender marker, data folders); run by `-uninstall`. |
 | `src/model.rs` | Data: `AppEntry`, `Rule`, `Settings`, `Profile`; rule syntax parser; path patterns; website names; threat-list parsing and presets (`IP_LIST_PRESETS`, `DOMAIN_LIST_PRESETS`, private-range filter); encrypted load/save. |
 | `src/plan.rs` | Pure translation of a profile into `FilterSpec`s (layer, weight, block/permit, conditions) and `Special` filters. Unit-tested. |
 | `src/wfp.rs` | Windows Filtering Platform: provider/sublayer, transactional install/uninstall, conditions, special filters (boot-time, ICMP error, silent drop), blocked-packet subscription, `filters_for_app` (Check access). |

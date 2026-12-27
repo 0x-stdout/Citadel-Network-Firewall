@@ -82,7 +82,8 @@ Documentation:
 citadel.exe                    open Citadel
 citadel.exe -install           turn filters on
 citadel.exe -install -temp     turn filters on until the next restart
-citadel.exe -uninstall         remove all of Citadel's filters
+citadel.exe -uninstall         undo everything Citadel changed (filters, hosts section, start-up task, limits)
+citadel.exe -uninstall -purge  the same, and delete Citadel's settings, lists and logs
 citadel.exe --tray             open hidden in the tray (used by Start with Windows)
 ```
 
