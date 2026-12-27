@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.3 — December 2026
 
 - Clean uninstall: uninstalling now leaves nothing behind. `citadel.exe -uninstall` undoes every change Citadel makes to a PC: the filters, the marked section in the hosts file, the *Citadel* start-with-Windows task and the upload-limit policies, and it switches Windows Defender Firewall back on when Citadel was the one that turned it off (a small `defender-off.flag` marker records that). With `-purge` it also deletes Citadel's settings, lists and logs for every Windows account that used it. The installer's uninstaller runs `-uninstall -purge`, and also removes the program folder. Earlier versions only removed the filters, so a start-up task, hosts-file section or upload limits could stay behind. To clean up a PC that had an older version, run the new `citadel.exe -uninstall -purge` once as administrator before uninstalling.
 
