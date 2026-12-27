@@ -945,7 +945,8 @@ impl CitadelApp {
                     section(ui, "Command line");
                     ui.monospace("citadel.exe -install          turn filters on");
                     ui.monospace("citadel.exe -install -temp    turn filters on until the next restart");
-                    ui.monospace("citadel.exe -uninstall        remove all of Citadel's filters");
+                    ui.monospace("citadel.exe -uninstall        undo everything Citadel changed (filters, hosts section, start-up task, limits)");
+                    ui.monospace("citadel.exe -uninstall -purge also delete Citadel's settings, lists and logs");
 
                     section(ui, "Your data");
                     ui.label(

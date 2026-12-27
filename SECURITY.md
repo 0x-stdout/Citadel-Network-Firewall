@@ -15,11 +15,18 @@ aside as `profile.dat.unreadable-<time>` and never overwrites it.
 
 | Where | When | Undo |
 |---|---|---|
-| Windows Filtering Platform | Enable filters, quick modes, protections | **Disable filters** or `citadel.exe -uninstall` removes every Citadel filter (own provider and sublayer). |
-| Windows' hosts file | Only when you add a *Bad websites* list | Citadel writes one marked section (`# >>> Citadel website blocklist …`) and nothing else; removing the last list removes the section. Hosts-file protection treats Citadel's own changes as approved. |
-| Windows Defender Firewall | Only when you click *Turn off Defender Firewall* in the update pop-up | The pop-up after the update offers *Turn Defender Firewall back on* (only if it was on before). |
-| QoS policies | Only when you set an upload limit | Set the limit back to *No limit*. |
-| Task Scheduler | Only when you tick *Start Citadel when Windows starts* (Settings → General) | Untick it; the task *Citadel* is deleted. The task runs `citadel.exe --tray` at your sign-in with full rights (so there is no prompt), no battery or run-time limit. |
+| Windows Filtering Platform | Enable filters, quick modes, protections | **Disable filters**, or uninstalling, removes every Citadel filter (own provider and sublayer). |
+| Windows' hosts file | Only when you add a *Bad websites* list | Citadel writes one marked section (`# >>> Citadel website blocklist …`) and nothing else; removing the last list, or uninstalling, removes the section. Hosts-file protection treats Citadel's own changes as approved. |
+| Windows Defender Firewall | Only when you click *Turn off Defender Firewall* in the update pop-up | The pop-up after the update offers *Turn Defender Firewall back on* (only if it was on before). Citadel keeps a small marker file (`defender-off.flag`) while it is the one that switched it off, so uninstalling can switch it back on. |
+| QoS policies | Only when you set an upload limit | Set the limit back to *No limit*; uninstalling removes every policy named *Citadel limit …*. |
+| Task Scheduler | Only when you tick *Start Citadel when Windows starts* (Settings → General) | Untick it, or uninstall; the task *Citadel* is deleted. The task runs `citadel.exe --tray` at your sign-in with full rights (so there is no prompt), no battery or run-time limit. |
+
+**Uninstalling leaves nothing behind.** The installer's uninstaller runs `citadel.exe -uninstall -purge`
+as administrator. It removes the filters, the hosts-file section, the *Citadel* scheduled task and the
+upload-limit policies, switches Windows Defender Firewall back on if Citadel turned it off, and deletes
+Citadel's settings, lists and logs (`%APPDATA%\Citadel`, for every Windows account on the PC that used it).
+The installer then removes the program files, the shortcuts and its "run as administrator" registry value.
+Run by hand, `citadel.exe -uninstall` does the same except for deleting your settings and logs.
 
 ## Exports
 
