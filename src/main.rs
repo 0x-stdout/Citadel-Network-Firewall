@@ -3,6 +3,7 @@
 // Citadel: a simple firewall for Windows built on the Windows Filtering Platform.
 #![windows_subsystem = "windows"]
 
+mod activity;
 mod app;
 mod dialogs;
 mod extras;

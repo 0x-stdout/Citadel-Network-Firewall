@@ -201,6 +201,12 @@ impl CitadelApp {
         } else {
             monitor_error = Some("administrator rights are needed".into());
         }
+        crate::activity::note(format!(
+            "Citadel {} started. Administrator: {elevated}. Filters on: {filters_on} ({} filters). Packet watch: {}.",
+            env!("CARGO_PKG_VERSION"),
+            filter_names.len(),
+            if monitor.is_some() { "on".to_string() } else { format!("off ({})", monitor_error.as_deref().unwrap_or("?")) }
+        ));
         let mut app = CitadelApp {
             profile,
             tab: Tab::Apps,
@@ -330,8 +336,10 @@ impl CitadelApp {
     }
 
     pub(crate) fn say(&mut self, text: impl Into<String>, error: bool) {
+        let text: String = text.into();
+        crate::activity::note(format!("message{}: {text}", if error { " (error)" } else { "" }));
         self.toast = Toast {
-            text: text.into(),
+            text,
             error,
             until: Some(Instant::now() + Duration::from_secs(if error { 8 } else { 4 })),
         };
@@ -339,15 +347,19 @@ impl CitadelApp {
 
     // ------------------------------------------------------------ filters
 
+    #[track_caller]
     pub(crate) fn apply(&mut self) {
+        let from = std::panic::Location::caller();
         if self.shot.is_some() {
             return;
         }
         if !self.elevated {
+            crate::activity::note(format!("apply: asked for from {}:{}, but Citadel has no administrator rights", from.file(), from.line()));
             self.confirm = Some(Confirm::NeedAdmin);
             return;
         }
         if self.busy {
+            crate::activity::note(format!("apply: asked for from {}:{} while another update runs, so it waits", from.file(), from.line()));
             self.pending_apply = true;
             return;
         }
@@ -362,22 +374,48 @@ impl CitadelApp {
             profile.settings.permanent = false;
             profile.settings.boottime = false;
         }
+        crate::activity::note(format!(
+            "apply: starting, asked for from {}:{}. Filters on now: {}. Trial: {}. Permanent: {}. Start-up protection: {}.",
+            from.file(),
+            from.line(),
+            self.filters_on,
+            self.fx.trial_pending || crate::trial::active(),
+            profile.settings.permanent,
+            profile.settings.boottime
+        ));
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
-            let _ = tx.send(JobResult::Installed(wfp::install(&profile)));
+            let t0 = Instant::now();
+            let r = wfp::install(&profile);
+            let what = match &r {
+                Ok(rep) => format!("{} filters installed, {} skipped", rep.installed, rep.skipped.len()),
+                Err(e) => format!("failed: {e}"),
+            };
+            crate::activity::note(format!("apply: finished after {} ms: {what}", t0.elapsed().as_millis()));
+            let _ = tx.send(JobResult::Installed(r));
         });
         self.jobs = Some(rx);
     }
 
+    #[track_caller]
     pub(crate) fn remove_filters(&mut self) {
+        let from = std::panic::Location::caller();
         if !self.elevated {
             self.confirm = Some(Confirm::NeedAdmin);
             return;
         }
+        crate::activity::note(format!("remove: starting, asked for from {}:{}", from.file(), from.line()));
         self.busy = true;
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
-            let _ = tx.send(JobResult::Removed(wfp::uninstall()));
+            let t0 = Instant::now();
+            let r = wfp::uninstall();
+            let what = match &r {
+                Ok(()) => "filters removed".to_string(),
+                Err(e) => format!("failed: {e}"),
+            };
+            crate::activity::note(format!("remove: finished after {} ms: {what}", t0.elapsed().as_millis()));
+            let _ = tx.send(JobResult::Removed(r));
         });
         self.jobs = Some(rx);
     }
@@ -400,6 +438,7 @@ impl CitadelApp {
                     self.fx.trial_pending = false;
                     crate::trial::begin();
                     self.fx.trial_started = Some(Instant::now());
+                    crate::activity::note(format!("trial: started, {} seconds to answer", crate::trial::TRIAL_SECS));
                     self.fx.raise_pending = true;
                 }
                 if rep.skipped.is_empty() {
@@ -480,6 +519,7 @@ impl CitadelApp {
             return;
         }
         self.fx.trial_started = None;
+        crate::activity::note("trial: ran out of time, the window now shows the filters as off");
         if self.busy {
             // An update is still running: it is undone as soon as it is finished.
             self.fx.trial_remove_after_job = true;
@@ -499,7 +539,8 @@ impl CitadelApp {
     fn watch_valve(&mut self) {
         if self.monitor.is_some() && wfp::flood_tripped() {
             self.monitor = None;
-            let _ = wfp::set_collect(false);
+            let off = wfp::set_collect(false);
+            crate::activity::note(format!("packet watch: stopped after a flood (busiest second {}). Windows' event collection off: {off:?}", wfp::peak_rate()));
             self.fx.floods += 1;
             let wait = match self.fx.floods {
                 1 => 60,
@@ -527,13 +568,63 @@ impl CitadelApp {
                     wfp::reset_flood();
                     match wfp::Monitor::start() {
                         Ok(m) => {
+                            crate::activity::note("packet watch: listening again after the pause");
                             self.monitor = Some(m);
                             self.monitor_error = None;
                         }
-                        Err(e) => self.monitor_error = Some(e),
+                        Err(e) => {
+                            crate::activity::note(format!("packet watch: could not start again: {e}"));
+                            self.monitor_error = Some(e);
+                        }
                     }
                 }
             }
+        }
+    }
+
+    /// Fills the activity log with what is going on: the blocked-connection rate when it is high,
+    /// a sign of life every 15 seconds while filters are on, and any long gap between two frames
+    /// of the window (a stuck window, or a stuck PC).
+    fn activity_tick(&mut self) {
+        let now = Instant::now();
+        let live = self.filters_on || crate::trial::active();
+        if let Some(prev) = self.fx.activity_frame {
+            let gap = now.duration_since(prev);
+            if live && gap > Duration::from_secs(3) {
+                crate::activity::note(format!("stall: {:.1} seconds passed between two frames of the window (stuck, minimised or hidden)", gap.as_secs_f32()));
+            }
+        }
+        self.fx.activity_frame = Some(now);
+
+        let sample_due = self.fx.activity_rate_at.map(|t| now.duration_since(t) >= Duration::from_secs(1)).unwrap_or(true);
+        if sample_due {
+            let total = wfp::total_events();
+            if let Some(t) = self.fx.activity_rate_at {
+                let secs = now.duration_since(t).as_secs_f64().max(0.001);
+                let rate = (total.saturating_sub(self.fx.activity_total) as f64 / secs) as u64;
+                if rate >= 100 {
+                    crate::activity::note(format!("blocked connections: {rate} a second"));
+                    self.fx.activity_hot = true;
+                } else if self.fx.activity_hot {
+                    self.fx.activity_hot = false;
+                    crate::activity::note("blocked connections: back below 100 a second");
+                }
+            }
+            self.fx.activity_total = total;
+            self.fx.activity_rate_at = Some(now);
+        }
+
+        let beat_due = self.fx.activity_beat.map(|t| now.duration_since(t) >= Duration::from_secs(15)).unwrap_or(true);
+        if live && beat_due {
+            self.fx.activity_beat = Some(now);
+            crate::activity::note(format!(
+                "alive: filters {}, {} installed, packet watch {}, {} blocked connections seen in total, {} skipped",
+                if self.filters_on { "on" } else { "off (trial)" },
+                self.filter_names.len(),
+                if self.monitor.is_some() { "on" } else { "off" },
+                wfp::total_events(),
+                wfp::skipped_events()
+            ));
         }
     }
 
@@ -590,6 +681,7 @@ impl CitadelApp {
         self.poll_jobs();
         self.trial_tick();
         self.watch_valve();
+        self.activity_tick();
         self.zoom_keys(ctx);
 
         if self.last_tick.elapsed() >= Duration::from_secs(1) {
@@ -1252,6 +1344,9 @@ impl CitadelApp {
     }
 
     fn close_guard(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().close_requested()) {
+            crate::activity::note(format!("window: close requested (really quitting: {}, trial running: {})", self.allow_close, crate::trial::active()));
+        }
         // Quitting while the safe trial runs: take the trial filters out first. Nobody would be left
         // to confirm them, and they would stay until the next restart.
         if ctx.input(|i| i.viewport().close_requested()) && self.allow_close && crate::trial::end() {

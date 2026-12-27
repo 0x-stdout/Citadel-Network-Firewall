@@ -62,7 +62,12 @@ static GLOBAL: LazyLock<Arc<Timer>> = LazyLock::new(|| Arc::new(Timer::default()
 /// Starts the trial: unless it is ended in time, Citadel's filters are removed.
 pub fn begin() {
     Timer::start(&GLOBAL, Duration::from_secs(TRIAL_SECS), || {
-        let _ = crate::wfp::uninstall();
+        crate::activity::note("trial: no answer in time, the timer is removing the filters");
+        let done = match crate::wfp::uninstall() {
+            Ok(()) => "trial: the timer removed the filters".to_string(),
+            Err(e) => format!("trial: the timer could not remove the filters: {e}"),
+        };
+        crate::activity::note(done);
     });
 }
 

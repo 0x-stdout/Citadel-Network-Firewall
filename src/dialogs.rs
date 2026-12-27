@@ -1007,6 +1007,7 @@ impl CitadelApp {
         ctx.request_repaint_after(Duration::from_millis(250));
         match answer {
             Some(true) => {
+                crate::activity::note("trial: Keep filters pressed");
                 crate::trial::end();
                 self.fx.trial_started = None;
                 self.fx.trial_kept = true;
@@ -1016,6 +1017,7 @@ impl CitadelApp {
                 }
             }
             Some(false) => {
+                crate::activity::note("trial: Turn off now pressed");
                 crate::trial::end();
                 self.fx.trial_started = None;
                 self.write_diagnostics("The filters were switched on as a trial and the person pressed Turn off now.");

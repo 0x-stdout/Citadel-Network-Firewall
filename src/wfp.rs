@@ -650,6 +650,7 @@ static RATE_COUNT: AtomicU32 = AtomicU32::new(0);
 static RATE_HOT: AtomicU32 = AtomicU32::new(0);
 static RATE_PEAK: AtomicU32 = AtomicU32::new(0);
 static FLOODED: AtomicBool = AtomicBool::new(false);
+static EVENTS_TOTAL: AtomicU64 = AtomicU64::new(0);
 static CLOCK: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 
 /// Lets `max` events through in each one-second window; false once the window is full.
@@ -691,6 +692,11 @@ fn count_rate(
     }
     count.fetch_add(1, Ordering::Relaxed);
     hot.load(Ordering::Relaxed) >= trip_after
+}
+
+/// How many blocked-connection events Windows has delivered since Citadel started (skipped ones too).
+pub fn total_events() -> u64 {
+    EVENTS_TOTAL.load(Ordering::Relaxed)
 }
 
 /// How many events were skipped because of the limit since Citadel started.
@@ -747,6 +753,7 @@ unsafe extern "system" fn on_event(_ctx: *mut c_void, ev: *const FWPM_NET_EVENT2
         return;
     }
     let sec = CLOCK.get_or_init(std::time::Instant::now).elapsed().as_secs();
+    EVENTS_TOTAL.fetch_add(1, Ordering::Relaxed);
     if count_rate(&RATE_SEC, &RATE_COUNT, &RATE_HOT, &RATE_PEAK, sec, FLOOD_PER_SEC, FLOOD_SECONDS) {
         FLOODED.store(true, Ordering::Relaxed);
     }

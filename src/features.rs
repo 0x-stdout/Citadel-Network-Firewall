@@ -146,6 +146,12 @@ pub struct Features {
     pub watch_resume_at: Option<Instant>,
     /// How many floods there have been in this run.
     pub floods: u32,
+    // activity log (see activity.rs)
+    pub activity_frame: Option<Instant>,
+    pub activity_rate_at: Option<Instant>,
+    pub activity_total: u64,
+    pub activity_hot: bool,
+    pub activity_beat: Option<Instant>,
 }
 
 pub struct AccessReport {
