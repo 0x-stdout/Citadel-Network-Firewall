@@ -4,6 +4,7 @@
 
 - Safe trial: the first time you switch the filters on in a run, they start as a trial. They are temporary (a restart removes them, and start-up protection is left out) and a window asks "Is your internet still working?" with a 60-second countdown. **Keep filters** makes them permanent (when *Permanent rules* is on). If nobody answers, or you press **Turn off now**, the filters switch off by themselves. Closing Citadel during the trial also removes them. Once you have kept them, later changes apply straight away as before.
 - Packet watch safety valve: if blocked connections keep coming at a flood rate (over 1,500 a second for 5 seconds in a row), Citadel stops listening, switches Windows' own event collection off, and listens again after a minute. A second flood waits ten minutes, and a third leaves the packet watch off until Citadel is restarted. Skipping events inside Citadel (1.8.1) did not stop Windows from producing them.
+- The program file now carries its details: the Details tab of citadel.exe's Properties window shows the description, file and product version, product name and copyright (the version follows `Cargo.toml`).
 - Diagnostics file: after a flood or a trial that did not succeed, Citadel adds a note to `diagnostics.txt` in its data folder (the folder that holds `profile.json`). It lists the state of the filters, the busiest second, and the programs blocked most, so a problem can be read afterwards even if the PC was too busy to look at.
 
 ## 1.8.1 — December 2026

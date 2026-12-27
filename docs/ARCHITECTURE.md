@@ -27,7 +27,7 @@ Rust, single executable, Windows 10/11 x64. UI with eframe/egui 0.37; Windows AP
 | `src/i18n.rs`, `assets/lang/*.txt` | Translations: the English text is the key (`i18n::t`), one tab-separated file per language (11 languages); a unit test keeps every file's keys identical. |
 | `src/update.rs` | Update check against the GitHub releases API and the update bar. |
 | `src/theme.rs` | Colours (Citadel navy/blue), the bundled Inter fonts, logo, and the rounded check box and radio button widgets used everywhere. |
-| `build.rs`, `citadel.rc` | Embeds `assets/citadel.ico` as the program icon. |
+| `build.rs`, `citadel.rc` | Embeds `assets/citadel.ico` as the program icon, and the details on the Details tab of citadel.exe's Properties (description, file and product version taken from `Cargo.toml`, product name, copyright). `citadel.rc` is the template; `build.rs` fills it in. |
 
 ## Filter model
 
