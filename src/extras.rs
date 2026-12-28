@@ -641,7 +641,7 @@ pub fn write_hosts_section(domains: &[String]) -> Result<String, String> {
     }
     result.map_err(|e| {
         if hosts_file_busy(&e) {
-            "the hosts file is busy: Windows is still reading it. Try again in a minute or two.".to_string()
+            "the hosts file is busy: Windows is still reading it. Try again in a minute or two. If it stays busy, see the hosts file steps under Troubleshooting in the User Guide.".to_string()
         } else {
             format!("couldn't write the hosts file ({e}); run as administrator")
         }

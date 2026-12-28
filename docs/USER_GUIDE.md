@@ -248,3 +248,39 @@ sign in, with full rights and no prompt.
 | Packets log / Traffic per app empty | They need administrator rights. |
 | Forgot the lock password | Run `citadel.exe -uninstall` as administrator to remove the filters, then delete `%APPDATA%\Citadel\profile.dat` (this resets your apps and rules). |
 | Remove Citadel completely | Uninstall it from Windows Settings → Apps. The uninstaller removes the filters, the hosts-file section, the start-up task and the upload limits, switches Windows Defender Firewall back on if Citadel turned it off, and deletes Citadel's settings, lists and logs (`%APPDATA%\Citadel`), so nothing is left behind. Without the installer, run `citadel.exe -uninstall -purge` as administrator, then delete the program. |
+
+### The hosts file is "busy" and Citadel can't change it
+
+Windows' DNS Client keeps a very big hosts file open and re-reads it, and while it does a program
+is refused with "being used by another process". Waiting does not help. This is what happens
+after a huge website list (for example *Phishing Army* in Citadel 1.8.3 or earlier) has been
+applied. To take Citadel's section out of the hosts file, open **PowerShell as administrator**
+(the title bar starts with "Administrator:") and run:
+
+```powershell
+$p="$env:SystemRoot\System32\drivers\etc\hosts"
+$keep=$true
+$out = foreach ($l in [IO.File]::ReadAllLines($p)) {
+  if ($l -like '# >>> Citadel website blocklist*') { $keep=$false; continue }
+  if ($l -like '# <<< Citadel website blocklist*') { $keep=$true; continue }
+  if ($keep) { $l }
+}
+"Keeping $($out.Count) lines"
+for ($i=1; $i -le 300; $i++) {
+  try { [IO.File]::WriteAllLines($p, $out); "Written on try $i"; break }
+  catch {
+    if ($i % 20 -eq 0) {
+      $id=(Get-CimInstance Win32_Service -Filter "Name='Dnscache'").ProcessId
+      "Still locked on try $i, restarting DNS Client (PID $id)"
+      taskkill /F /PID $id | Out-Null
+    }
+    Start-Sleep -Milliseconds 100
+  }
+}
+"Names left: " + @(Get-Content $p | Where-Object { $_ -like '0.0.0.0 *' }).Count
+```
+
+It rewrites the file without Citadel's section, restarting the DNS Client when the file stays
+locked (Windows starts it again by itself within a second). Name lookups pause for a few seconds
+while that happens. "Written on try N" means it worked; "Names left" shows how many Citadel
+names remain. Afterwards start Citadel as administrator and add your website lists again.
