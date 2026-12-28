@@ -302,5 +302,5 @@ powershell -ExecutionPolicy Bypass -File .\Citadel-Cleanup.ps1 -CheckOnly
 
 This only reports what is left and changes nothing. Run it again without `-CheckOnly` to remove it
 (it asks you to type YES first). Its page, [Citadel-Cleanup.md](https://github.com/0x-stdout/Citadel-Network-Firewall/blob/main/tools/Citadel-Cleanup.md), lists every step, the switches
-(`-KeepData`, `-Force`, `-FirewallOn`) and checks you can run by hand. The script is new and has
-not yet been confirmed on a clean machine, so take a restore point first.
+(`-KeepData`, `-Force`, `-FirewallOn`) and checks you can run by hand. The script is new. It has been tried on a test PC, but not yet on every kind of leftover (its page
+says which), so take a restore point first.

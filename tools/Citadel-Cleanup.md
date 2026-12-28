@@ -7,7 +7,7 @@ Files:
 - `Citadel-Cleanup.ps1` - the clean-down script ("sledgehammer").
 - `Citadel-Cleanup.md` - this page.
 
-**Status:** new in Citadel 1.8.5. The script was written from Citadel's own code and has not yet been confirmed on a clean machine. Run it with `-CheckOnly` first, and take a restore point or a VM checkpoint before the real run (see "Try it safely" below).
+**Status:** new in Citadel 1.8.5; the shortcut report was tidied in 1.8.6. It was written from Citadel's own code and has been tried on a test PC: a `-CheckOnly` report on an installed Citadel, a full clean-down that ended with "Nothing of Citadel is left", and, after installing, using (a website list, start-with-Windows and an upload limit) and uninstalling from Windows, a `-CheckOnly` that found nothing. Not yet tried on a real leftover: the script's own removal of a stray filter, hosts-file section, start-up task, upload limit or data folder when Citadel's uninstaller is not there to do it first (steps 3 to 8). Run it with `-CheckOnly` first, and take a restore point or a VM checkpoint before the real run (see "Try it safely" below).
 
 In most cases you don't need it: uninstalling Citadel from Windows Settings, or running `citadel.exe -uninstall -purge`, already undoes everything. Use the script when the uninstall was interrupted, when Citadel is already gone and something of it is left, or when the hosts file is stuck.
 

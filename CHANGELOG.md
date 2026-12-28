@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.6 — December 2026
+
+- Clean-down tool (`tools/Citadel-Cleanup.ps1`): a report no longer lists the same shortcut more than once. Windows reaches the Public Desktop folder under more than one name (the *All Users* link), so one shortcut could be counted up to three times, and the total looked too high. Each item is now reported once.
+- Clean-down tool, what has been tried: on a test PC with Citadel installed, a `-CheckOnly` report, a full clean-down and a second report that found nothing; and an install, use (a website list, *Start Citadel when Windows starts* and an upload limit switched on) and uninstall from Windows that also left nothing behind. Not yet tried on a real leftover: the script removing a stray filter, hosts-file section, start-up task or upload limit when Citadel's own uninstaller is not there. Take a restore point or VM checkpoint before a real run.
+- The program itself is unchanged apart from its version number.
+
 ## 1.8.5 — December 2026
 
 - Uninstall now also deletes `hosts.citadel-tmp`, the temporary file Citadel writes beside the hosts file. It is normally gone again within a moment, but it could be left behind if Citadel was stopped part way through a write.

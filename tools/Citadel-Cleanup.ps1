@@ -74,12 +74,19 @@ function Report-Failed([string]$Text) { $script:Failed.Add($Text); Say "  [FAILE
 
 # ------------------------------------------------------------------ helpers
 
+function Get-UserProfileFolders {
+    # The real profile folders under C:\Users. Junctions such as "All Users" and "Default User" lead to
+    # folders that are visited anyway, so they are skipped (otherwise one file is reported several times).
+    $usersRoot = Join-Path $env:SystemDrive 'Users'
+    @(Get-ChildItem -LiteralPath $usersRoot -Directory -Force -ErrorAction SilentlyContinue |
+        Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
+}
+
 function Get-CitadelDataFolders {
     # Citadel's data folder of every Windows account (also the old name, Bulwark), but only a folder
     # that really holds Citadel's files.
     $list = New-Object System.Collections.Generic.List[string]
-    $usersRoot = Join-Path $env:SystemDrive 'Users'
-    foreach ($u in @(Get-ChildItem -LiteralPath $usersRoot -Directory -Force -ErrorAction SilentlyContinue)) {
+    foreach ($u in (Get-UserProfileFolders)) {
         foreach ($name in @('Citadel', 'Bulwark')) {
             $d = Join-Path $u.FullName "AppData\Roaming\$name"
             if (Test-Path -LiteralPath $d -PathType Container) {
@@ -520,12 +527,15 @@ function Step-Files {
     $links = New-Object System.Collections.Generic.List[string]
     $links.Add((Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Citadel.lnk'))
     $links.Add((Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Citadel.lnk'))
-    $usersRoot = Join-Path $env:SystemDrive 'Users'
-    foreach ($u in @(Get-ChildItem -LiteralPath $usersRoot -Directory -Force -ErrorAction SilentlyContinue)) {
+    foreach ($u in (Get-UserProfileFolders)) {
         $links.Add((Join-Path $u.FullName 'Desktop\Citadel.lnk'))
         $links.Add((Join-Path $u.FullName 'AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Citadel.lnk'))
     }
+    $seenLinks = @{}
     foreach ($lnk in $links) {
+        $key = $lnk.ToLowerInvariant()
+        if ($seenLinks.ContainsKey($key)) { continue }
+        $seenLinks[$key] = $true
         if (Test-CitadelShortcut $lnk) {
             Report-Found "shortcut $lnk"
             if ($CheckOnly) { continue }
