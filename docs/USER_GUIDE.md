@@ -28,6 +28,9 @@ every part of the window.
    - **Allow an open app…** — pick the window of an app you use.
    - **Learning** mode — for 30 minutes, every app that connects is allowed and remembered.
 4. Click **Enable filters** and confirm. From now on, apps that aren't allowed are blocked.
+   The very first time, on a new profile, Citadel says so and learns for **5 minutes** first:
+   open and connect your VPN and the apps you use, and they are allowed and remembered. Then it
+   returns to Normal mode by itself. It never does this again unless you start Learning yourself.
 
 > With **permanent rules** (the default) the filters stay active even after you close Citadel
 > or restart Windows. **Disable filters** removes everything Citadel added.
@@ -160,13 +163,14 @@ Citadel can keep itself up to date with free public threat lists:
    Spamhaus DROP (criminal networks), abuse.ch Feodo Tracker (botnet servers),
    Emerging Threats compromised, FireHOL Level 1, CINS Army, IPsum level 3.
    They're blocked by Citadel's filters for every app while filters are enabled.
-2. **Bad websites — scam, phishing, malware** — pick Phishing sites, Malware sites or
-   Phishing Army (very large). Website names can't be blocked by Windows filters, so Citadel
-   writes them into its own marked section of the hosts file (run as administrator). The tag
-   shows how many sites are blocked.
+2. **Bad websites — scam, phishing, malware** — pick Phishing sites or Malware sites. Website
+   names can't be blocked by Windows filters, so Citadel writes them into its own marked section
+   of the hosts file (run as administrator). The tag shows how many sites are blocked. All website
+   lists together may hold up to 30 000 names: Windows slows to a crawl when the hosts file is
+   much bigger, so a list that would go over the limit is left out and says so.
 
 When you click **Update now** or add a list, a pop-up offers to **Disable filters** (Citadel) and
-**Turn off Defender Firewall** first, which helps very large website lists (like Phishing Army). If Citadel can't
+**Turn off Defender Firewall** first, which helps big website lists download smoothly. If Citadel can't
 switch the firewall itself, the Windows Defender Firewall page opens so you can. When the update is done, Citadel
 offers buttons to switch both back on.
 
@@ -247,3 +251,39 @@ sign in, with full rights and no prompt.
 | Packets log / Traffic per app empty | They need administrator rights. |
 | Forgot the lock password | Run `citadel.exe -uninstall` as administrator to remove the filters, then delete `%APPDATA%\Citadel\profile.dat` (this resets your apps and rules). |
 | Remove Citadel completely | Uninstall it from Windows Settings → Apps. The uninstaller removes the filters, the hosts-file section, the start-up task and the upload limits, switches Windows Defender Firewall back on if Citadel turned it off, and deletes Citadel's settings, lists and logs (`%APPDATA%\Citadel`), so nothing is left behind. Without the installer, run `citadel.exe -uninstall -purge` as administrator, then delete the program. |
+
+### The hosts file is "busy" and Citadel can't change it
+
+Windows' DNS Client keeps a very big hosts file open and re-reads it, and while it does a program
+is refused with "being used by another process". Waiting does not help. This is what happens
+after a huge website list (for example *Phishing Army* in Citadel 1.8.3 or earlier) has been
+applied. To take Citadel's section out of the hosts file, open **PowerShell as administrator**
+(the title bar starts with "Administrator:") and run:
+
+```powershell
+$p="$env:SystemRoot\System32\drivers\etc\hosts"
+$keep=$true
+$out = foreach ($l in [IO.File]::ReadAllLines($p)) {
+  if ($l -like '# >>> Citadel website blocklist*') { $keep=$false; continue }
+  if ($l -like '# <<< Citadel website blocklist*') { $keep=$true; continue }
+  if ($keep) { $l }
+}
+"Keeping $($out.Count) lines"
+for ($i=1; $i -le 300; $i++) {
+  try { [IO.File]::WriteAllLines($p, $out); "Written on try $i"; break }
+  catch {
+    if ($i % 20 -eq 0) {
+      $id=(Get-CimInstance Win32_Service -Filter "Name='Dnscache'").ProcessId
+      "Still locked on try $i, restarting DNS Client (PID $id)"
+      taskkill /F /PID $id | Out-Null
+    }
+    Start-Sleep -Milliseconds 100
+  }
+}
+"Names left: " + @(Get-Content $p | Where-Object { $_ -like '0.0.0.0 *' }).Count
+```
+
+It rewrites the file without Citadel's section, restarting the DNS Client when the file stays
+locked (Windows starts it again by itself within a second). Name lookups pause for a few seconds
+while that happens. "Written on try N" means it worked; "Names left" shows how many Citadel
+names remain. Afterwards start Citadel as administrator and add your website lists again.

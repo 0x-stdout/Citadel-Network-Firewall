@@ -19,6 +19,8 @@ use crate::tray::{Tray, TrayAction};
 
 /// How long learning mode runs unless switched off sooner.
 pub const LEARNING_SECS: i64 = 30 * 60;
+/// The Learning mode offered with the very first "Enable filters" after install.
+pub const FIRST_LEARNING_SECS: i64 = 5 * 60;
 
 #[derive(Default)]
 pub struct AppTraffic {
@@ -62,6 +64,8 @@ pub struct Features {
     pub lock_msg: Option<(String, bool)>,
     // learning
     pub learned: usize,
+    /// The first-start Learning mode was begun for the filters being installed right now.
+    pub first_learning: bool,
     // background checks
     last_tamper: Option<Instant>,
     tamper_rx: Option<mpsc::Receiver<Option<usize>>>,
@@ -78,6 +82,9 @@ pub struct Features {
     domains_rx: Option<mpsc::Receiver<DomainMsg>>,
     /// Names Citadel's hosts-file section blocks right now (None = not checked yet).
     pub domains_active: Option<usize>,
+    /// A change to the website lists still has to reach the hosts file (an update was running, or
+    /// Citadel wasn't elevated).
+    hosts_rewrite_pending: bool,
     // traffic
     pub traffic: Traffic,
     // dialogs
@@ -143,8 +150,9 @@ pub struct AccessReport {
 enum DomainMsg {
     /// One list downloaded (or failed).
     One(String, Result<usize, String>),
-    /// The hosts file was rewritten: (new hosts text, names blocked) or why not.
-    Written(Result<(String, usize), String>),
+    /// The hosts file was rewritten: (new hosts text, names blocked, lists left out as too big
+    /// with their size) or why not.
+    Written(Result<(String, usize, Vec<(String, usize)>), String>),
 }
 
 fn human_rate(b: f64) -> String {
@@ -241,6 +249,27 @@ impl CitadelApp {
         if !self.filters_on && m != 0 {
             self.say(format!("{} is saved; it takes effect when you enable filters.", MODE_NAMES[m as usize]), false);
         }
+    }
+
+    /// Is this the first "Enable filters" after install, with nothing else chosen yet?
+    pub(crate) fn first_learning_due(&self) -> bool {
+        self.elevated && self.profile.settings.learn_first && self.profile.settings.mode == 0
+    }
+
+    /// "Enable filters", with a few minutes of Learning first when this is the first time. The
+    /// filters are installed already in Learning mode, so the VPN and other apps in use are
+    /// allowed and remembered, and Citadel returns to Normal by itself (see `features_logic`).
+    pub(crate) fn enable_with_first_learning(&mut self) {
+        if self.first_learning_due() {
+            let s = &mut self.profile.settings;
+            s.learn_first = false;
+            s.mode = 3;
+            s.learning_until = Some(model::now() + FIRST_LEARNING_SECS);
+            self.fx.learned = 0;
+            self.fx.first_learning = true;
+            self.say("Learning for 5 minutes: apps that connect now are allowed and remembered.", false);
+        }
+        self.apply();
     }
 
     // ------------------------------------------------------------ background work
@@ -409,7 +438,7 @@ impl CitadelApp {
                         };
                         self.fx.list_status.insert(url, msg);
                     }
-                    DomainMsg::Written(Ok((text, n))) => {
+                    DomainMsg::Written(Ok((text, n, too_big))) => {
                         self.fx.domains_rx = None;
                         if self.fx.paused_filters || self.fx.paused_defender {
                             self.fx.restore_prompt = true;
@@ -419,11 +448,28 @@ impl CitadelApp {
                         self.profile.hosts_hash = Some(extras::fingerprint(&text));
                         self.profile.hosts_backup = Some(text);
                         self.changed(false);
-                        if n > 0 {
+                        for (url, size) in &too_big {
+                            self.fx.list_status.insert(
+                                url.clone(),
+                                format!("Not used: {size} sites is too many for the hosts file (limit {} in total)", model::HOSTS_NAME_LIMIT),
+                            );
+                        }
+                        if !too_big.is_empty() {
+                            self.say(
+                                format!(
+                                    "{} website list(s) left out: Windows slows down badly when the hosts file holds more than about {} names. \
+                                     {n} sites from the other lists are blocked.",
+                                    too_big.len(),
+                                    model::HOSTS_NAME_LIMIT
+                                ),
+                                true,
+                            );
+                        } else if n > 0 {
                             self.say(format!("{n} bad websites are blocked through the hosts file."), false);
                         } else {
                             self.say("Website blocklists removed from the hosts file.", false);
                         }
+                        self.run_pending_hosts_rewrite();
                     }
                     DomainMsg::Written(Err(e)) => {
                         self.fx.domains_rx = None;
@@ -431,6 +477,7 @@ impl CitadelApp {
                             self.fx.restore_prompt = true;
                         }
                         self.say(format!("Website lists downloaded, but {e}"), true);
+                        self.run_pending_hosts_rewrite();
                     }
                 }
             }
@@ -441,15 +488,21 @@ impl CitadelApp {
             self.fx.last_lists = Some(now);
             self.update_lists(false);
             self.update_domain_lists(false);
-            // Lists added while not elevated: write them into the hosts file once we are.
+            // Lists added while not elevated: write them into the hosts file once we are. Also
+            // when the file holds more names than the limit (written by an older version).
             if self.fx.domains_rx.is_none()
                 && self.elevated
                 && !self.profile.settings.domain_list_urls.is_empty()
-                && extras::hosts_section_count() == 0
+                && {
+                    let n = extras::hosts_section_count();
+                    n == 0 || n > model::HOSTS_NAME_LIMIT
+                }
             {
                 self.update_domain_lists_inner(false, true);
             }
         }
+
+        self.run_pending_hosts_rewrite();
 
         // Traffic: sample once a second while its tab is open.
         if self.tab == Tab::Traffic && due(&self.fx.traffic.last, 1) {
@@ -550,7 +603,12 @@ impl CitadelApp {
     /// section of the hosts file. With `rewrite_only`, nothing is downloaded.
     pub(crate) fn update_domain_lists_inner(&mut self, force: bool, rewrite_only: bool) {
         if self.fx.domains_rx.is_some() {
+            // Busy: a list was removed or changed meanwhile. Do it again when this one is done.
+            self.fx.hosts_rewrite_pending = true;
             return;
+        }
+        if self.elevated {
+            self.fx.hosts_rewrite_pending = false;
         }
         let all = self.profile.settings.domain_list_urls.clone();
         let stale: Vec<String> = all
@@ -579,14 +637,22 @@ impl CitadelApp {
                 let _ = tx.send(DomainMsg::One(u, r));
             }
             let res = if elevated {
-                let names = model::domain_blocklist(&all);
-                extras::write_hosts_section(&names).map(|t| (t, names.len()))
+                let (names, too_big) = model::domain_blocklist(&all);
+                extras::write_hosts_section(&names).map(|t| (t, names.len(), too_big))
             } else {
                 Err("blocking them needs administrator rights (Run as administrator).".to_string())
             };
             let _ = tx.send(DomainMsg::Written(res));
         });
         self.fx.domains_rx = Some(rx);
+    }
+
+    /// Writes the hosts file again when a list change arrived while an update was running (or
+    /// before Citadel was elevated).
+    fn run_pending_hosts_rewrite(&mut self) {
+        if self.fx.hosts_rewrite_pending && self.elevated && self.fx.domains_rx.is_none() {
+            self.update_domain_lists_inner(false, true);
+        }
     }
 
     pub(crate) fn update_domain_lists(&mut self, force: bool) {
@@ -1055,7 +1121,7 @@ impl CitadelApp {
             .fixed_size(Vec2::new(560.0, 0.0))
             .show(ctx, |ui| {
                 ui.label(if websites {
-                    "Big website lists (like Phishing Army) can be held up by Citadel's filters and Windows Defender \
+                    "Big website lists can be held up by Citadel's filters and Windows Defender \
                      Firewall. For a smooth update you can switch them off for a moment:"
                 } else {
                     "Downloads of address lists can be held up by Citadel's filters or Windows Defender Firewall. \
@@ -1833,6 +1899,12 @@ impl CitadelApp {
                 self.changed(false);
                 if self.elevated {
                     self.update_domain_lists_inner(false, true);
+                } else {
+                    self.fx.hosts_rewrite_pending = true;
+                    self.say(
+                        "List removed. Its sites stay in the hosts file until you run Citadel as administrator; then they are taken out.",
+                        true,
+                    );
                 }
             } else {
                 let u = self.profile.settings.blocklist_urls.remove(i);

@@ -26,7 +26,7 @@ It does not change or replace Windows Firewall; both run side by side.
 | **Paths that survive updates** | One entry with `*` keeps matching every new version of an app. |
 | **Local network only** | Let an app reach your printer or NAS, never the internet. |
 | **Blocklists** | Built-in telemetry / update / app server lists. |
-| **Threat lists** | One-click lists of **bad IP addresses** (Spamhaus DROP, Feodo Tracker, Emerging Threats, FireHOL, CINS Army, IPsum) and **scam / phishing / malware websites** (malware-filter, Phishing Army) — updated daily, with an update pop-up to pause Citadel's filters and Windows Defender Firewall. |
+| **Threat lists** | One-click lists of **bad IP addresses** (Spamhaus DROP, Feodo Tracker, Emerging Threats, FireHOL, CINS Army, IPsum) and **scam / phishing / malware websites** (malware-filter) — updated daily, with an update pop-up to pause Citadel's filters and Windows Defender Firewall. |
 | **App panel** | Click an app and a panel shows its icon, state, who signed it, where it lives, when it was added and its upload limit, with **Check access**, **Block / Allow** and **Delete** at the top. Filter the list with **All / Allowed / Blocked**. |
 | **Check access** | Right-click any app to see why it can or can't connect — including what Windows really has installed — and fix out-of-date filters. |
 | **System rules** | DNS, DHCP and other Windows essentials keep working out of the box. |

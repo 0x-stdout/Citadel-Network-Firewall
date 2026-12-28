@@ -43,7 +43,7 @@ Which rules exist and which start enabled is Citadel's own choice.
 Citadel ships only the web addresses of these lists; their contents are downloaded on your PC
 when you add them, under each provider's own terms: Spamhaus DROP (spamhaus.org), abuse.ch
 Feodo Tracker, Proofpoint Emerging Threats, FireHOL blocklist-ipsets, CINS Army (cinsscore.com),
-IPsum (stamparm), malware-filter (curbengh, gitlab.io), Phishing Army (phishing.army).
+IPsum (stamparm), malware-filter (curbengh, gitlab.io).
 
 ## Icons
 
