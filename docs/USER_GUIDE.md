@@ -28,6 +28,9 @@ every part of the window.
    - **Allow an open app…** — pick the window of an app you use.
    - **Learning** mode — for 30 minutes, every app that connects is allowed and remembered.
 4. Click **Enable filters** and confirm. From now on, apps that aren't allowed are blocked.
+   The very first time, on a new profile, Citadel says so and learns for **5 minutes** first:
+   open and connect your VPN and the apps you use, and they are allowed and remembered. Then it
+   returns to Normal mode by itself. It never does this again unless you start Learning yourself.
 
 > With **permanent rules** (the default) the filters stay active even after you close Citadel
 > or restart Windows. **Disable filters** removes everything Citadel added.

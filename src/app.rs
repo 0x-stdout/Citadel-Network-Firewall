@@ -384,6 +384,7 @@ impl CitadelApp {
                 self.filters_known = true;
                 self.filter_names = rep.names;
                 self.profile.filters_on = true;
+                self.fx.first_learning = false;
                 self.fx.applied_sig.clear();
                 self.fx.apply_error = None;
                 if rep.skipped.is_empty() {
@@ -401,6 +402,13 @@ impl CitadelApp {
                 self.dirty_at = Some(Instant::now());
             }
             JobResult::Installed(Err(e)) => {
+                if self.fx.first_learning {
+                    // Nothing was installed, so the first-start Learning didn't really begin: offer it again.
+                    self.fx.first_learning = false;
+                    self.profile.settings.mode = 0;
+                    self.profile.settings.learning_until = None;
+                    self.profile.settings.learn_first = true;
+                }
                 self.say(format!("Couldn't apply filters: {e}"), true);
                 self.fx.apply_error = Some(e);
             }

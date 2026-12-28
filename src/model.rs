@@ -881,6 +881,9 @@ pub struct Settings {
     pub mode: u8,
     /// Learning mode ends at this time (Unix seconds).
     pub learning_until: Option<i64>,
+    /// Only a brand-new profile has this set: the first "Enable filters" then starts with a few
+    /// minutes of Learning mode, so a VPN and the other apps in use are registered.
+    pub learn_first: bool,
     /// Password lock: "salt-hex:key-hex" (PBKDF2-SHA256); None = no lock.
     pub lock: Option<String>,
     /// Put Citadel's filters back if something else removes them.
@@ -943,6 +946,7 @@ impl Default for Settings {
             encrypt_profile: true,
             mode: 0,
             learning_until: None,
+            learn_first: false,
             lock: None,
             tamper_protection: true,
             boottime: false,
@@ -1100,6 +1104,7 @@ impl Profile {
 
     fn first_run(&mut self) {
         self.initialized = true;
+        self.settings.learn_first = true;
         let (system, presets) = builtin_rules();
         // Citadel itself is always allowed and can't be deleted.
         if let Ok(exe) = std::env::current_exe() {
@@ -1422,6 +1427,16 @@ mod tests {
         assert_eq!(country_of_url("https://example.com/x.txt"), None);
         let l = parse_online_list("1.0.1.0/24\n10.0.0.0/8\n");
         assert_eq!(l.len(), 1);
+    }
+
+    #[test]
+    fn first_start_offers_learning_but_older_profiles_do_not() {
+        let mut p = Profile::default();
+        p.first_run();
+        assert!(p.settings.learn_first);
+        // A profile saved by an older Citadel has no such field: nothing is offered.
+        let s: Settings = serde_json::from_str("{}").unwrap();
+        assert!(!s.learn_first);
     }
 
     #[test]

@@ -981,6 +981,15 @@ impl CitadelApp {
     pub(crate) fn confirm_dialog(&mut self, ctx: &egui::Context, p: &Pal) {
         let Some(c) = self.confirm.clone() else { return };
         let (title, text, yes) = match &c {
+            Confirm::Enable if self.first_learning_due() => (
+                "Enable filters",
+                "This is the first time Citadel is switched on after install. For the first 5 minutes it learns: \
+                 every app that connects (your VPN, browser and so on) is allowed and remembered, so open and \
+                 connect the apps you use now. After that Citadel returns to normal mode, where apps that \
+                 aren't allowed are blocked. Continue?"
+                    .to_string(),
+                "Enable and learn for 5 minutes",
+            ),
             Confirm::Enable => (
                 "Enable filters",
                 "This will deny network access to apps as defined by the current configuration. Continue?".to_string(),
@@ -1050,7 +1059,7 @@ impl CitadelApp {
             return;
         }
         match c {
-            Confirm::Enable => self.apply(),
+            Confirm::Enable => self.enable_with_first_learning(),
             Confirm::Disable => self.remove_filters(),
             Confirm::Exit => {
                 let _ = self.profile.save();

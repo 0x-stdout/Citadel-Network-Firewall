@@ -19,6 +19,8 @@ use crate::tray::{Tray, TrayAction};
 
 /// How long learning mode runs unless switched off sooner.
 pub const LEARNING_SECS: i64 = 30 * 60;
+/// The Learning mode offered with the very first "Enable filters" after install.
+pub const FIRST_LEARNING_SECS: i64 = 5 * 60;
 
 #[derive(Default)]
 pub struct AppTraffic {
@@ -62,6 +64,8 @@ pub struct Features {
     pub lock_msg: Option<(String, bool)>,
     // learning
     pub learned: usize,
+    /// The first-start Learning mode was begun for the filters being installed right now.
+    pub first_learning: bool,
     // background checks
     last_tamper: Option<Instant>,
     tamper_rx: Option<mpsc::Receiver<Option<usize>>>,
@@ -245,6 +249,27 @@ impl CitadelApp {
         if !self.filters_on && m != 0 {
             self.say(format!("{} is saved; it takes effect when you enable filters.", MODE_NAMES[m as usize]), false);
         }
+    }
+
+    /// Is this the first "Enable filters" after install, with nothing else chosen yet?
+    pub(crate) fn first_learning_due(&self) -> bool {
+        self.elevated && self.profile.settings.learn_first && self.profile.settings.mode == 0
+    }
+
+    /// "Enable filters", with a few minutes of Learning first when this is the first time. The
+    /// filters are installed already in Learning mode, so the VPN and other apps in use are
+    /// allowed and remembered, and Citadel returns to Normal by itself (see `features_logic`).
+    pub(crate) fn enable_with_first_learning(&mut self) {
+        if self.first_learning_due() {
+            let s = &mut self.profile.settings;
+            s.learn_first = false;
+            s.mode = 3;
+            s.learning_until = Some(model::now() + FIRST_LEARNING_SECS);
+            self.fx.learned = 0;
+            self.fx.first_learning = true;
+            self.say("Learning for 5 minutes: apps that connect now are allowed and remembered.", false);
+        }
+        self.apply();
     }
 
     // ------------------------------------------------------------ background work

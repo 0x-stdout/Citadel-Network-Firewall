@@ -6,6 +6,7 @@
 - Removing a website list now always reaches the hosts file. If an update was still running, the removal was dropped and the old names stayed; it is now done as soon as the update ends. Without administrator rights, Citadel says the names stay until you run it as administrator, then takes them out.
 - A busy hosts file ("being used by another process" while Windows is still reading it) no longer fails the update at once: Citadel retries for about half a minute, and if it still can't write, says the file is busy instead of telling you to run as administrator. A hosts file that Windows will not let go of (for example one made huge by *Phishing Army* on 1.8.3 or earlier) can be cleaned with the repair steps now in the User Guide's Troubleshooting section.
 - Citadel no longer waits for Windows to finish flushing the DNS cache after writing the hosts file, which could hold an update open for minutes.
+- First start after install: the very first time you click *Enable filters* on a new profile, Citadel explains that it will learn for 5 minutes first. Every app that connects in that time (your VPN, browser and so on) is allowed and remembered, and then Citadel returns to Normal mode by itself. It happens once, only on a brand-new profile, never for an existing one.
 
 ## 1.8.3 — December 2026
 
