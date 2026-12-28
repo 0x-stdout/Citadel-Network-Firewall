@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.4 — December 2026
+
+- Website lists can no longer freeze the internet. Windows' DNS Client service re-reads the whole hosts file whenever it or the network changes, and the very large *Phishing Army* list (about 147 000 names, several megabytes) kept name lookups stalled for minutes, so browsers slowed down and then lost the internet. *Phishing Army* is no longer offered. All website lists together may now hold at most 30 000 names: lists are taken smallest first, each one whole or not at all, and a list that doesn't fit is left out with a note on its row (*Not used: … too many for the hosts file*). This also covers lists you paste in yourself, and an existing profile that already holds *Phishing Army* has it left out, and when Citadel starts with administrator rights it rewrites an oversized hosts-file section without it.
+- Removing a website list now always reaches the hosts file. If an update was still running, the removal was dropped and the old names stayed; it is now done as soon as the update ends. Without administrator rights, Citadel says the names stay until you run it as administrator, then takes them out.
+- A busy hosts file ("being used by another process" while Windows is still reading it) no longer fails the update at once: Citadel retries for about half a minute, and if it still can't write, says the file is busy instead of telling you to run as administrator.
+- Citadel no longer waits for Windows to finish flushing the DNS cache after writing the hosts file, which could hold an update open for minutes.
+
 ## 1.8.3 — December 2026
 
 - Clean uninstall: uninstalling now leaves nothing behind. `citadel.exe -uninstall` undoes every change Citadel makes to a PC: the filters, the marked section in the hosts file, the *Citadel* start-with-Windows task and the upload-limit policies, and it switches Windows Defender Firewall back on when Citadel was the one that turned it off (a small `defender-off.flag` marker records that). With `-purge` it also deletes Citadel's settings, lists and logs for every Windows account that used it. The installer's uninstaller runs `-uninstall -purge`, and also removes the program folder. Earlier versions only removed the filters, so a start-up task, hosts-file section or upload limits could stay behind. To clean up a PC that had an older version, run the new `citadel.exe -uninstall -purge` once as administrator before uninstalling.

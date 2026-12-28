@@ -627,10 +627,34 @@ pub fn write_hosts_section(domains: &[String]) -> Result<String, String> {
     } else if !text.ends_with('\n') {
         text.push_str("\r\n");
     }
-    write_hosts_file(&text).map_err(|e| format!("couldn't write the hosts file ({e}); run as administrator"))?;
-    // Forget cached answers so the change works straight away.
-    let _ = Command::new("ipconfig").arg("/flushdns").creation_flags_no_window().output();
+    // While Windows' DNS Client is still reading a big hosts file it keeps the file open, and a
+    // write is refused with "being used by another process". Wait a little and try again.
+    let mut result = write_hosts_file(&text);
+    for wait in [2u64, 4, 8, 15] {
+        match &result {
+            Err(e) if hosts_file_busy(e) => {
+                std::thread::sleep(std::time::Duration::from_secs(wait));
+                result = write_hosts_file(&text);
+            }
+            _ => break,
+        }
+    }
+    result.map_err(|e| {
+        if hosts_file_busy(&e) {
+            "the hosts file is busy: Windows is still reading it. Try again in a minute or two.".to_string()
+        } else {
+            format!("couldn't write the hosts file ({e}); run as administrator")
+        }
+    })?;
+    // Forget cached answers so the change works straight away. Not waited for: while Windows is
+    // busy with the hosts file this can take minutes, and the update is already done.
+    let _ = Command::new("ipconfig").arg("/flushdns").creation_flags_no_window().spawn();
     Ok(text)
+}
+
+/// The error for a file another program has open (sharing or lock violation).
+fn hosts_file_busy(e: &std::io::Error) -> bool {
+    matches!(e.raw_os_error(), Some(32) | Some(33))
 }
 
 // ---------------------------------------------------------------- upload speed limits

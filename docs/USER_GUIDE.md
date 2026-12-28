@@ -160,13 +160,14 @@ Citadel can keep itself up to date with free public threat lists:
    Spamhaus DROP (criminal networks), abuse.ch Feodo Tracker (botnet servers),
    Emerging Threats compromised, FireHOL Level 1, CINS Army, IPsum level 3.
    They're blocked by Citadel's filters for every app while filters are enabled.
-2. **Bad websites — scam, phishing, malware** — pick Phishing sites, Malware sites or
-   Phishing Army (very large). Website names can't be blocked by Windows filters, so Citadel
-   writes them into its own marked section of the hosts file (run as administrator). The tag
-   shows how many sites are blocked.
+2. **Bad websites — scam, phishing, malware** — pick Phishing sites or Malware sites. Website
+   names can't be blocked by Windows filters, so Citadel writes them into its own marked section
+   of the hosts file (run as administrator). The tag shows how many sites are blocked. All website
+   lists together may hold up to 30 000 names: Windows slows to a crawl when the hosts file is
+   much bigger, so a list that would go over the limit is left out and says so.
 
 When you click **Update now** or add a list, a pop-up offers to **Disable filters** (Citadel) and
-**Turn off Defender Firewall** first, which helps very large website lists (like Phishing Army). If Citadel can't
+**Turn off Defender Firewall** first, which helps big website lists download smoothly. If Citadel can't
 switch the firewall itself, the Windows Defender Firewall page opens so you can. When the update is done, Citadel
 offers buttons to switch both back on.
 

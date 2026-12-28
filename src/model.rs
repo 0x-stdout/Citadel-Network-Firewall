@@ -4,7 +4,7 @@
 //! Values come from MECHANICS.md.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::PathBuf;
 
@@ -743,18 +743,45 @@ pub fn parse_domain_list(text: &str) -> Vec<String> {
     out
 }
 
-/// Every name in the downloaded website lists, without repeats.
-pub fn domain_blocklist(urls: &[String]) -> Vec<String> {
-    let mut out = vec![];
-    for u in urls {
-        if let Ok(t) = std::fs::read_to_string(online_list_path(u)) {
-            out.extend(parse_domain_list(&t));
+/// The most website names Citadel writes into the hosts file, all lists together. Windows' DNS
+/// Client service re-reads the whole hosts file whenever it or the network changes, and a file of
+/// a few megabytes keeps name lookups stalled for minutes while it does.
+pub const HOSTS_NAME_LIMIT: usize = 30_000;
+
+/// Chooses the names for the hosts file. Lists are taken smallest first and each one is used
+/// whole or not at all, so the total never goes over `limit`. Returns the names (sorted, without
+/// repeats) and the lists left out, each as (list address, names in it).
+pub fn pick_within_limit(mut lists: Vec<(String, Vec<String>)>, limit: usize) -> (Vec<String>, Vec<(String, usize)>) {
+    lists.sort_by_key(|(_, names)| names.len());
+    let mut chosen: HashSet<String> = HashSet::new();
+    let mut left_out = vec![];
+    for (url, names) in lists {
+        let (size, new) = {
+            let unique: HashSet<&String> = names.iter().collect();
+            (unique.len(), unique.iter().filter(|n| !chosen.contains(**n)).count())
+        };
+        if chosen.len() + new > limit {
+            left_out.push((url, size));
+        } else {
+            chosen.extend(names);
         }
     }
+    let mut out: Vec<String> = chosen.into_iter().collect();
     out.sort();
-    out.dedup();
-    out.truncate(300_000);
-    out
+    (out, left_out)
+}
+
+/// The names to put in the hosts file from the downloaded website lists (see `pick_within_limit`),
+/// and the lists that were too big to use.
+pub fn domain_blocklist(urls: &[String]) -> (Vec<String>, Vec<(String, usize)>) {
+    let lists = urls
+        .iter()
+        .filter_map(|u| {
+            let text = std::fs::read_to_string(online_list_path(u)).ok()?;
+            Some((u.clone(), parse_domain_list(&text)))
+        })
+        .collect();
+    pick_within_limit(lists, HOSTS_NAME_LIMIT)
 }
 
 /// Ready-made lists of bad addresses (blocked by Citadel's filters).
@@ -794,10 +821,9 @@ pub fn country_of_url(url: &str) -> Option<&'static str> {
 }
 
 /// Ready-made lists of bad websites (blocked through the hosts file).
-pub const DOMAIN_LIST_PRESETS: [(&str, &str, &str); 3] = [
+pub const DOMAIN_LIST_PRESETS: [(&str, &str, &str); 2] = [
     ("Phishing sites (malware-filter)", "https://malware-filter.gitlab.io/malware-filter/phishing-filter-hosts.txt", "Fake login and scam pages (~15 000 sites)"),
     ("Malware sites (malware-filter)", "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts.txt", "Sites spreading malware (~2 700 sites)"),
-    ("Phishing Army (large)", "https://phishing.army/download/phishing_army_blocklist.txt", "Very large phishing list (~150 000 sites; may slow name lookups)"),
 ];
 
 /// Everything in the downloaded online lists (from their saved copies).
@@ -1314,6 +1340,38 @@ mod tests {
             "# hosts\n0.0.0.0 bad.example.com\n127.0.0.1 phish.test.net # x\nscam-site.org\n0.0.0.0 localhost\n! adblock\n1.2.3.4\n",
         );
         assert_eq!(sites, vec!["bad.example.com", "phish.test.net", "scam-site.org"]);
+    }
+
+    #[test]
+    fn hosts_limit_keeps_small_lists_and_drops_the_big_one() {
+        let names = |p: &str, n: usize| (0..n).map(|i| format!("{p}{i}.example.com")).collect::<Vec<_>>();
+        // Order must not matter: the big list is added first here.
+        let lists = vec![
+            ("big".to_string(), names("b", 40)),
+            ("small".to_string(), names("s", 10)),
+            ("mid".to_string(), names("m", 20)),
+        ];
+        let (out, left) = pick_within_limit(lists, 35);
+        assert_eq!(out.len(), 30, "small + mid fit, big does not");
+        assert_eq!(left, vec![("big".to_string(), 40)]);
+        assert!(out.windows(2).all(|w| w[0] < w[1]), "sorted, no repeats");
+    }
+
+    #[test]
+    fn hosts_limit_counts_repeats_once_and_never_cuts_a_list_in_half() {
+        let a: Vec<String> = (0..8).map(|i| format!("x{i}.test.net")).collect();
+        // b repeats a's names, so together they are still only 8 + 2 = 10 distinct names.
+        let mut b = a.clone();
+        b.extend((0..2).map(|i| format!("y{i}.test.net")));
+        let (out, left) = pick_within_limit(vec![("a".into(), a.clone()), ("b".into(), b)], 10);
+        assert_eq!(out.len(), 10);
+        assert!(left.is_empty());
+        // 3 + 8 is one name too many: the larger list is left out whole, not trimmed to fit.
+        let (out, left) = pick_within_limit(vec![("a".into(), a.clone()), ("c".into(), (0..3).map(|i| format!("z{i}.test.net")).collect())], 10);
+        assert_eq!(out.len(), 3);
+        assert!(out.iter().all(|n| n.starts_with('z')));
+        assert_eq!(left, vec![("a".to_string(), 8)]);
+        assert_eq!(pick_within_limit(vec![], 10), (vec![], vec![]));
     }
 
     /// Downloads every recommended list: `cargo test recommended_lists -- --ignored --nocapture`.
