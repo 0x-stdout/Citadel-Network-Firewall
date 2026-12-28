@@ -307,6 +307,9 @@ citadel.exe -uninstall -purge  the same, and delete Citadel's settings, lists an
 citadel.exe --tray             open hidden in the tray (used by Start with Windows)
 ```
 
+If an uninstall ever leaves something behind, `tools/Citadel-Cleanup.ps1` (a stand-alone PowerShell script, run as
+administrator) removes whatever is left; `-CheckOnly` only reports. See `tools/Citadel-Cleanup.md`.
+
 ## 13. Keyboard and mouse
 
 | Input | Action |

@@ -87,6 +87,9 @@ citadel.exe -uninstall -purge  the same, and delete Citadel's settings, lists an
 citadel.exe --tray             open hidden in the tray (used by Start with Windows)
 ```
 
+If an uninstall ever leaves something behind, the PowerShell script [`tools/Citadel-Cleanup.ps1`](tools/Citadel-Cleanup.ps1)
+([how to use it](tools/Citadel-Cleanup.md)) removes whatever is left. Run it as administrator, with `-CheckOnly` first to see what it would do.
+
 ## Where your data lives
 
 `%APPDATA%\Citadel` — `profile.dat` (encrypted profile), `citadel.log` (optional packets log, encrypted),

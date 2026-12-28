@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.5 — December 2026
+
+- Uninstall now also deletes `hosts.citadel-tmp`, the temporary file Citadel writes beside the hosts file. It is normally gone again within a moment, but it could be left behind if Citadel was stopped part way through a write.
+- New clean-down tool for the rare case where an uninstall leaves something behind, or Citadel is already gone: `tools/Citadel-Cleanup.ps1`, with its page `tools/Citadel-Cleanup.md`. It reports what is left (`-CheckOnly`) and removes the filters, the hosts-file section, the start-up task, the upload limits, Citadel's data folders, the shortcuts and the installer's registry entries. If Windows keeps the hosts file locked, it restarts the DNS Client service until the write gets through. It is new and has not yet been confirmed on a clean machine, so run it with `-CheckOnly` first.
+- Docs: the guide page's *Remove Citadel* row still described the old uninstall; it now matches the uninstaller. The troubleshooting tables gained the busy hosts file and the clean-down tool.
+
 ## 1.8.4 — December 2026
 
 - Website lists can no longer freeze the internet. Windows' DNS Client service re-reads the whole hosts file whenever it or the network changes, and the very large *Phishing Army* list (about 147 000 names, several megabytes) kept name lookups stalled for minutes, so browsers slowed down and then lost the internet. *Phishing Army* is no longer offered. All website lists together may now hold at most 30 000 names: lists are taken smallest first, each one whole or not at all, and a list that doesn't fit is left out with a note on its row (*Not used: … too many for the hosts file*). This also covers lists you paste in yourself, and an existing profile that already holds *Phishing Army* has it left out, and when Citadel starts with administrator rights it rewrites an oversized hosts-file section without it.

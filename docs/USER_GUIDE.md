@@ -250,7 +250,7 @@ sign in, with full rights and no prompt.
 | "Administrator rights are needed" | Click **Run as administrator**. |
 | Packets log / Traffic per app empty | They need administrator rights. |
 | Forgot the lock password | Run `citadel.exe -uninstall` as administrator to remove the filters, then delete `%APPDATA%\Citadel\profile.dat` (this resets your apps and rules). |
-| Remove Citadel completely | Uninstall it from Windows Settings → Apps. The uninstaller removes the filters, the hosts-file section, the start-up task and the upload limits, switches Windows Defender Firewall back on if Citadel turned it off, and deletes Citadel's settings, lists and logs (`%APPDATA%\Citadel`), so nothing is left behind. Without the installer, run `citadel.exe -uninstall -purge` as administrator, then delete the program. |
+| Remove Citadel completely | Uninstall it from Windows Settings → Apps. The uninstaller removes the filters, the hosts-file section, the start-up task and the upload limits, switches Windows Defender Firewall back on if Citadel turned it off, and deletes Citadel's settings, lists and logs (`%APPDATA%\Citadel`), so nothing is left behind. Without the installer, run `citadel.exe -uninstall -purge` as administrator, then delete the program. If anything is still left afterwards, see *Something of Citadel is left behind* below. |
 
 ### The hosts file is "busy" and Citadel can't change it
 
@@ -287,3 +287,20 @@ It rewrites the file without Citadel's section, restarting the DNS Client when t
 locked (Windows starts it again by itself within a second). Name lookups pause for a few seconds
 while that happens. "Written on try N" means it worked; "Names left" shows how many Citadel
 names remain. Afterwards start Citadel as administrator and add your website lists again.
+
+### Something of Citadel is left behind
+
+Uninstalling Citadel from Windows Settings (or running `citadel.exe -uninstall -purge`) undoes
+everything it changed. If an uninstall was interrupted, if the program was deleted by hand, or if
+the hosts file stays locked, use the clean-down script. Download
+[Citadel-Cleanup.ps1](https://github.com/0x-stdout/Citadel-Network-Firewall/raw/main/tools/Citadel-Cleanup.ps1), open **PowerShell as administrator**, go to the folder you saved it
+in and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Citadel-Cleanup.ps1 -CheckOnly
+```
+
+This only reports what is left and changes nothing. Run it again without `-CheckOnly` to remove it
+(it asks you to type YES first). Its page, [Citadel-Cleanup.md](https://github.com/0x-stdout/Citadel-Network-Firewall/blob/main/tools/Citadel-Cleanup.md), lists every step, the switches
+(`-KeepData`, `-Force`, `-FirewallOn`) and checks you can run by hand. The script is new and has
+not yet been confirmed on a clean machine, so take a restore point first.

@@ -248,11 +248,13 @@ citadel.exe -uninstall -purge the same, and delete Citadel's settings and logs</
     <tr><td>A VPN (for example Proton VPN) won't start or connect once filters are on</td><td>Citadel blocks every app you haven't allowed, and that includes a VPN's programs and background service. Before switching filters on, connect the VPN with <b>Learning</b> mode running for a few minutes so its programs are allowed, or allow them in the Apps tab. When the pop-ups ask about the VPN after a restart, allow them.</td></tr>
     <tr><td>Packets log / per-app traffic empty</td><td>Run as administrator.</td></tr>
     <tr><td>Forgot the lock password</td><td>As administrator run <code>citadel.exe -uninstall</code>, then delete <code>%APPDATA%\Citadel\profile.dat</code> (resets apps and rules).</td></tr>
-    <tr><td>Remove Citadel</td><td>Disable filters, then delete the program and <code>%APPDATA%\Citadel</code>.</td></tr>
+    <tr><td>Remove Citadel</td><td>Uninstall it from Windows Settings → Apps. The uninstaller removes the filters, the hosts-file section, the start-up task and the upload limits, switches Windows Defender Firewall back on if Citadel turned it off, and deletes Citadel's settings, lists and logs.</td></tr>
+    <tr><td>Something is left after uninstalling</td><td>Run <code>tools/Citadel-Cleanup.ps1</code> as administrator, first with <code>-CheckOnly</code> to see what it would remove. Details: <code>tools/Citadel-Cleanup.md</code>.</td></tr>
+    <tr><td>The hosts file is "busy" and Citadel can't change it</td><td>Windows' DNS Client keeps a very big hosts file open. See the hosts file steps under Troubleshooting in the Markdown guide, or run the clean-down script.</td></tr>
   </table>
 </section>
 </main>
 
-<footer>Citadel 1.8.4 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+<footer>Citadel 1.8.5 · <a href="features.html">Feature reference</a> · <a href="../README.md">README</a> · <a href="USER_GUIDE.md">Markdown guide</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
 </body>
 </html>

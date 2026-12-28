@@ -187,7 +187,8 @@ citadel.exe -install           turn filters on (administrator)
 citadel.exe -install -temp     until the next restart
 citadel.exe -uninstall         undo everything Citadel changed
 citadel.exe -uninstall -purge  the same, and delete Citadel's settings and logs
-citadel.exe --tray             open hidden in the tray (Start with Windows)</pre></section>
+citadel.exe --tray             open hidden in the tray (Start with Windows)</pre>
+<p>If an uninstall ever leaves something behind, <code>tools/Citadel-Cleanup.ps1</code> (a stand-alone PowerShell script, run as administrator) removes whatever is left; <code>-CheckOnly</code> only reports.</p></section>
 
 <section id="keys"><h2><span class="n">13</span>Keyboard and mouse</h2>
 <table><tr><td><kbd>Ctrl +</kbd> <kbd>Ctrl −</kbd> <kbd>Ctrl 0</kbd></td><td>Text size</td></tr>
@@ -219,6 +220,6 @@ citadel.exe --tray             open hidden in the tray (Start with Windows)</pre
 <li>Upload limits use Windows QoS; downloads can't be limited.</li>
 <li>Timers and Learning advance only while Citadel runs (window or tray).</li></ul></section>
 </main>
-<footer>Citadel 1.8.4 · <a href="index.html">User guide</a> · <a href="comparison.html">Comparison</a> · <a href="FEATURES.md">Markdown version</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
+<footer>Citadel 1.8.5 · <a href="index.html">User guide</a> · <a href="comparison.html">Comparison</a> · <a href="FEATURES.md">Markdown version</a> · Blocklist data from WindowsSpyBlocker (MIT)</footer>
 </body>
 </html>

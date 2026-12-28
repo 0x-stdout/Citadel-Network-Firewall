@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 use std::ffi::c_void;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::sys;
@@ -174,7 +174,7 @@ pub fn fingerprint(text: &str) -> String {
 pub fn write_hosts_file(text: &str) -> std::io::Result<()> {
     use std::io::Write;
     let path = hosts_path();
-    let tmp = path.with_file_name("hosts.citadel-tmp");
+    let tmp = hosts_temp_path();
     let staged = (|| -> std::io::Result<()> {
         let mut f = std::fs::File::create(&tmp)?;
         f.write_all(text.as_bytes())?;
@@ -190,6 +190,26 @@ pub fn write_hosts_file(text: &str) -> std::io::Result<()> {
 
 pub fn restore_hosts(text: &str) -> std::io::Result<()> {
     write_hosts_file(text)
+}
+
+/// The temporary file `write_hosts_file` stages the new text in, beside the hosts file.
+fn hosts_temp_path() -> PathBuf {
+    hosts_path().with_file_name("hosts.citadel-tmp")
+}
+
+/// Deletes a file when it exists. A file that is not there is not an error.
+fn remove_file_if_exists(p: &Path) -> Result<(), String> {
+    match std::fs::remove_file(p) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("{}: {e}", p.display())),
+    }
+}
+
+/// Deletes the temporary file a hosts-file write leaves behind when Citadel is stopped part way
+/// through it. Does nothing when there is none.
+pub fn remove_hosts_temp() -> Result<(), String> {
+    remove_file_if_exists(&hosts_temp_path())
 }
 
 // ---------------------------------------------------------------- online blocklists
@@ -566,6 +586,19 @@ mod tests {
     fn defender_is_left_alone_without_the_marker() {
         // No marker file: nothing is switched, and no command is run.
         assert_eq!(restore_defender_if_ours(std::path::Path::new("Z:\\no\\such\\folder\\defender-off.flag")), Ok(false));
+    }
+
+    #[test]
+    fn a_leftover_temp_file_is_deleted_and_a_missing_one_is_fine() {
+        let dir = std::env::temp_dir().join(format!("citadel-test-{}-hosts-temp", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("hosts.citadel-tmp");
+        std::fs::write(&f, "0.0.0.0 bad.com\r\n").unwrap();
+        assert_eq!(remove_file_if_exists(&f), Ok(()));
+        assert!(!f.exists(), "the leftover file is gone");
+        assert_eq!(remove_file_if_exists(&f), Ok(()), "a file that is not there is not an error");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

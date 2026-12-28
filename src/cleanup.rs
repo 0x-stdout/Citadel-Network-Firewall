@@ -6,7 +6,8 @@
 //!
 //! What Citadel changes, and where each change is undone:
 //!   1. Windows Filtering Platform: its provider, sublayer and filters   -> `wfp::uninstall`
-//!   2. The hosts file: one marked section of website names              -> `extras::remove_hosts_section`
+//!   2. The hosts file: one marked section of website names, and the
+//!      temporary file a write leaves if Citadel is stopped part way     -> `extras::remove_hosts_section`, `extras::remove_hosts_temp`
 //!   3. Task Scheduler: the "Citadel" start-with-Windows task            -> `extras::set_autostart(false)`
 //!   4. QoS: upload-limit policies named "Citadel limit ..."             -> `extras::remove_all_limits`
 //!   5. Windows Defender Firewall, if Citadel switched it off            -> `extras::restore_defender_if_ours`
@@ -71,6 +72,7 @@ pub fn remove_everything(purge: bool) -> Vec<String> {
     };
     check("filters", crate::wfp::uninstall());
     check("hosts file", crate::extras::remove_hosts_section().map(|_| ()));
+    check("hosts file temporary copy", crate::extras::remove_hosts_temp());
     check("start with Windows", crate::extras::set_autostart(false));
     check("upload limits", crate::extras::remove_all_limits());
     let folders = data_folders(&users_root());
