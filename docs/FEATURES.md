@@ -48,6 +48,7 @@ For a guided walk-through, see the [User guide](USER_GUIDE.md).
 | **Filter state pill** | *Filters are enabled* (green), *disabled* (red), *Applying filters…* (amber). *(last known)* appears when Windows only reports the real state to administrators. |
 | **Quick-mode picker** | Normal / Block everything / Allow all outgoing / Learning (with time left). See section 3. |
 | **apps allowed · rules on** | Counts (shown when there's room). |
+| **i** button | Round button left of the counts (when there's room). A switch for the tab explanations: pressed in (filled) = they pop up when you point at a tab in the sidebar, out = they don't. Off by default. See section 5. |
 | **Run as administrator** / **Administrator** | Restart elevated / you are elevated. |
 | **Enable filters / Disable filters** | Installs or removes all filters (asks to confirm). |
 | **Lock bar** | When a password lock is set: *Citadel is locked — Unlock…* or *Unlocked — Lock now*. |
@@ -93,6 +94,7 @@ Modes chosen while filters are off are saved and take effect when you enable fil
 |---|---|
 | Show filenames only | Names instead of full paths in lists. |
 | Show search bar | Shows/hides the search box. |
+| Show tab hints | Shows/hides the short explanation that pops up when you point at a tab (the round **i** in the header does the same). Off by default. |
 | Always on top | Keeps the window above others. |
 | Theme | Follow Windows · Light · Dark. |
 | Text size | Larger (Ctrl +) · Smaller (Ctrl −) · Reset (Ctrl 0) · 90 %–200 % presets. |
@@ -103,7 +105,7 @@ each built-in blocklist (Disable / Allow / Block) · Turn off system rules · En
 Log blocked packets to a file · All settings…
 
 ### Help
-Open data folder · About Citadel (what it does, the feature list, and links to the project pages on GitHub: user guide, release notes, features, how it works, architecture, security, comparison, licence, third-party notices, source code).
+**Quick guide to the tabs** (a balloon with the explanation for every tab; click elsewhere or press Esc to close it) · Open data folder · About Citadel (what it does, the feature list, and links to the project pages on GitHub: user guide, release notes, features, how it works, architecture, security, comparison, licence, third-party notices, source code).
 
 ## 5. Tabs
 
@@ -251,7 +253,7 @@ allow rules with no app ticked are tagged *all apps*. Check access lists such ru
 Every page scrolls, and the window has **OK** and **Cancel** buttons: changes take effect as you make them, **OK** keeps them, **Cancel** (or ✕) puts back the settings from when the window opened. (The *Start with Windows* task is changed at once and isn't undone by Cancel.)
 
 ### General
-Text size (75–250 %) · **Encrypt the saved profile (recommended)** · Always on top · Show filenames only · Show search bar · Theme (dark by default on a new install) · **Language** (English, Español, Français, Deutsch, Português, Italiano, Türkçe, Nederlands, Polski, Bahasa Indonesia, Русский; AI-assisted translations; Arabic, Urdu, Punjabi, Hindi and Chinese/Japanese/Korean are not available yet) ·
+Text size (75–250 %) · **Encrypt the saved profile (recommended)** · Always on top · Show filenames only · Show search bar · Show tab hints · Theme (dark by default on a new install) · **Language** (English, Español, Français, Deutsch, Português, Italiano, Türkçe, Nederlands, Polski, Bahasa Indonesia, Русский; AI-assisted translations; Arabic, Urdu, Punjabi, Hindi and Chinese/Japanese/Korean are not available yet) ·
 **Startup: Start Citadel when Windows starts** (creates a scheduled task called *Citadel* that runs at sign-in with full rights, so there is no prompt, and opens Citadel quietly in the tray; needs administrator rights to change; unticking deletes the task) ·
 **Program signatures: Warn about unsigned or disguised programs** · **Updates: Check for a new version of Citadel** (+ Check now) ·
 Confirmations: on exit · on exit when timers are active · when clearing the log · when allowing an app.
@@ -348,6 +350,7 @@ A profile from the earlier "Bulwark" name is carried over automatically, and the
 | Encrypted profile · close to tray · tamper protection | On · On · On |
 | Start-up · port-scan · hosts-file protection | Off · Off · Off |
 | Text size · theme · language | 115 % · dark (new installs) · English |
+| Tab hints (the round **i**) | Off |
 | Program signature checks · update check | On · On |
 | Show Citadel when a new app is blocked while minimised | On |
 | Start Citadel when Windows starts | Off |
