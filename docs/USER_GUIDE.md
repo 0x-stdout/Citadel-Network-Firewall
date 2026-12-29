@@ -39,8 +39,8 @@ every part of the window.
 
 | Area | What it shows |
 |---|---|
-| Header | Filter state (green = on), the quick-mode picker, **Enable/Disable filters**. |
-| Sidebar | The tabs, as a list down the left side, in two groups. **Apps and rules**: Apps · Services · UWP apps · System rules · User rules · Blocklist. **Network**: Connections · Traffic · Packets log. The number beside each name is how many items it holds. |
+| Header | Filter state (green = on), the quick-mode picker, **Enable/Disable filters**, and the round **i** button: a quick guide with one line about every tab. The same lines appear when you hover over a tab in the sidebar. Click anywhere else, or press Esc, to close the guide. |
+| Sidebar | The tabs, as a list down the left side, in two groups. **Apps and rules**: Apps · Services · UWP apps · System rules · User rules. **Network**: Blocklist · Connections · Traffic · Packets log. The number beside each name is how many items it holds. |
 | Search | Filters the list in the current tab. |
 | App panel | On the Apps tab, click one app and a panel opens on the right with its details and buttons (section 4). |
 | Status bar | Filter state, blocking mode, packet watch, and **Text size** (A- / A+). |

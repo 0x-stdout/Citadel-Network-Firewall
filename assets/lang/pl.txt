@@ -223,3 +223,15 @@ Startup	Uruchamianie
 Start Citadel when Windows starts	Uruchamiaj Citadel przy starcie systemu Windows
 total	łącznie
 All network adapters, counted by Windows since they started.	Wszystkie karty sieciowe, liczone przez Windows od ich uruchomienia.
+Quick guide to the tabs	Krótki przewodnik po kartach
+Programs on this PC. Tick a program to let it use the network. Click one for its details, right-click for timers and more.	Programy na tym komputerze. Zaznacz program, aby zezwolić mu na korzystanie z sieci. Kliknij go, aby zobaczyć szczegóły, a prawym przyciskiem myszy — czasomierze i inne opcje.
+Windows background services. Works like Apps: tick to allow, untick to block.	Usługi systemu Windows działające w tle. Działa jak Aplikacje: zaznacz, aby zezwolić, odznacz, aby zablokować.
+Microsoft Store apps. Works like Apps; Citadel follows an app through its updates.	Aplikacje ze Sklepu Microsoft. Działa jak Aplikacje; Citadel śledzi aplikację przez jej aktualizacje.
+Keeps Windows working: DNS, DHCP, time sync and other essentials. Switch each one on or off.	Dbają o to, by Windows działał: DNS, DHCP, synchronizacja czasu i inne podstawowe elementy. Każdą regułę można włączyć lub wyłączyć.
+Your own rules for an address, port, protocol or website name, for one app or all. A block always beats an allow.	Własne reguły dla adresu, portu, protokołu lub nazwy witryny, dla jednej aplikacji lub wszystkich. Blokada zawsze ma pierwszeństwo przed zezwoleniem.
+Ready-made lists: Microsoft telemetry and update servers, known-bad IP addresses and websites, or a whole country.	Gotowe listy: telemetria i serwery aktualizacji Microsoft, znane złośliwe adresy IP i witryny albo cały kraj.
+What is connected right now: the app, the addresses and the state. Right-click to allow or block.	Co jest teraz połączone: aplikacja, adresy i stan. Kliknij prawym przyciskiem myszy, aby zezwolić lub zablokować.
+Live download and upload graph and totals per app. Per-app figures need administrator rights.	Wykres pobierania i wysyłania na żywo oraz sumy dla każdej aplikacji. Wartości dla aplikacji wymagają uprawnień administratora.
+Every blocked connection as it happens. Right-click one to show it in the list, set a timer or make a rule. Needs administrator rights.	Każde zablokowane połączenie w chwili, gdy do niego dojdzie. Kliknij je prawym przyciskiem myszy, aby pokazać je na liście, ustawić czasomierz lub utworzyć regułę. Wymaga uprawnień administratora.
+Hover over a tab in the sidebar to see its hint again.	Najedź na kartę na pasku bocznym, aby ponownie zobaczyć jej podpowiedź.
+Open the full user guide	Otwórz pełny podręcznik użytkownika

@@ -43,7 +43,7 @@ pub(crate) enum Tab {
     Log,
 }
 
-const TABS: [(Tab, &str); 9] = [
+pub(crate) const TABS: [(Tab, &str); 9] = [
     (Tab::Apps, "Apps"),
     (Tab::Services, "Services"),
     (Tab::Uwp, "UWP apps"),
@@ -54,6 +54,22 @@ const TABS: [(Tab, &str); 9] = [
     (Tab::Traffic, "Traffic"),
     (Tab::Log, "Packets log"),
 ];
+
+/// One short hint per tab. Shown as a balloon over the tab in the sidebar and in the quick guide
+/// that opens from the "i" in the header, so the two always say the same.
+pub(crate) fn tab_brief(tab: Tab) -> String {
+    crate::i18n::t(match tab {
+        Tab::Apps => "Programs on this PC. Tick a program to let it use the network. Click one for its details, right-click for timers and more.",
+        Tab::Services => "Windows background services. Works like Apps: tick to allow, untick to block.",
+        Tab::Uwp => "Microsoft Store apps. Works like Apps; Citadel follows an app through its updates.",
+        Tab::SystemRules => "Keeps Windows working: DNS, DHCP, time sync and other essentials. Switch each one on or off.",
+        Tab::UserRules => "Your own rules for an address, port, protocol or website name, for one app or all. A block always beats an allow.",
+        Tab::Blocklist => "Ready-made lists: Microsoft telemetry and update servers, known-bad IP addresses and websites, or a whole country.",
+        Tab::Connections => "What is connected right now: the app, the addresses and the state. Right-click to allow or block.",
+        Tab::Traffic => "Live download and upload graph and totals per app. Per-app figures need administrator rights.",
+        Tab::Log => "Every blocked connection as it happens. Right-click one to show it in the list, set a timer or make a rule. Needs administrator rights.",
+    })
+}
 
 #[derive(Clone)]
 pub(crate) enum Confirm {
@@ -143,6 +159,9 @@ pub struct CitadelApp {
     pub(crate) settings_open: bool,
     pub(crate) settings_page: usize,
     pub(crate) about_open: bool,
+    pub(crate) guide_open: bool,
+    /// Where the header's "i" button was drawn last, so the guide opens under it.
+    pub(crate) guide_btn: egui::Rect,
     pub(crate) toast: Toast,
     pub(crate) monitor: Option<wfp::Monitor>,
     pub(crate) monitor_error: Option<String>,
@@ -227,6 +246,8 @@ impl CitadelApp {
             settings_open: false,
             settings_page: 0,
             about_open: false,
+            guide_open: false,
+            guide_btn: egui::Rect::from_min_max(egui::Pos2::ZERO, egui::Pos2::ZERO),
             toast: Toast::default(),
             monitor,
             monitor_error,
@@ -1082,6 +1103,7 @@ impl eframe::App for CitadelApp {
         self.rule_editor(&ctx, &p);
         self.settings_window(&ctx, &p);
         self.about_window(&ctx, &p);
+        self.guide_balloon(&ctx, &p);
         self.transfer_window(&ctx, &p);
         self.confirm_dialog(&ctx, &p);
         self.toast_view(&ctx, &p);
@@ -1423,6 +1445,10 @@ impl CitadelApp {
                         if ui.available_width() > 150.0 {
                             stat(ui, p, "apps allowed", allowed);
                         }
+                        // The round "i": a quick guide to the tabs.
+                        if ui.available_width() > 40.0 {
+                            self.guide_button(ui, p);
+                        }
                     });
                 });
             });
@@ -1484,6 +1510,7 @@ impl CitadelApp {
                     let ns = name_g.size();
                     let cs = count_g.size();
                     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
+                    let resp = resp.on_hover_text(tab_brief(tab));
                     if sel {
                         // An accent edge that follows the rounded corner: the accent shape, then the
                         // tinted fill drawn 3 px to the right of its left edge.

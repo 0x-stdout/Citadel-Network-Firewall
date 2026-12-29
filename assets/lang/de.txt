@@ -223,3 +223,15 @@ Startup	Start
 Start Citadel when Windows starts	Citadel beim Start von Windows starten
 total	gesamt
 All network adapters, counted by Windows since they started.	Alle Netzwerkadapter, von Windows gezählt, seit sie gestartet wurden.
+Quick guide to the tabs	Kurzanleitung zu den Registerkarten
+Programs on this PC. Tick a program to let it use the network. Click one for its details, right-click for timers and more.	Programme auf diesem PC. Haken setzen, damit ein Programm das Netzwerk nutzen darf. Anklicken für Details, Rechtsklick für Timer und mehr.
+Windows background services. Works like Apps: tick to allow, untick to block.	Windows-Hintergrunddienste. Funktioniert wie Apps: Haken setzen zum Erlauben, entfernen zum Blockieren.
+Microsoft Store apps. Works like Apps; Citadel follows an app through its updates.	Apps aus dem Microsoft Store. Funktioniert wie Apps; Citadel begleitet eine App über ihre Updates hinweg.
+Keeps Windows working: DNS, DHCP, time sync and other essentials. Switch each one on or off.	Hält Windows funktionsfähig: DNS, DHCP, Zeitsynchronisierung und andere Grundfunktionen. Jede Regel lässt sich ein- oder ausschalten.
+Your own rules for an address, port, protocol or website name, for one app or all. A block always beats an allow.	Eigene Regeln für eine Adresse, einen Port, ein Protokoll oder einen Websitenamen, für eine App oder alle. Eine Sperre hat immer Vorrang vor einer Erlaubnis.
+Ready-made lists: Microsoft telemetry and update servers, known-bad IP addresses and websites, or a whole country.	Fertige Listen: Microsoft-Telemetrie und -Update-Server, bekannte schädliche IP-Adressen und Websites oder ein ganzes Land.
+What is connected right now: the app, the addresses and the state. Right-click to allow or block.	Was gerade verbunden ist: die App, die Adressen und der Zustand. Rechtsklick zum Erlauben oder Blockieren.
+Live download and upload graph and totals per app. Per-app figures need administrator rights.	Live-Diagramm für Download und Upload sowie Summen pro App. Die Werte pro App erfordern Administratorrechte.
+Every blocked connection as it happens. Right-click one to show it in the list, set a timer or make a rule. Needs administrator rights.	Jede blockierte Verbindung, sobald sie auftritt. Rechtsklick, um sie in der Liste anzuzeigen, einen Timer zu setzen oder eine Regel zu erstellen. Erfordert Administratorrechte.
+Hover over a tab in the sidebar to see its hint again.	Fahren Sie in der Seitenleiste über eine Registerkarte, um ihren Hinweis erneut zu sehen.
+Open the full user guide	Vollständige Benutzeranleitung öffnen

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.7 — December 2026
+
+- New quick guide to the tabs. A round **i** button sits in the header, just left of the *apps allowed* count. Click it and a balloon opens with one short line about every tab (Apps, Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic, Packets log), grouped like the sidebar, with a link to the full user guide. Click anywhere else, or press Esc, to close it. The same lines also appear as a hint when you hover over a tab in the sidebar. The button hides itself when the window is too narrow for it. The new text is in all 11 languages; the translations are AI-assisted and not yet reviewed by a native speaker.
+- Docs: the sidebar groups were described wrongly. *Blocklist* is under **Network**, not under *Apps and rules*; the User Guide, the feature list and the two HTML pages now say so.
+- Not yet confirmed on a real PC: how the button and balloon look and behave at different text sizes and window widths.
+
 ## 1.8.6 — December 2026
 
 - Clean-down tool (`tools/Citadel-Cleanup.ps1`): a report no longer lists the same shortcut more than once. Windows reaches the Public Desktop folder under more than one name (the *All Users* link), so one shortcut could be counted up to three times, and the total looked too high. Each item is now reported once.

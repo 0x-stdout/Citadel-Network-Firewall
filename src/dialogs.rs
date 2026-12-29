@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
-use crate::app::{fmt_time, hint, CitadelApp, Confirm, Tab};
+use crate::app::{fmt_time, hint, tab_brief, CitadelApp, Confirm, Tab, TABS};
 use crate::model::{self, AppKind, BlockGroup, Direction};
 use crate::sys;
 use crate::theme::{self, semibold, Pal};
@@ -976,6 +976,83 @@ impl CitadelApp {
                 });
             });
         self.about_open = open;
+    }
+
+    /// The round "i" in the header: opens or closes the quick guide to the tabs.
+    pub(crate) fn guide_button(&mut self, ui: &mut egui::Ui, p: &Pal) {
+        let (rect, resp) = ui.allocate_exact_size(Vec2::splat(24.0), egui::Sense::click());
+        let color = if self.guide_open || resp.hovered() { p.accent } else { p.muted };
+        let c = rect.center();
+        let fill = if self.guide_open { 0.25 } else { 0.12 };
+        ui.painter().circle_filled(c, 11.0, color.gamma_multiply(fill));
+        ui.painter().circle_stroke(c, 11.0, Stroke::new(1.3, color));
+        ui.painter().text(c, egui::Align2::CENTER_CENTER, "i", semibold(14.0), color);
+        self.guide_btn = rect;
+        let resp = resp.on_hover_text(crate::i18n::t("Quick guide to the tabs"));
+        if resp.clicked() {
+            self.guide_open = !self.guide_open;
+        }
+    }
+
+    /// The quick guide: a balloon under the "i" button with a line for every tab, grouped like
+    /// the sidebar. A click outside it, or Esc, closes it.
+    pub(crate) fn guide_balloon(&mut self, ctx: &egui::Context, p: &Pal) {
+        if !self.guide_open {
+            return;
+        }
+        let screen = ctx.content_rect();
+        let width = (screen.width() - 60.0).clamp(240.0, 470.0);
+        let x = self.guide_btn.left().min(screen.right() - width - 44.0).max(screen.left() + 8.0);
+        let pos = egui::pos2(x, self.guide_btn.bottom() + 8.0);
+        let max_h = (screen.bottom() - pos.y - 40.0).max(160.0);
+        let area = egui::Area::new(egui::Id::new("quick_guide")).fixed_pos(pos).show(ctx, |ui| {
+            egui::Frame::new()
+                .fill(p.surface)
+                .stroke(Stroke::new(1.0, p.accent.gamma_multiply(0.6)))
+                .corner_radius(CornerRadius::same(10))
+                .inner_margin(egui::Margin::symmetric(16, 12))
+                .shadow(egui::Shadow { offset: [0, 6], blur: 20, spread: 0, color: Color32::from_black_alpha(60) })
+                .show(ui, |ui| {
+                    ui.set_width(width);
+                    ui.label(RichText::new(crate::i18n::t("Quick guide to the tabs")).font(semibold(15.0)).color(p.text));
+                    ui.add_space(4.0);
+                    egui::ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).show(ui, |ui| {
+                        for (n, &(tab, label)) in TABS.iter().enumerate() {
+                            if n == 0 || n == 5 {
+                                ui.add_space(if n == 0 { 4.0 } else { 12.0 });
+                                let head = if n == 0 { "APPS AND RULES" } else { "NETWORK" };
+                                ui.label(RichText::new(crate::i18n::t(head)).font(semibold(10.5)).color(p.muted));
+                                ui.add_space(2.0);
+                            }
+                            ui.add_space(4.0);
+                            ui.label(RichText::new(crate::i18n::t(label)).font(semibold(13.5)).color(p.accent));
+                            ui.add(egui::Label::new(RichText::new(tab_brief(tab)).color(p.text)).wrap());
+                        }
+                        ui.add_space(10.0);
+                        ui.separator();
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            let url = format!("https://github.com/{}/blob/main/docs/USER_GUIDE.md", crate::update::REPO);
+                            if ui.link(RichText::new(crate::i18n::t("Open the full user guide")).color(p.accent)).clicked() {
+                                sys::open_file(&url);
+                            }
+                        });
+                        ui.add_space(2.0);
+                        ui.label(
+                            RichText::new(crate::i18n::t("Hover over a tab in the sidebar to see its hint again."))
+                                .small()
+                                .color(p.muted),
+                        );
+                    });
+                });
+        });
+        let rect = area.response.rect;
+        let (esc, pressed, at) =
+            ctx.input(|i| (i.key_pressed(egui::Key::Escape), i.pointer.any_pressed(), i.pointer.interact_pos()));
+        let outside = pressed && at.is_some_and(|a| !rect.contains(a) && !self.guide_btn.contains(a));
+        if esc || outside {
+            self.guide_open = false;
+        }
     }
 
     pub(crate) fn confirm_dialog(&mut self, ctx: &egui::Context, p: &Pal) {
