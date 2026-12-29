@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.8 — December 2026
+
+- The tab explanations (the hover hints switched on by the round **i**, and *Help → Quick guide to the tabs*) are now translated into all ten other languages. In 1.8.7 they stayed in English. The group headings above the sidebar tabs (*Apps and rules*, *Network*) and the *All / Allowed / Blocked* buttons over the Apps list are translated too. The translations are AI-assisted and have not been reviewed by a native speaker yet; please report mistakes on GitHub.
+- A few buttons still show their English names in every language (for example *Edit…*, *Export log…* and *Block a country*), so an explanation may word such a button a little differently from the button itself.
+- What has been tried: nothing in the window yet. A clip of 1.8.7 in Polish showed the hint in English, which this fixes. Not yet seen: the new texts on screen, whether the longest ones (German, Russian) fit the hover balloon at other text sizes, and the capitalised headings in every language.
+
 ## 1.8.7 — December 2026
 
 - New tab hints. A round **i** button sits in the header, just left of the *apps allowed* count. It is a switch: pressed in (filled) shows a short explanation of a tab (what it shows, how to use it, what the right-click menu offers) when you point at it in the sidebar; out (outline only) shows none. Hints are off until you switch them on. The same switch is in *View → Show tab hints* and in Settings, and it is remembered. *Help → Quick guide to the tabs* opens a balloon with the same explanation for every tab (grouped like the sidebar, with a link to the full user guide); click anywhere else, or press Esc, to close it. The button hides itself when the window is too narrow for it. The explanations themselves are in English for now and will be translated once the wording is settled; the buttons and menu entries around them are translated in all 11 languages (AI-assisted, not yet reviewed by a native speaker).
