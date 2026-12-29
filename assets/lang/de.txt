@@ -223,3 +223,9 @@ Startup	Start
 Start Citadel when Windows starts	Citadel beim Start von Windows starten
 total	gesamt
 All network adapters, counted by Windows since they started.	Alle Netzwerkadapter, von Windows gezählt, seit sie gestartet wurden.
+Quick guide to the tabs	Kurzanleitung zu den Registerkarten
+The round i in the header turns the hover hints on or off.	Das runde i in der Kopfzeile schaltet die Hinweise beim Darüberfahren ein oder aus.
+Open the full user guide	Vollständige Benutzeranleitung öffnen
+Show tab hints	Hinweise zu Registerkarten anzeigen
+Tab hints are on. Click to turn them off.	Registerkarten-Hinweise sind an. Klicken zum Ausschalten.
+Tab hints are off. Click to turn them on.	Registerkarten-Hinweise sind aus. Klicken zum Einschalten.

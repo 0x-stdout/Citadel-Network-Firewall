@@ -223,3 +223,9 @@ Startup	Başlangıç
 Start Citadel when Windows starts	Windows başlarken Citadel'i başlat
 total	toplam
 All network adapters, counted by Windows since they started.	Tüm ağ bağdaştırıcıları, başladıklarından beri Windows tarafından sayılan.
+Quick guide to the tabs	Sekmelere hızlı kılavuz
+The round i in the header turns the hover hints on or off.	Üst bilgideki yuvarlak «i», fareyle üzerine gelince çıkan ipuçlarını açıp kapatır.
+Open the full user guide	Tam kullanım kılavuzunu aç
+Show tab hints	Sekme ipuçlarını göster
+Tab hints are on. Click to turn them off.	Sekme ipuçları açık. Kapatmak için tıklayın.
+Tab hints are off. Click to turn them on.	Sekme ipuçları kapalı. Açmak için tıklayın.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.7 — December 2026
+
+- New tab hints. A round **i** button sits in the header, just left of the *apps allowed* count. It is a switch: pressed in (filled) shows a short explanation of a tab (what it shows, how to use it, what the right-click menu offers) when you point at it in the sidebar; out (outline only) shows none. Hints are off until you switch them on. The same switch is in *View → Show tab hints* and in Settings, and it is remembered. *Help → Quick guide to the tabs* opens a balloon with the same explanation for every tab (grouped like the sidebar, with a link to the full user guide); click anywhere else, or press Esc, to close it. The button hides itself when the window is too narrow for it. The explanations themselves are in English for now and will be translated once the wording is settled; the buttons and menu entries around them are translated in all 11 languages (AI-assisted, not yet reviewed by a native speaker).
+- Docs: the sidebar groups were described wrongly. *Blocklist* is under **Network**, not under *Apps and rules*; the User Guide, the feature list and the two HTML pages now say so.
+- What has been tried: on a test PC at 115% text size (December 2026), the *i* switch and the hover balloons were seen working and looked right. Not yet seen: other text sizes, a narrow window, the *Help → Quick guide to the tabs* balloon, and the setting being kept after a restart.
+
 ## 1.8.6 — December 2026
 
 - Clean-down tool (`tools/Citadel-Cleanup.ps1`): a report no longer lists the same shortcut more than once. Windows reaches the Public Desktop folder under more than one name (the *All Users* link), so one shortcut could be counted up to three times, and the total looked too high. Each item is now reported once.

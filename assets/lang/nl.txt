@@ -223,3 +223,9 @@ Startup	Opstarten
 Start Citadel when Windows starts	Citadel starten wanneer Windows start
 total	totaal
 All network adapters, counted by Windows since they started.	Alle netwerkadapters, door Windows geteld sinds ze zijn gestart.
+Quick guide to the tabs	Snelle gids voor de tabbladen
+The round i in the header turns the hover hints on or off.	De ronde i in de kop zet de hints bij het aanwijzen aan of uit.
+Open the full user guide	De volledige gebruikershandleiding openen
+Show tab hints	Tabbladhints tonen
+Tab hints are on. Click to turn them off.	Tabbladhints staan aan. Klik om ze uit te zetten.
+Tab hints are off. Click to turn them on.	Tabbladhints staan uit. Klik om ze aan te zetten.

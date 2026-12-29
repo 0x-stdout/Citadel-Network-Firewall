@@ -223,3 +223,9 @@ Startup	Inicio
 Start Citadel when Windows starts	Iniciar Citadel al arrancar Windows
 total	total
 All network adapters, counted by Windows since they started.	Todos los adaptadores de red, contados por Windows desde que se iniciaron.
+Quick guide to the tabs	Guía rápida de las pestañas
+The round i in the header turns the hover hints on or off.	La «i» redonda del encabezado activa o desactiva las sugerencias al pasar el cursor.
+Open the full user guide	Abrir la guía de usuario completa
+Show tab hints	Mostrar sugerencias de las pestañas
+Tab hints are on. Click to turn them off.	Las sugerencias de las pestañas están activadas. Haz clic para desactivarlas.
+Tab hints are off. Click to turn them on.	Las sugerencias de las pestañas están desactivadas. Haz clic para activarlas.

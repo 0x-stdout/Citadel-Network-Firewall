@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
-use crate::app::{fmt_time, hint, CitadelApp, Confirm, Tab};
+use crate::app::{fmt_time, hint, tab_info_ui, CitadelApp, Confirm, Tab, TABS};
 use crate::model::{self, AppKind, BlockGroup, Direction};
 use crate::sys;
 use crate::theme::{self, semibold, Pal};
@@ -503,6 +503,7 @@ impl CitadelApp {
                                 changed |= crate::theme::check(ui, &mut s.always_on_top, crate::i18n::t("Always on top")).changed();
                                 changed |= crate::theme::check(ui, &mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
                                 changed |= crate::theme::check(ui, &mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
+                                changed |= crate::theme::check(ui, &mut s.tab_hints, crate::i18n::t("Show tab hints")).changed();
                                 ui.horizontal(|ui| {
                                     ui.label(crate::i18n::t("Theme"));
                                     egui::ComboBox::from_id_salt("theme")
@@ -976,6 +977,95 @@ impl CitadelApp {
                 });
             });
         self.about_open = open;
+    }
+
+    /// The round "i" in the header: a switch for the hover hints on the sidebar tabs. Pressed in
+    /// (filled) = the hints show; out (outline only) = they stay off.
+    pub(crate) fn guide_button(&mut self, ui: &mut egui::Ui, p: &Pal) {
+        let (rect, resp) = ui.allocate_exact_size(Vec2::splat(24.0), egui::Sense::click());
+        let on = self.profile.settings.tab_hints;
+        let c = rect.center();
+        if on {
+            ui.painter().circle_filled(c, 11.0, p.accent);
+            ui.painter().text(c, egui::Align2::CENTER_CENTER, "i", semibold(14.0), theme::on_color(p.accent));
+        } else {
+            let color = if resp.hovered() { p.text } else { p.muted };
+            ui.painter().circle_stroke(c, 11.0, Stroke::new(1.3, color));
+            ui.painter().text(c, egui::Align2::CENTER_CENTER, "i", semibold(14.0), color);
+        }
+        self.guide_btn = rect;
+        let tip = if on { "Tab hints are on. Click to turn them off." } else { "Tab hints are off. Click to turn them on." };
+        let resp = resp.on_hover_text(crate::i18n::t(tip));
+        if resp.clicked() {
+            self.profile.settings.tab_hints = !on;
+            self.guide_open = false;
+            self.changed(false);
+        }
+    }
+
+    /// The quick guide (Help menu): a balloon under the header's "i" button with a line for every
+    /// tab, grouped like the sidebar. A click outside it, or Esc, closes it.
+    pub(crate) fn guide_balloon(&mut self, ctx: &egui::Context, p: &Pal) {
+        if !self.guide_open {
+            return;
+        }
+        let screen = ctx.content_rect();
+        let width = (screen.width() - 60.0).clamp(240.0, 560.0);
+        let x = self.guide_btn.left().min(screen.right() - width - 44.0).max(screen.left() + 8.0);
+        // Without the button (a narrow window hides it) the balloon opens near the top left.
+        let pos = if self.guide_btn.width() < 1.0 {
+            egui::pos2(screen.left() + 220.0, screen.top() + 64.0)
+        } else {
+            egui::pos2(x, self.guide_btn.bottom() + 8.0)
+        };
+        let max_h = (screen.bottom() - pos.y - 40.0).max(160.0);
+        let area = egui::Area::new(egui::Id::new("quick_guide")).fixed_pos(pos).show(ctx, |ui| {
+            egui::Frame::new()
+                .fill(p.surface)
+                .stroke(Stroke::new(1.0, p.accent.gamma_multiply(0.6)))
+                .corner_radius(CornerRadius::same(10))
+                .inner_margin(egui::Margin::symmetric(16, 12))
+                .shadow(egui::Shadow { offset: [0, 6], blur: 20, spread: 0, color: Color32::from_black_alpha(60) })
+                .show(ui, |ui| {
+                    ui.set_width(width);
+                    ui.label(RichText::new(crate::i18n::t("Quick guide to the tabs")).font(semibold(15.0)).color(p.text));
+                    ui.add_space(4.0);
+                    egui::ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).show(ui, |ui| {
+                        for (n, &(tab, label)) in TABS.iter().enumerate() {
+                            if n == 0 || n == 5 {
+                                ui.add_space(if n == 0 { 4.0 } else { 12.0 });
+                                let head = if n == 0 { "APPS AND RULES" } else { "NETWORK" };
+                                ui.label(RichText::new(crate::i18n::t(head)).font(semibold(10.5)).color(p.muted));
+                                ui.add_space(2.0);
+                            }
+                            ui.add_space(6.0);
+                            tab_info_ui(ui, p, tab, label);
+                        }
+                        ui.add_space(10.0);
+                        ui.separator();
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            let url = format!("https://github.com/{}/blob/main/docs/USER_GUIDE.md", crate::update::REPO);
+                            if ui.link(RichText::new(crate::i18n::t("Open the full user guide")).color(p.accent)).clicked() {
+                                sys::open_file(&url);
+                            }
+                        });
+                        ui.add_space(2.0);
+                        ui.label(
+                            RichText::new(crate::i18n::t("The round i in the header turns the hover hints on or off."))
+                                .small()
+                                .color(p.muted),
+                        );
+                    });
+                });
+        });
+        let rect = area.response.rect;
+        let (esc, pressed, at) =
+            ctx.input(|i| (i.key_pressed(egui::Key::Escape), i.pointer.any_pressed(), i.pointer.interact_pos()));
+        let outside = pressed && at.is_some_and(|a| !rect.contains(a) && !self.guide_btn.contains(a));
+        if esc || outside {
+            self.guide_open = false;
+        }
     }
 
     pub(crate) fn confirm_dialog(&mut self, ctx: &egui::Context, p: &Pal) {

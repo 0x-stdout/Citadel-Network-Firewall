@@ -223,3 +223,9 @@ Startup	Запуск
 Start Citadel when Windows starts	Запускать Citadel при запуске Windows
 total	всего
 All network adapters, counted by Windows since they started.	Все сетевые адаптеры, счётчик Windows с момента их запуска.
+Quick guide to the tabs	Краткий путеводитель по вкладкам
+The round i in the header turns the hover hints on or off.	Круглая кнопка «i» в заголовке включает и выключает подсказки при наведении.
+Open the full user guide	Открыть полное руководство пользователя
+Show tab hints	Показывать подсказки вкладок
+Tab hints are on. Click to turn them off.	Подсказки вкладок включены. Нажмите, чтобы выключить.
+Tab hints are off. Click to turn them on.	Подсказки вкладок выключены. Нажмите, чтобы включить.

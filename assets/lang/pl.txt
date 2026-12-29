@@ -223,3 +223,9 @@ Startup	Uruchamianie
 Start Citadel when Windows starts	Uruchamiaj Citadel przy starcie systemu Windows
 total	łącznie
 All network adapters, counted by Windows since they started.	Wszystkie karty sieciowe, liczone przez Windows od ich uruchomienia.
+Quick guide to the tabs	Krótki przewodnik po kartach
+The round i in the header turns the hover hints on or off.	Okrągłe i w nagłówku włącza lub wyłącza podpowiedzi po najechaniu.
+Open the full user guide	Otwórz pełny podręcznik użytkownika
+Show tab hints	Pokaż podpowiedzi kart
+Tab hints are on. Click to turn them off.	Podpowiedzi kart są włączone. Kliknij, aby je wyłączyć.
+Tab hints are off. Click to turn them on.	Podpowiedzi kart są wyłączone. Kliknij, aby je włączyć.

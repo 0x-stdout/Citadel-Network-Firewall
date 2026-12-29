@@ -223,3 +223,9 @@ Startup	Avvio
 Start Citadel when Windows starts	Avvia Citadel all'avvio di Windows
 total	totale
 All network adapters, counted by Windows since they started.	Tutti gli adattatori di rete, contati da Windows dal loro avvio.
+Quick guide to the tabs	Guida rapida alle schede
+The round i in the header turns the hover hints on or off.	La «i» rotonda nell'intestazione attiva o disattiva i suggerimenti al passaggio del mouse.
+Open the full user guide	Apri la guida utente completa
+Show tab hints	Mostra i suggerimenti delle schede
+Tab hints are on. Click to turn them off.	I suggerimenti delle schede sono attivi. Fai clic per disattivarli.
+Tab hints are off. Click to turn them on.	I suggerimenti delle schede sono disattivati. Fai clic per attivarli.

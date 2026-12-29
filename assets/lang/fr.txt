@@ -223,3 +223,9 @@ Startup	Démarrage
 Start Citadel when Windows starts	Lancer Citadel au démarrage de Windows
 total	total
 All network adapters, counted by Windows since they started.	Toutes les cartes réseau, comptées par Windows depuis leur démarrage.
+Quick guide to the tabs	Guide rapide des onglets
+The round i in the header turns the hover hints on or off.	Le « i » rond de l'en-tête active ou désactive l'aide au survol.
+Open the full user guide	Ouvrir le guide d'utilisation complet
+Show tab hints	Afficher l'aide des onglets
+Tab hints are on. Click to turn them off.	L'aide des onglets est activée. Cliquez pour la désactiver.
+Tab hints are off. Click to turn them on.	L'aide des onglets est désactivée. Cliquez pour l'activer.

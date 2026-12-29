@@ -223,3 +223,9 @@ Startup	Inicialização
 Start Citadel when Windows starts	Iniciar o Citadel quando o Windows iniciar
 total	total
 All network adapters, counted by Windows since they started.	Todos os adaptadores de rede, contados pelo Windows desde que iniciaram.
+Quick guide to the tabs	Guia rápido das abas
+The round i in the header turns the hover hints on or off.	O i redondo no cabeçalho ativa ou desativa as dicas ao passar o mouse.
+Open the full user guide	Abrir o guia do usuário completo
+Show tab hints	Mostrar dicas das abas
+Tab hints are on. Click to turn them off.	As dicas das abas estão ativadas. Clique para desativá-las.
+Tab hints are off. Click to turn them on.	As dicas das abas estão desativadas. Clique para ativá-las.

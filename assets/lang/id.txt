@@ -223,3 +223,9 @@ Startup	Mulai otomatis
 Start Citadel when Windows starts	Jalankan Citadel saat Windows dimulai
 total	total
 All network adapters, counted by Windows since they started.	Semua adaptor jaringan, dihitung Windows sejak adaptor dimulai.
+Quick guide to the tabs	Panduan singkat tab
+The round i in the header turns the hover hints on or off.	Tombol i bulat di header menyalakan atau mematikan petunjuk saat kursor diarahkan.
+Open the full user guide	Buka panduan pengguna lengkap
+Show tab hints	Tampilkan petunjuk tab
+Tab hints are on. Click to turn them off.	Petunjuk tab aktif. Klik untuk mematikannya.
+Tab hints are off. Click to turn them on.	Petunjuk tab mati. Klik untuk menyalakannya.

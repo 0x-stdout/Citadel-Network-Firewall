@@ -866,6 +866,8 @@ pub struct Settings {
     pub encrypt_log: bool,
     pub show_filenames: bool,
     pub show_search_bar: bool,
+    /// Hover hints on the sidebar tabs (the round "i" in the header switches them).
+    pub tab_hints: bool,
     pub always_on_top: bool,
     /// None follows the system.
     pub dark_theme: Option<bool>,
@@ -936,6 +938,7 @@ impl Default for Settings {
             encrypt_log: true,
             show_filenames: true,
             show_search_bar: true,
+            tab_hints: false,
             always_on_top: false,
             dark_theme: Some(true),
             confirm_exit: true,
