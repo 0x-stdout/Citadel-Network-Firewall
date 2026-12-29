@@ -503,6 +503,7 @@ impl CitadelApp {
                                 changed |= crate::theme::check(ui, &mut s.always_on_top, crate::i18n::t("Always on top")).changed();
                                 changed |= crate::theme::check(ui, &mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
                                 changed |= crate::theme::check(ui, &mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
+                                changed |= crate::theme::check(ui, &mut s.tab_hints, crate::i18n::t("Show tab hints")).changed();
                                 ui.horizontal(|ui| {
                                     ui.label(crate::i18n::t("Theme"));
                                     egui::ComboBox::from_id_salt("theme")
@@ -978,24 +979,32 @@ impl CitadelApp {
         self.about_open = open;
     }
 
-    /// The round "i" in the header: opens or closes the quick guide to the tabs.
+    /// The round "i" in the header: a switch for the hover hints on the sidebar tabs. Pressed in
+    /// (filled) = the hints show; out (outline only) = they stay off.
     pub(crate) fn guide_button(&mut self, ui: &mut egui::Ui, p: &Pal) {
         let (rect, resp) = ui.allocate_exact_size(Vec2::splat(24.0), egui::Sense::click());
-        let color = if self.guide_open || resp.hovered() { p.accent } else { p.muted };
+        let on = self.profile.settings.tab_hints;
         let c = rect.center();
-        let fill = if self.guide_open { 0.25 } else { 0.12 };
-        ui.painter().circle_filled(c, 11.0, color.gamma_multiply(fill));
-        ui.painter().circle_stroke(c, 11.0, Stroke::new(1.3, color));
-        ui.painter().text(c, egui::Align2::CENTER_CENTER, "i", semibold(14.0), color);
+        if on {
+            ui.painter().circle_filled(c, 11.0, p.accent);
+            ui.painter().text(c, egui::Align2::CENTER_CENTER, "i", semibold(14.0), theme::on_color(p.accent));
+        } else {
+            let color = if resp.hovered() { p.text } else { p.muted };
+            ui.painter().circle_stroke(c, 11.0, Stroke::new(1.3, color));
+            ui.painter().text(c, egui::Align2::CENTER_CENTER, "i", semibold(14.0), color);
+        }
         self.guide_btn = rect;
-        let resp = resp.on_hover_text(crate::i18n::t("Quick guide to the tabs"));
+        let tip = if on { "Tab hints are on. Click to turn them off." } else { "Tab hints are off. Click to turn them on." };
+        let resp = resp.on_hover_text(crate::i18n::t(tip));
         if resp.clicked() {
-            self.guide_open = !self.guide_open;
+            self.profile.settings.tab_hints = !on;
+            self.guide_open = false;
+            self.changed(false);
         }
     }
 
-    /// The quick guide: a balloon under the "i" button with a line for every tab, grouped like
-    /// the sidebar. A click outside it, or Esc, closes it.
+    /// The quick guide (Help menu): a balloon under the header's "i" button with a line for every
+    /// tab, grouped like the sidebar. A click outside it, or Esc, closes it.
     pub(crate) fn guide_balloon(&mut self, ctx: &egui::Context, p: &Pal) {
         if !self.guide_open {
             return;
@@ -1003,7 +1012,12 @@ impl CitadelApp {
         let screen = ctx.content_rect();
         let width = (screen.width() - 60.0).clamp(240.0, 470.0);
         let x = self.guide_btn.left().min(screen.right() - width - 44.0).max(screen.left() + 8.0);
-        let pos = egui::pos2(x, self.guide_btn.bottom() + 8.0);
+        // Without the button (a narrow window hides it) the balloon opens near the top left.
+        let pos = if self.guide_btn.width() < 1.0 {
+            egui::pos2(screen.left() + 220.0, screen.top() + 64.0)
+        } else {
+            egui::pos2(x, self.guide_btn.bottom() + 8.0)
+        };
         let max_h = (screen.bottom() - pos.y - 40.0).max(160.0);
         let area = egui::Area::new(egui::Id::new("quick_guide")).fixed_pos(pos).show(ctx, |ui| {
             egui::Frame::new()
@@ -1039,7 +1053,7 @@ impl CitadelApp {
                         });
                         ui.add_space(2.0);
                         ui.label(
-                            RichText::new(crate::i18n::t("Hover over a tab in the sidebar to see its hint again."))
+                            RichText::new(crate::i18n::t("The round i in the header turns the hover hints on or off."))
                                 .small()
                                 .color(p.muted),
                         );

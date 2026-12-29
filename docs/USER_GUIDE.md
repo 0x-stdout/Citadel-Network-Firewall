@@ -39,7 +39,7 @@ every part of the window.
 
 | Area | What it shows |
 |---|---|
-| Header | Filter state (green = on), the quick-mode picker, **Enable/Disable filters**, and the round **i** button: a quick guide with one line about every tab. The same lines appear when you hover over a tab in the sidebar. Click anywhere else, or press Esc, to close the guide. |
+| Header | Filter state (green = on), the quick-mode picker, **Enable/Disable filters**, and the round **i** button. Click the **i** to switch tab hints on or off: pressed in (filled) means a one-line hint appears when you point at a tab in the sidebar; out (outline only) means no hints. Hints are off until you switch them on, and the same switch is in **View → Show tab hints** and in Settings. **Help → Quick guide to the tabs** opens a balloon with all the hints at once; click anywhere else, or press Esc, to close it. |
 | Sidebar | The tabs, as a list down the left side, in two groups. **Apps and rules**: Apps · Services · UWP apps · System rules · User rules. **Network**: Blocklist · Connections · Traffic · Packets log. The number beside each name is how many items it holds. |
 | Search | Filters the list in the current tab. |
 | App panel | On the Apps tab, click one app and a panel opens on the right with its details and buttons (section 4). |

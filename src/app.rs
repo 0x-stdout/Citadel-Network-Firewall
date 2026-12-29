@@ -1234,6 +1234,7 @@ impl CitadelApp {
                         let mut ch = false;
                         ch |= crate::theme::check(ui, &mut s.show_filenames, crate::i18n::t("Show filenames only")).changed();
                         ch |= crate::theme::check(ui, &mut s.show_search_bar, crate::i18n::t("Show search bar")).changed();
+                        ch |= crate::theme::check(ui, &mut s.tab_hints, crate::i18n::t("Show tab hints")).changed();
                         ch |= crate::theme::check(ui, &mut s.always_on_top, crate::i18n::t("Always on top")).changed();
                         ui.separator();
                         ui.label(RichText::new(crate::i18n::t("Theme")).small().color(p.muted));
@@ -1303,6 +1304,10 @@ impl CitadelApp {
                         }
                     });
                     ui.menu_button("Help", |ui| {
+                        if ui.button(crate::i18n::t("Quick guide to the tabs")).clicked() {
+                            ui.close();
+                            self.guide_open = true;
+                        }
                         if ui.button(crate::i18n::t("Open data folder")).clicked() {
                             ui.close();
                             let _ = std::fs::create_dir_all(model::data_dir());
@@ -1445,7 +1450,7 @@ impl CitadelApp {
                         if ui.available_width() > 150.0 {
                             stat(ui, p, "apps allowed", allowed);
                         }
-                        // The round "i": a quick guide to the tabs.
+                        // The round "i": switches the hover hints on the tabs on or off.
                         if ui.available_width() > 40.0 {
                             self.guide_button(ui, p);
                         }
@@ -1510,7 +1515,7 @@ impl CitadelApp {
                     let ns = name_g.size();
                     let cs = count_g.size();
                     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
-                    let resp = resp.on_hover_text(tab_brief(tab));
+                    let resp = if self.profile.settings.tab_hints { resp.on_hover_text(tab_brief(tab)) } else { resp };
                     if sel {
                         // An accent edge that follows the rounded corner: the accent shape, then the
                         // tinted fill drawn 3 px to the right of its left edge.

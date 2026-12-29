@@ -233,5 +233,8 @@ Ready-made lists: Microsoft telemetry and update servers, known-bad IP addresses
 What is connected right now: the app, the addresses and the state. Right-click to allow or block.	Что подключено прямо сейчас: приложение, адреса и состояние. Щёлкните правой кнопкой, чтобы разрешить или заблокировать.
 Live download and upload graph and totals per app. Per-app figures need administrator rights.	График загрузки и отправки в реальном времени и итоги по приложениям. Данные по приложениям требуют прав администратора.
 Every blocked connection as it happens. Right-click one to show it in the list, set a timer or make a rule. Needs administrator rights.	Каждое заблокированное соединение в момент, когда оно происходит. Щёлкните его правой кнопкой, чтобы показать в списке, задать таймер или создать правило. Нужны права администратора.
-Hover over a tab in the sidebar to see its hint again.	Наведите курсор на вкладку на боковой панели, чтобы снова увидеть подсказку.
+The round i in the header turns the hover hints on or off.	Круглая кнопка «i» в заголовке включает и выключает подсказки при наведении.
 Open the full user guide	Открыть полное руководство пользователя
+Show tab hints	Показывать подсказки вкладок
+Tab hints are on. Click to turn them off.	Подсказки вкладок включены. Нажмите, чтобы выключить.
+Tab hints are off. Click to turn them on.	Подсказки вкладок выключены. Нажмите, чтобы включить.
