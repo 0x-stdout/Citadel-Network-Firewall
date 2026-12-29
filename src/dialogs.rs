@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
-use crate::app::{fmt_time, hint, tab_brief, CitadelApp, Confirm, Tab, TABS};
+use crate::app::{fmt_time, hint, tab_info_ui, CitadelApp, Confirm, Tab, TABS};
 use crate::model::{self, AppKind, BlockGroup, Direction};
 use crate::sys;
 use crate::theme::{self, semibold, Pal};
@@ -1010,7 +1010,7 @@ impl CitadelApp {
             return;
         }
         let screen = ctx.content_rect();
-        let width = (screen.width() - 60.0).clamp(240.0, 470.0);
+        let width = (screen.width() - 60.0).clamp(240.0, 560.0);
         let x = self.guide_btn.left().min(screen.right() - width - 44.0).max(screen.left() + 8.0);
         // Without the button (a narrow window hides it) the balloon opens near the top left.
         let pos = if self.guide_btn.width() < 1.0 {
@@ -1038,9 +1038,8 @@ impl CitadelApp {
                                 ui.label(RichText::new(crate::i18n::t(head)).font(semibold(10.5)).color(p.muted));
                                 ui.add_space(2.0);
                             }
-                            ui.add_space(4.0);
-                            ui.label(RichText::new(crate::i18n::t(label)).font(semibold(13.5)).color(p.accent));
-                            ui.add(egui::Label::new(RichText::new(tab_brief(tab)).color(p.text)).wrap());
+                            ui.add_space(6.0);
+                            tab_info_ui(ui, p, tab, label);
                         }
                         ui.add_space(10.0);
                         ui.separator();

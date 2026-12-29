@@ -55,20 +55,60 @@ pub(crate) const TABS: [(Tab, &str); 9] = [
     (Tab::Log, "Packets log"),
 ];
 
-/// One short hint per tab. Shown as a balloon over the tab in the sidebar and in the quick guide
-/// that opens from the "i" in the header, so the two always say the same.
-pub(crate) fn tab_brief(tab: Tab) -> String {
-    crate::i18n::t(match tab {
-        Tab::Apps => "Programs on this PC. Tick a program to let it use the network. Click one for its details, right-click for timers and more.",
-        Tab::Services => "Windows background services. Works like Apps: tick to allow, untick to block.",
-        Tab::Uwp => "Microsoft Store apps. Works like Apps; Citadel follows an app through its updates.",
-        Tab::SystemRules => "Keeps Windows working: DNS, DHCP, time sync and other essentials. Switch each one on or off.",
-        Tab::UserRules => "Your own rules for an address, port, protocol or website name, for one app or all. A block always beats an allow.",
-        Tab::Blocklist => "Ready-made lists: Microsoft telemetry and update servers, known-bad IP addresses and websites, or a whole country.",
-        Tab::Connections => "What is connected right now: the app, the addresses and the state. Right-click to allow or block.",
-        Tab::Traffic => "Live download and upload graph and totals per app. Per-app figures need administrator rights.",
-        Tab::Log => "Every blocked connection as it happens. Right-click one to show it in the list, set a timer or make a rule. Needs administrator rights.",
-    })
+/// A few short paragraphs per tab: what it shows and how to use it. Shown in the hover balloon
+/// over a tab in the sidebar and in the quick guide (Help menu), so the two always agree.
+pub(crate) fn tab_info(tab: Tab) -> &'static [&'static str] {
+    match tab {
+        Tab::Apps => &[
+            "The programs on this PC that Citadel knows about. Only ticked programs may use the network. Any other program is stopped quietly and, with notifications on, a card at the bottom right lets you decide when it first tries to connect.",
+            "Click a program to open its panel on the right: who signed it, where it is stored and its upload speed limit. Double-click a row to allow or block it. Right-click for a timer (5 minutes to 24 hours), Local network only, Check access, and Match any version, which keeps an entry working after the program updates.",
+            "All, Allowed and Blocked above the list filter it, and Allow an open app lets you pick a program that is running right now.",
+        ],
+        Tab::Services => &[
+            "Every Windows service on this PC, with its display name, its service name and whether it is running or stopped. Services work in the background and can use the network without any window showing, so they are listed apart from your programs.",
+            "Tick a service to allow it, untick it to block it. Right-click for a timer or to create a rule for that one service. Refresh reloads the list.",
+        ],
+        Tab::Uwp => &[
+            "The Microsoft Store apps installed for your Windows account, such as Claude. They work like the programs on the Apps tab: tick one to allow it, untick it to block it.",
+            "Store apps live in a protected folder whose name changes with every update. Citadel finds the current version from Windows' list of installed Store apps and checks again every minute, so an allowed app stays allowed after it updates. Right-click for a timer or to create a rule.",
+        ],
+        Tab::SystemRules => &[
+            "Built-in rules that keep Windows itself working while everything else is blocked: DNS (looking up website names), DHCP (getting an address from your router), time sync, the network connectivity check, certificate checks, sign-in services and local device discovery. These are on by default.",
+            "Other rules are off until you need them: Windows Update services, Microsoft account sign-in, file sharing (SMB), NetBIOS, Remote Desktop, SNMP, VPN tunnelling, printing and volume activation. Tick a rule to switch it on or off, and right-click it to view or add the apps it covers. Settings, Turn off system rules, switches the whole set off.",
+        ],
+        Tab::UserRules => &[
+            "Your own rules. A rule can allow or block an address, a port or port range, a protocol or a website name such as example.com, in one direction or both, for chosen apps or for every app. A block rule always beats an allow rule.",
+            "Add rule creates one, Edit changes it and Delete removes it. Ready-made rules such as Web, QUIC, DNS, Email, SSH and Ping start switched off: tick one to use it. Website names are looked up when filters are applied and checked again every minute; wildcards like *.example.com are not supported.",
+        ],
+        Tab::Blocklist => &[
+            "Ready-made lists of addresses and websites that are blocked for every app. Three built-in lists cover Microsoft telemetry (blocked by default), Microsoft Update and Microsoft apps, and each can be set to Disable, Allow or Block. They date from 2022, so they may be out of date.",
+            "You can also add online threat lists: bad IP addresses (such as Spamhaus DROP and the Feodo Tracker botnet list) and scam, phishing and malware websites. They refresh daily by themselves, or use Update now. Website lists need administrator rights and may hold 30 000 names in total.",
+            "Block a country adds that country's address ranges as a list. It also blocks that country's websites and services, so use it with care.",
+        ],
+        Tab::Connections => &[
+            "Every network connection that is open on this PC right now, IPv4 and IPv6: the program, protocol, local and remote address, state, and whether Citadel allows it. The list refreshes every few seconds.",
+            "Right-click a connection to allow or block its program, give it a timer, check access, or look the program up on the web or on VirusTotal. Open ports only shows just the ports that are waiting for incoming connections.",
+        ],
+        Tab::Traffic => &[
+            "A live graph of download and upload speed over the last two minutes, with the running total beside each speed. The totals are Windows' own counters for all network adapters since they started, usually since the PC booted.",
+            "Below the graph, a table shows each program's download and upload speed, how much it has received and sent, and its number of connections. These per-app figures need administrator rights, count TCP over IPv4 and start when you first open the tab. Right-click a program to set an upload speed limit; Windows can slow uploads but not downloads.",
+        ],
+        Tab::Log => &[
+            "Every connection that Windows blocked, as it happens: the time, the program, the direction, the addresses, the protocol and the filter that stopped it. Traffic that belongs to no program, such as ping, is labelled Windows. This tab needs administrator rights.",
+            "Right-click an entry to find the program in the Apps list, check access, give it a timer, allow it or create a rule for that address. Write to a file keeps a log that only your Windows account can read, and Export log saves a readable CSV copy. Show allowed connections also lists connections that are open now.",
+        ],
+    }
+}
+
+/// Draws a tab's name and its paragraphs: the hover balloon and the quick guide both use it.
+pub(crate) fn tab_info_ui(ui: &mut Ui, p: &Pal, tab: Tab, label: &str) {
+    ui.label(RichText::new(crate::i18n::t(label)).font(semibold(13.5)).color(p.accent));
+    for (i, para) in tab_info(tab).iter().enumerate() {
+        if i > 0 {
+            ui.add_space(4.0);
+        }
+        ui.add(egui::Label::new(RichText::new(crate::i18n::t(para)).color(p.text)).wrap());
+    }
 }
 
 #[derive(Clone)]
@@ -1515,7 +1555,14 @@ impl CitadelApp {
                     let ns = name_g.size();
                     let cs = count_g.size();
                     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
-                    let resp = if self.profile.settings.tab_hints { resp.on_hover_text(tab_brief(tab)) } else { resp };
+                    let resp = if self.profile.settings.tab_hints {
+                        resp.on_hover_ui(|ui| {
+                            ui.set_max_width(460.0);
+                            tab_info_ui(ui, p, tab, label);
+                        })
+                    } else {
+                        resp
+                    };
                     if sel {
                         // An accent edge that follows the rounded corner: the accent shape, then the
                         // tinted fill drawn 3 px to the right of its left edge.

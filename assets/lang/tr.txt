@@ -224,15 +224,6 @@ Start Citadel when Windows starts	Windows başlarken Citadel'i başlat
 total	toplam
 All network adapters, counted by Windows since they started.	Tüm ağ bağdaştırıcıları, başladıklarından beri Windows tarafından sayılan.
 Quick guide to the tabs	Sekmelere hızlı kılavuz
-Programs on this PC. Tick a program to let it use the network. Click one for its details, right-click for timers and more.	Bu bilgisayardaki programlar. Bir programın ağı kullanmasına izin vermek için işaretleyin. Ayrıntılar için tıklayın, zamanlayıcılar ve daha fazlası için sağ tıklayın.
-Windows background services. Works like Apps: tick to allow, untick to block.	Arka planda çalışan Windows hizmetleri. Uygulamalar gibi çalışır: izin vermek için işaretleyin, engellemek için işareti kaldırın.
-Microsoft Store apps. Works like Apps; Citadel follows an app through its updates.	Microsoft Store uygulamaları. Uygulamalar gibi çalışır; Citadel bir uygulamayı güncellemeleri boyunca izler.
-Keeps Windows working: DNS, DHCP, time sync and other essentials. Switch each one on or off.	Windows'un çalışmasını sağlar: DNS, DHCP, saat eşitleme ve diğer temel öğeler. Her birini açıp kapatabilirsiniz.
-Your own rules for an address, port, protocol or website name, for one app or all. A block always beats an allow.	Bir adres, bağlantı noktası, protokol veya web sitesi adı için kendi kurallarınız; tek bir uygulama ya da tümü için. Engelleme her zaman izne üstün gelir.
-Ready-made lists: Microsoft telemetry and update servers, known-bad IP addresses and websites, or a whole country.	Hazır listeler: Microsoft telemetri ve güncelleme sunucuları, bilinen kötü amaçlı IP adresleri ve web siteleri veya bütün bir ülke.
-What is connected right now: the app, the addresses and the state. Right-click to allow or block.	Şu anda neyin bağlı olduğu: uygulama, adresler ve durum. İzin vermek veya engellemek için sağ tıklayın.
-Live download and upload graph and totals per app. Per-app figures need administrator rights.	Canlı indirme ve yükleme grafiği ile uygulama başına toplamlar. Uygulama başına değerler yönetici hakları gerektirir.
-Every blocked connection as it happens. Right-click one to show it in the list, set a timer or make a rule. Needs administrator rights.	Engellenen her bağlantı, gerçekleştiği anda. Listede göstermek, zamanlayıcı ayarlamak veya kural oluşturmak için sağ tıklayın. Yönetici hakları gerekir.
 The round i in the header turns the hover hints on or off.	Üst bilgideki yuvarlak «i», fareyle üzerine gelince çıkan ipuçlarını açıp kapatır.
 Open the full user guide	Tam kullanım kılavuzunu aç
 Show tab hints	Sekme ipuçlarını göster

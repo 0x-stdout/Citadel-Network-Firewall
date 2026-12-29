@@ -107,7 +107,7 @@ Open data folder · About Citadel (what it does, the feature list, and links to 
 
 ## 5. Tabs
 
-The tabs are a list down the **left side** of the window, in two groups: **Apps and rules** (Apps, Services, UWP apps, System rules, User rules) and **Network** (Blocklist, Connections, Traffic, Packets log). Each name has its count beside it, and the selected tab has a curved accent marker. The round **i** in the header switches one-line hints on or off when you point at a tab (off until you switch them on; also in **View** and Settings), and **Help → Quick guide to the tabs** shows all of them at once. Every tab has a **Search** box (when shown).
+The tabs are a list down the **left side** of the window, in two groups: **Apps and rules** (Apps, Services, UWP apps, System rules, User rules) and **Network** (Blocklist, Connections, Traffic, Packets log). Each name has its count beside it, and the selected tab has a curved accent marker. The round **i** in the header switches a short explanation of each tab on or off when you point at it (off until you switch them on; also in **View** and Settings), and **Help → Quick guide to the tabs** shows the explanations for every tab at once. Every tab has a **Search** box (when shown).
 
 **Sorting.** Click any table heading to sort: first click A–Z (or smallest first), second Z–A, third back to the normal order. The ✔ heading sorts allowed items first. Works on Apps (inside each group), Services, UWP apps, System rules, User rules, Blocklist, Connections, Traffic and the Packets log.
 
