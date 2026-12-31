@@ -1186,6 +1186,21 @@ impl Profile {
         self.apps.len() - 1
     }
 
+    /// Learning mode: allow the programs that are talking to the internet now. A program that is
+    /// already in the list keeps the state it has, so one that was blocked stays blocked until
+    /// the person allows it. Returns how many new programs were added (and allowed).
+    pub fn learn_paths(&mut self, paths: &[String]) -> usize {
+        let mut added = 0;
+        for p in paths {
+            if self.find_app_for(p).is_none() {
+                let i = self.add_app(p);
+                self.apps[i].enabled = true;
+                added += 1;
+            }
+        }
+        added
+    }
+
     /// The system rules with the person's changes applied.
     pub fn system_rules(&self) -> Vec<Rule> {
         let (mut system, _) = builtin_rules();
@@ -1430,6 +1445,23 @@ mod tests {
         assert_eq!(country_of_url("https://example.com/x.txt"), None);
         let l = parse_online_list("1.0.1.0/24\n10.0.0.0/8\n");
         assert_eq!(l.len(), 1);
+    }
+
+    #[test]
+    fn learning_adds_new_apps_but_leaves_blocked_ones_alone() {
+        let mut p = Profile::default();
+        p.apps.push(AppEntry::new("C:\\x\\blocked.exe"));
+        p.apps.push(AppEntry { enabled: true, ..AppEntry::new("C:\\x\\ok.exe") });
+        let seen: Vec<String> = ["C:\\x\\Blocked.exe", "C:\\x\\ok.exe", "C:\\x\\new.exe", "C:\\x\\new.exe"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(p.learn_paths(&seen), 1, "only the program that was not in the list is new");
+        assert!(!p.apps[p.find_app("C:\\x\\blocked.exe").unwrap()].enabled, "a blocked program stays blocked");
+        assert!(p.apps[p.find_app("C:\\x\\ok.exe").unwrap()].enabled);
+        assert!(p.apps[p.find_app("C:\\x\\new.exe").unwrap()].enabled, "a new program is allowed");
+        assert_eq!(p.apps.len(), 3);
+        assert_eq!(p.learn_paths(&seen), 0, "a second look adds nothing");
     }
 
     #[test]

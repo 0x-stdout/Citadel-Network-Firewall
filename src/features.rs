@@ -535,7 +535,7 @@ impl CitadelApp {
         self.fx_installed_count()
     }
 
-    /// Learning mode: allow every app that is talking to the internet right now.
+    /// Learning mode: allow every new app that is talking to the internet right now.
     pub(crate) fn learn_from_connections(&mut self) {
         if self.profile.settings.mode != 3 {
             return;
@@ -546,21 +546,8 @@ impl CitadelApp {
             .filter(|c| learnable(c))
             .map(|c| c.path.clone())
             .collect();
-        let mut added = 0;
-        for p in paths {
-            match self.profile.find_app_for(&p) {
-                Some(i) if self.profile.apps[i].enabled => {}
-                Some(i) => {
-                    self.profile.apps[i].enabled = true;
-                    added += 1;
-                }
-                None => {
-                    let i = self.profile.add_app(&p);
-                    self.profile.apps[i].enabled = true;
-                    added += 1;
-                }
-            }
-        }
+        // Programs already in the list keep their state: a blocked one stays blocked.
+        let added = self.profile.learn_paths(&paths);
         if added > 0 {
             self.fx.learned += added;
             self.changed(false);

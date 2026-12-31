@@ -26,7 +26,7 @@ every part of the window.
    watching blocked packets and measuring traffic all need it.
 3. Decide which apps may use the internet (see section 4). Two quick ways:
    - **Allow an open app…** — pick the window of an app you use.
-   - **Learning** mode — for 30 minutes, every app that connects is allowed and remembered.
+   - **Learning** mode — for 30 minutes, every new app that connects is allowed and remembered. Apps you have already blocked stay blocked until you allow them.
 4. Click **Enable filters** and confirm. From now on, apps that aren't allowed are blocked.
    The very first time, on a new profile, Citadel says so and learns for **5 minutes** first:
    open and connect your VPN and the apps you use, and they are allowed and remembered. Then it
@@ -57,7 +57,7 @@ Pick a mode in the header or from the tray icon.
 | **Normal** | Your allowed apps and rules decide. |
 | **Block everything** | Nothing may use the network (the PC talking to itself still works). |
 | **Allow all outgoing** | Every app may connect out; blocklists and the inbound block still apply. |
-| **Learning** | For 30 minutes, every app that connects is allowed and remembered, then Citadel returns to Normal. |
+| **Learning** | For 30 minutes, every new app that connects is allowed and remembered, then Citadel returns to Normal. Apps already listed as blocked stay blocked until you allow them. |
 
 ## 4. Allowing and blocking apps
 
