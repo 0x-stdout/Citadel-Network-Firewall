@@ -500,6 +500,39 @@ pub fn build(profile: &Profile) -> Vec<FilterSpec> {
         }
     }
 
+    // Learning drops the outbound catch-all, so a program that was blocked would slip out (and
+    // used to be allowed by Learning). Each one gets a block of its own, at the weight of the
+    // allow filters: it behaves as it does in Normal mode, and a rule that names it still applies.
+    if s.mode == 3 && s.block_outbound {
+        let allowed: Vec<Who> = profile
+            .apps
+            .iter()
+            .filter(|a| profile.app_allowed(a))
+            .flat_map(|a| Who::all(&a.path))
+            .collect();
+        let mut held: [Vec<Cond>; 3] = [vec![], vec![], vec![]];
+        for a in profile.apps.iter().filter(|a| !profile.app_allowed(a)) {
+            for w in Who::all(&a.path) {
+                if !allowed.contains(&w) {
+                    held[w.field() as usize].push(Cond::App(w));
+                }
+            }
+        }
+        for g in held.iter().filter(|g| !g.is_empty()) {
+            for chunk in g.chunks(64) {
+                for layer in [Layer::ConnectV4, Layer::ConnectV6] {
+                    out.push(FilterSpec {
+                        name: "Blocked apps (Learning)".into(),
+                        layer,
+                        block: true,
+                        weight: W_APP,
+                        conds: chunk.to_vec(),
+                    });
+                }
+            }
+        }
+    }
+
     // Quick modes "Allow all outgoing" and "Learning" drop the outbound catch-all.
     if s.block_outbound && s.mode == 0 {
         for layer in [Layer::ConnectV4, Layer::ConnectV6] {
@@ -547,6 +580,36 @@ mod tests {
         for d in dns {
             assert!(d.conds.iter().any(|c| matches!(c, Cond::App(Who::Service(_)))));
         }
+    }
+
+    #[test]
+    fn learning_mode_holds_blocked_apps() {
+        let mut p = Profile::default();
+        p.apps.push(model::AppEntry::new("C:\\x\\blocked.exe"));
+        p.apps.push(model::AppEntry { enabled: true, ..model::AppEntry::new("C:\\x\\ok.exe") });
+        let held = |f: &[FilterSpec]| f.iter().filter(|f| f.name == "Blocked apps (Learning)").count();
+
+        // Normal mode: the catch-all holds them, so they need no filter of their own.
+        assert_eq!(held(&build(&p)), 0);
+
+        // Learning: the catch-all is gone, and the blocked program is held (IPv4 and IPv6).
+        p.settings.mode = 3;
+        let f = build(&p);
+        assert!(!f.iter().any(|f| f.name == "Block outbound connections"));
+        assert_eq!(held(&f), 2);
+        for x in f.iter().filter(|f| f.name == "Blocked apps (Learning)") {
+            assert!(x.block && x.weight == W_APP);
+            assert_eq!(x.conds, vec![Cond::App(Who::File("C:\\x\\blocked.exe".into()))]);
+        }
+        let allowed = f.iter().find(|f| f.name == "Allowed apps").unwrap();
+        assert!(allowed.conds.contains(&Cond::App(Who::File("C:\\x\\ok.exe".into()))));
+
+        // Allowing the program releases it; with outbound blocking off nothing is held.
+        p.apps[0].enabled = true;
+        assert_eq!(held(&build(&p)), 0);
+        p.apps[0].enabled = false;
+        p.settings.block_outbound = false;
+        assert_eq!(held(&build(&p)), 0);
     }
 
     #[test]

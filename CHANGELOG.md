@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.9 — December 2026
+
+- Learning mode no longer lets blocked apps out. Learning used to allow every app that connected, including the ones listed under *Apps without internet access*, so an app you had left blocked was let out and remembered as allowed. Now Learning only adds apps that are not in the list yet. An app that is already there keeps its state, and while Learning runs Citadel holds each blocked app with a filter of its own (named *Blocked apps (Learning)* in the Packets log), so it is blocked just as in Normal mode and a rule that names it still applies. To release one, allow it yourself (*Allow selected*, or the Allow button in the app panel).
+- The on-screen texts still say that apps which connect during Learning are allowed and remembered; they mean new apps. They are left as they are so the translations keep working.
+- What has been tried: new tests for the learning step and for the filters built in Learning mode (not yet run on a PC), and nothing in the window. Not yet seen: a blocked app staying blocked through a Learning run, a new app still being learned, and the Packets log lines for a held app.
+
 ## 1.8.8 — December 2026
 
 - The tab explanations (the hover hints switched on by the round **i**, and *Help → Quick guide to the tabs*) are now translated into all ten other languages. In 1.8.7 they stayed in English. The group headings above the sidebar tabs (*Apps and rules*, *Network*) and the *All / Allowed / Blocked* buttons over the Apps list are translated too. The translations are AI-assisted and have not been reviewed by a native speaker yet; please report mistakes on GitHub.

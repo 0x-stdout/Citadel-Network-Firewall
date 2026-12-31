@@ -45,6 +45,7 @@ Order of strength (higher weight wins inside Citadel's sublayer):
 | System rules | permit | 10 |
 | User rules with Allow | permit | 11 |
 | Apps that are checked (allowed), outbound only | permit | 9 |
+| Apps that are not checked (blocked), outbound only, only while the Learning quick mode runs (the catch-all is lifted then) | block | 9 |
 | Catch-all outbound block (`BlockConnection`) when Block outbound | block | 8 |
 | Catch-all inbound block (`BlockRecvAccept`) when Block inbound | block | 8 |
 

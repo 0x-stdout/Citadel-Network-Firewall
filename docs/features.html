@@ -82,7 +82,7 @@
 <tr><td><b>Normal</b></td><td>Your apps and rules decide.</td></tr>
 <tr><td><b>Block everything</b></td><td>All traffic blocked except this PC talking to itself (and the LAN if loopback is allowed). Overrides every allow.</td></tr>
 <tr><td><b>Allow all outgoing</b></td><td>Every app may connect out; blocklists, block rules and the inbound block still apply.</td></tr>
-<tr><td><b>Learning</b></td><td>30 minutes of "allow all outgoing" while every app seen connecting is ticked as allowed (checked every second; UDP-only apps such as QUIC count too); then back to Normal. The first Enable filters on a brand-new profile starts a 5-minute Learning once.</td></tr>
+<tr><td><b>Learning</b></td><td>30 minutes of "allow all outgoing" while every new app seen connecting is ticked as allowed (checked every second; UDP-only apps such as QUIC count too). An app already in the list keeps its state: one you blocked stays blocked, held by a filter of its own, until you allow it. Then back to Normal. The first Enable filters on a brand-new profile starts a 5-minute Learning once.</td></tr>
 </table>
 <div class="note">Modes chosen while filters are off take effect when you enable filters. Also available from the tray.</div></section>
 

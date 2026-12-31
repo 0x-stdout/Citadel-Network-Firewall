@@ -43,7 +43,7 @@ Weights inside Citadel's sublayer (higher wins), Citadel's own layer order:
 | 12 | User block rules |
 | 11 | User allow rules |
 | 10 | System rules |
-| 9 | Allowed apps (outbound), local-network-only apps |
+| 9 | Allowed apps (outbound), local-network-only apps; blocked apps while Learning runs |
 | 8 | Catch-all outbound/inbound block; start-up block |
 
 Layers: `ALE_AUTH_CONNECT_V4/V6` (outbound) and `ALE_AUTH_RECV_ACCEPT_V4/V6` (inbound);
