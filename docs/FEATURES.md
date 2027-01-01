@@ -275,7 +275,7 @@ Write blocked packets to a log file · **Encrypt the log file** (on by default) 
 | Option | Effect |
 |---|---|
 | Tamper protection | Every 15 s while Citadel runs, checks that all of its filters are still installed; puts them back if not. |
-| Start-up protection | Boot-time filters block traffic while Windows starts, until Citadel's permanent filters load (this PC talking to itself still works). |
+| Start-up protection | Boot-time filters block traffic while Windows starts, until Citadel's permanent filters load (this PC talking to itself still works). Windows itself switches them off once its filtering service has started, so Citadel does not need to be running for that. Meant for **Permanent rules**. Tried once on a test PC with permanent rules and a VPN: after a restart Windows and the VPN connected as usual. The block itself can't be seen from the window, so what was checked is that it does not get in the way. |
 | Port-scan protection | No "port unreachable" replies and closed TCP ports dropped silently (Microsoft's recommended method). |
 | Program signature checks | Windows checks each allowed program's digital signature on this PC. A ⚠ in the Apps list marks programs that are unsigned, have a broken signature, or are named like a core Windows file (svchost.exe …) but sit outside the Windows folder. **Check access** shows who signed it. Switch off in Settings → General. |
 | Hosts-file protection | Remembers the hosts file; every 10 s checks for changes and asks **Restore the old file** or **Keep the change**, listing new lines. Citadel's own website-list updates are approved automatically (the check pauses while an update is being written). |

@@ -219,7 +219,7 @@ Settings → **Protection**:
 | Setting | What it does |
 |---|---|
 | Tamper protection | If something removes Citadel's filters, they're put back within 15 seconds. |
-| Start-up protection | Blocks the network while Windows starts, until Citadel's filters load. |
+| Start-up protection | Blocks the network while Windows starts, until Citadel's filters load. Windows lifts it by itself once its filtering service is up. Meant for permanent rules. Tried once on a test PC with a VPN: after a restart everything connected as usual. |
 | Port-scan protection | Closed ports stay silent, so scanners can't map your PC. |
 | Hosts-file protection | Warns when the hosts file changes and can put the old one back. Citadel's own website-list updates don't trigger it. |
 | Keep in tray on close | The window's ✕ hides Citadel in the tray. |
